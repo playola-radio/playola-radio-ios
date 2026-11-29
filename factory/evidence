@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# How the factory reads and publishes this repo's UX evidence.
+#   factory/evidence stamp               print every recorded result.json (changes when evidence changes)
+#   factory/evidence publish <pr-number> publish the recorded evidence to that pull request
+set -euo pipefail
+
+export LC_ALL=C
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+usage() {
+  echo "usage: factory/evidence stamp | factory/evidence publish <pr-number>" >&2
+  exit 2
+}
+
+stamp() {
+  local dir first=1
+  for dir in "$root"/.qa-artifacts/*/; do
+    [[ -f "${dir}result.json" ]] || continue
+    ((first)) || printf '\n'
+    first=0
+    cat "${dir}result.json"
+  done
+}
+
+case "${1:-}" in
+  stamp)
+    [[ $# -eq 1 ]] || usage
+    stamp
+    ;;
+  publish)
+    [[ $# -eq 2 && $2 =~ ^[1-9][0-9]*$ ]] || usage
+    cd "$root"
+    exec make ux-evidence-publish PR="$2"
+    ;;
+  *)
+    usage
+    ;;
+esac
