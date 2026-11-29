@@ -41,6 +41,7 @@ the files into `CHANGELOG.md` at release time.
 - Right after the PR is created, run `make ux-evidence-publish PR=<number>`. After any later push, run `make ux-evidence-verify`; if stale, re-record and publish again. Both steps apply only when the branch has evidence cases; a PR using `UX evidence: none — <reason>` skips both.
 - A failed "before" run is a failure to fix, never a reason to switch to `not-applicable`.
 - See `qa/ux/README.md`.
+- Factory evidence hook: `factory/evidence` is how the factory reads (`factory/evidence stamp`) and publishes (`factory/evidence publish <pr-number>`) this repo's evidence. Any change to `.qa-artifacts/` or `make ux-evidence-publish` must keep it working.
 
 ## NEVER NEVER NEVER gate a feature to an environment
 
