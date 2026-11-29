@@ -41,6 +41,7 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
   var stationCatalogObservationTask: Task<Void, Never>?
 
   @Dependency(\.analytics) var analytics
+  @Dependency(\.errorReporting) var errorReporting
   @Dependency(\.stationPlayer) var stationPlayer
 
   /// True while a CarPlay push/pop is animating. Every navigation op is async, so
@@ -126,6 +127,7 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
       Task {
         await analytics.track(.carPlayInitialized)
       }
+      setCarPlayConnectedTag(true)
       observeStationCatalog()
       observePlaybackErrors()
 
@@ -155,6 +157,7 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
   ) {
     MainActor.assumeIsolated {
       self.interfaceController = nil
+      setCarPlayConnectedTag(false)
 
       // Reset navigation state: a push/pop that was mid-flight when CarPlay
       // disconnected will never call its completion, so without this
@@ -171,6 +174,12 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
       stationCatalogObservationTask = nil
       CPListItem.clearImageCache()
     }
+  }
+
+  /// Tags every later Sentry event with whether CarPlay is connected, so app hangs reported
+  /// while the phone is locked during CarPlay playback can be told apart (Sentry APPLE-IOS-V).
+  private func setCarPlayConnectedTag(_ connected: Bool) {
+    errorReporting.setGlobalTag("carplay_connected", connected ? "true" : "false")
   }
 
   /// Rebuilds the tab templates when the catalog changes or the secret-stations switch flips,
