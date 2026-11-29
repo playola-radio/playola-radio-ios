@@ -201,6 +201,25 @@ struct CarPlaySceneDelegateTests {
     expectNoDifference(CPNowPlayingTemplate.shared.allowsMiniPlayer, false)
   }
 
+  @Test
+  func testConnectAndDisconnectTagErrorReportsWithCarPlayState() {
+    let tags = LockIsolated<[String]>([])
+    let delegate = withDependencies {
+      $0.stationPlayer = StationPlayerMock()
+      $0.errorReporting.setGlobalTag = { key, value in
+        tags.withValue { $0.append("\(key)=\(value)") }
+      }
+    } operation: {
+      CarPlaySceneDelegate()
+    }
+    let controller = FakeInterfaceController.make()
+
+    connect(delegate, to: controller)
+    disconnect(delegate, from: controller)
+
+    expectNoDifference(tags.value, ["carplay_connected=true", "carplay_connected=false"])
+  }
+
   private func delegate(using player: StationPlayerMock) -> CarPlaySceneDelegate {
     withDependencies {
       $0.stationPlayer = player
