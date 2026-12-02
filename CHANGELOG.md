@@ -6,6 +6,10 @@ Don't edit this file in a pull request; add a file to changelog.d/ (see changelo
 
 <!-- Don't add notes here. Each pull request adds a file to changelog.d/ (see changelog.d/README.md); scripts/release.sh collects them into a version section. -->
 
+## [7.9.1] - 2026-12-02
+
+No user-facing changes.
+
 ## [7.9.0] - 2026-11-23
 
 ### Changes
