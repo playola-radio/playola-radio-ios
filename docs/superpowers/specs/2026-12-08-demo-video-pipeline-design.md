@@ -77,9 +77,9 @@ A promo is theater; determinism and art direction beat authenticity here.
 - **`PlayolaRadio/Harness/` folder.** Extract the fixture/seeding core shared
   by `ScreenshotHarness` and the new demo harness. One source of fixtures; the
   screenshot pages keep working.
-- **Launch.** `DEMO_SCENE=<scene-id>` environment variable (parallel to
-  `SCREENSHOT_PAGE`). A typed `enum DemoScene: String, CaseIterable` maps ids
-  to scene definitions.
+- **Launch.** `DEMO_SCENE=<env>` environment variable (parallel to
+  `SCREENSHOT_PAGE`). A typed `enum DemoScene: String, CaseIterable` maps `env`
+  values to scene definitions.
 - **Dependency injection fix (load-bearing).** `ScreenshotHarness` wraps only
   `MainContainerModel()` in `withDependencies`, so models created later from
   taps (pushed pages, sheets) silently fall back to **live** dependencies.
@@ -158,19 +158,24 @@ demo-video/
   (never the dev's active sim); resolve newest installed Xcode/runtime
   dynamically (no hardcoded patch versions); status-bar override (9:41, full
   bars); fresh app install per scene (kills `@Shared` persistence bleed);
-  launch with `SIMCTL_CHILD_DEMO_SCENE`; wait for the scene's readiness
+  launch with `SIMCTL_CHILD_DEMO_SCENE=<scene.yaml env>`; wait for the scene's readiness
   marker; start `simctl io recordVideo --codec=h264`, wait for "Recording
   started"; run the Maestro flow; settle ~0.8s; stop with SIGINT (never
   SIGKILL — corrupts the MP4); fail on `[DEMO_UNMOCKED]` in sim logs.
 - **Clip cache:** `~/.cache/playola-demo-video/clips/<scene-id>/` with a
-  `meta.json` sidecar (scene hash, git SHA, duration). Machine-local and
-  shared across Conductor worktrees; partial re-fires reuse unchanged clips.
-  Nothing recorded/rendered is committed.
+  `meta.json` sidecar (`recording_hash` over `flow.yaml` + `scene.yaml`'s `env`
+  and `ready_marker` — excluding `captions` and `trim` so copy/trim edits are
+  re-render only — plus `git_sha` and `duration`). Assembly fails on a
+  `recording_hash` mismatch and warns if `git_sha` differs from `HEAD`
+  (app-side drift is verified by eye on the contact sheet rather than
+  Swift-input hashing). Machine-local and shared across Conductor worktrees;
+  partial re-fires reuse unchanged clips. Nothing recorded/rendered is committed.
 - **Assembly (`assemble.py`, Python stdlib + ffprobe/ffmpeg):**
-  1. *Normalize pass* (cached per clip hash): VFR → CFR 60fps `yuv420p`, phone
-     framed with rounded corners inside a dark branded 1080×1920 canvas with
-     caption margins (also insulates the edit from simulator resolution
-     changes).
+  1. *Normalize pass* (cached by clip hash + normalize-relevant `video.yaml`
+     settings: canvas size, fps, background, and phone framing): VFR → CFR 60fps
+     `yuv420p`, phone framed with rounded corners inside a dark branded
+     1080×1920 canvas with caption margins (also insulates the edit from
+     simulator resolution changes).
   2. *Caption pass:* `render-captions.swift` renders each caption/title card
      to a transparent PNG using the app's bundled Space Grotesk/Inter fonts.
   3. *Final render:* ffprobe-measured durations drive computed `xfade`

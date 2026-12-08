@@ -37,7 +37,7 @@
 
 Failure modes the spec implies that bite a future re-fire; each gets a test in the owning task:
 
-1. **Stale clip reuse** — a scene's flow/fixtures changed but assembly reuses the cached clip; expected: cache hit only when the scene hash matches (Task 10 test).
+1. **Stale clip reuse** — a scene's flow/recording config changed (or `HEAD` moved past `git_sha`) but assembly reuses the cached clip; expected: cache hit only when `recording_hash` matches, and a warning when `git_sha` differs from `HEAD` (Task 10 test).
 2. **Silent empty screens from unmocked endpoints** — a view added six months from now calls an endpoint no scene stubs; expected: the recording fails loudly, not a blank panel in the video (Task 3 test + Task 8 grep).
 3. **Caption timing past end of clip** — a re-recorded scene got shorter; expected: `assemble.py` fails naming the scene and caption, never silently clips (Task 10 test).
 4. **Fixture drift on model change** — a renamed model field; expected: the PR that renames it fails to compile or fails `DemoHarnessTests`, not a crash at recording time (Tasks 1–2 tests).
@@ -97,10 +97,16 @@ Failure modes the spec implies that bite a future re-fire; each gets a test in t
   func sceneSeedsAndBuildsRootModel(scene: DemoScene) {
     let controller = scene.makeController()
     controller.seedSharedState()
-    let model = withDependencies { $0.api = controller.apiClient() } operation: {
+
+    @Shared(.mainContainerNavigationCoordinator) var coordinator
+    expectNoDifference(
+      coordinator.appMode,
+      .broadcasting(stationId: HarnessFixtures.recklessStationId)
+    )
+
+    _ = withDependencies { $0.api = controller.apiClient() } operation: {
       MainContainerModel()
     }
-    #expect(model != nil)
   }
 }
 ```
@@ -193,9 +199,9 @@ Failure modes the spec implies that bite a future re-fire; each gets a test in t
   1. Preflight: maestro, ffmpeg, Xcode + iOS runtime (newest installed, no hardcoded patch versions), PyYAML; name what's missing and exit 2.
   2. Ensure/boot dedicated `Playola Demo Video` sim (iPhone 17 Pro); status-bar override 9:41/full bars.
   3. Build Debug app once per invocation into `/tmp/dd-demo-video` (never under the repo).
-  4. Per scene: uninstall app (fresh container), install, launch with `SIMCTL_CHILD_DEMO_SCENE=<id>` capturing console to a log file; wait for readiness by polling Maestro `extendedWaitUntil` on `scene.yaml`'s `ready_marker` identifier; start `xcrun simctl io recordVideo --codec=h264 --force`, wait for "Recording started" on stderr; run `maestro test flow.yaml`; sleep 0.8; `kill -INT` + `wait` (never SIGKILL).
+  4. Per scene: uninstall app (fresh container), install, launch with `SIMCTL_CHILD_DEMO_SCENE=<env from scene.yaml>` capturing console to a log file; wait for readiness by polling Maestro `extendedWaitUntil` on `scene.yaml`'s `ready_marker` identifier; start `xcrun simctl io recordVideo --codec=h264 --force`, wait for "Recording started" on stderr; run `maestro test flow.yaml`; sleep 0.8; `kill -INT` + `wait` (never SIGKILL).
   5. Fail the scene if the console log contains an unimplemented-endpoint issue report or `[DEMO_UNMOCKED]`.
-  6. Write clip + `meta.json` (`scene_hash` = SHA-256 over the scene folder's files, `git_sha`, `duration`, `recorded_at`) to `~/.cache/playola-demo-video/clips/<scene-id>/`.
+  6. Write clip + `meta.json` (`recording_hash` = SHA-256 over `flow.yaml` plus `scene.yaml`'s recording-relevant keys `env` and `ready_marker` — excluding `captions` and `trim`, which are re-render only — plus `git_sha`, `duration`, `recorded_at`) to `~/.cache/playola-demo-video/clips/<scene-id>/`.
 - `scene.yaml` keys: `id`, `env` (DEMO_SCENE value), `ready_marker`, `captions: [{text, start, end}]` (seconds relative to clip start), optional `trim: {in, out}`, `notes`.
 
 - [ ] **Step 1: Write `scene.yaml` + a minimal `flow.yaml`** for `01-dashboard` (wait on ready marker, 2–3 deliberate taps with 0.6–1.2s visual beats, identifiers from Task 7).
@@ -225,14 +231,14 @@ Failure modes the spec implies that bite a future re-fire; each gets a test in t
 
 **Interfaces:**
 - Produces: `assemble.py [--video demo-video/video.yaml]`:
-  1. For each scene in `video.yaml:scenes`, load clip + `meta.json` from the cache; **fail if missing or if `scene_hash` ≠ current hash of the scene folder** (Review Focus #1) with "re-record <id>".
-  2. Normalize pass, cached by clip hash: VFR→CFR 60fps `yuv420p`, phone scaled/rounded-rect-masked onto the dark branded 1080×1920 canvas.
+  1. For each scene in `video.yaml:scenes`, load clip + `meta.json` from the cache; **fail if missing or if `recording_hash` ≠ current recording hash** (`flow.yaml` + `scene.yaml`'s `env` and `ready_marker`; `captions`/`trim` edits do not invalidate) (Review Focus #1) with "re-record <id>". Warn if the clip's recorded `git_sha` differs from current `HEAD` (app-side fixture/view drift is caught by this warning and the contact-sheet eye check rather than Swift-input hashing).
+  2. Normalize pass, cached by clip hash + normalize-relevant `video.yaml` settings (`canvas` width/height/fps/background and phone framing): VFR→CFR 60fps `yuv420p`, phone scaled/rounded-rect-masked onto the dark branded 1080×1920 canvas.
   3. Captions: validate every caption's `end` ≤ clip duration (**fail naming scene + caption otherwise** — Review Focus #3); render PNGs via Task 9; composite with `overlay` + alpha fades.
   4. Final: ffprobe durations → computed `xfade` offsets; title/outro cards from `video.yaml`; music bed (optional path; silence if absent) with `afade` in/out; H.264/AAC `+faststart` → `demo-video/output/demo.mp4` (gitignored).
   5. Contact sheet `demo-video/output/contact-sheet.png` (1 frame/2s, tiled).
 - `video.yaml` keys: `canvas {width, height, fps, background}`, `transition {type: fade, duration: 0.4}`, `title_card {text, duration}`, `outro_card {text, duration}`, `music {path, gain_db, fade_in, fade_out}` (path optional), `scenes: [<scene-id>, …]`.
 
-- [ ] **Step 1: Write failing unit tests** — `xfade_offsets_sum_durations_minus_transitions`, `stale_scene_hash_rejected`, `caption_past_clip_end_rejected`.
+- [ ] **Step 1: Write failing unit tests** — `xfade_offsets_sum_durations_minus_transitions`, `stale_recording_hash_rejected`, `caption_edit_keeps_recording_hash`, `caption_past_clip_end_rejected`.
 - [ ] **Step 2: Run `python3 -m unittest`** — FAIL. **Step 3: Implement.** **Step 4: Tests PASS.**
 - [ ] **Step 5: Verify end-to-end:** assemble a one-scene video from the Task 8 pilot clip with a title card and one caption; watch it; inspect the contact sheet.
 - [ ] **Step 6: Commit** `chore: add demo video assembly script`
