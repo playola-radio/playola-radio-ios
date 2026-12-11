@@ -23,25 +23,48 @@ struct RecordIntroPageView: View {
           .padding(.top, 16)
           .padding(.horizontal, 20)
 
-        instructionsSection
-          .padding(.top, 16)
-          .padding(.horizontal, 20)
+        if model.shouldShowInstructions {
+          instructionsSection
+            .padding(.top, 16)
+            .padding(.horizontal, 20)
+        }
 
         waveformSection
           .frame(height: 120)
           .padding(.top, 20)
           .padding(.horizontal, 20)
 
+        if model.shouldShowPlaybackControls {
+          playbackRow
+            .padding(.top, 12)
+            .padding(.horizontal, 20)
+        }
+
+        if model.shouldShowTrimHint {
+          Text(model.trimHint)
+            .font(.custom(FontNames.Inter_400_Regular, size: 14))
+            .foregroundColor(.playolaGray)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 16)
+            .padding(.horizontal, 20)
+        }
+
         Spacer()
 
-        statusSection
+        if model.shouldShowMainButton {
+          statusSection
 
-        mainButtonSection
-          .padding(.top, 24)
+          mainButtonSection
+            .padding(.top, 24)
 
-        buttonLabelSection
-          .frame(height: 44)
-          .padding(.top, 8)
+          buttonLabelSection
+            .frame(height: 44)
+            .padding(.top, 8)
+        } else {
+          uploadSection
+            .padding(.horizontal, 20)
+        }
 
         Spacer()
 
@@ -168,7 +191,17 @@ struct RecordIntroPageView: View {
     case .recording:
       LiveWaveformView(samples: model.waveformSamples)
     case .review:
-      WaveformView(samples: model.waveformSamples)
+      TrimWaveformView(
+        bars: model.bars,
+        barsInSelection: model.barsInSelection,
+        trimStartFraction: model.trimStartFraction,
+        trimEndFraction: model.trimEndFraction,
+        isInteractive: model.areTrimHandlesEnabled,
+        onDragChanged: { start, current in
+          Task { await model.trimDragChanged(startFraction: start, currentFraction: current) }
+        },
+        onDragEnded: { Task { model.trimDragEnded() } }
+      )
     }
   }
 
@@ -213,7 +246,7 @@ struct RecordIntroPageView: View {
           Circle()
             .fill(Color.playolaRed)
             .frame(width: 100, height: 100)
-          Image(systemName: "mic.fill")
+          Image(systemName: "mic")
             .font(.system(size: 40))
             .foregroundColor(.white)
         }
@@ -239,7 +272,7 @@ struct RecordIntroPageView: View {
           Circle()
             .fill(Color.playolaRed)
             .frame(width: 100, height: 100)
-          Image(systemName: "mic.fill")
+          Image(systemName: "mic")
             .font(.system(size: 40))
             .foregroundColor(.white)
         }
@@ -267,16 +300,89 @@ struct RecordIntroPageView: View {
     }
   }
 
+  // MARK: - Playback Row
+
+  private var playbackRow: some View {
+    HStack(spacing: 12) {
+      Button {
+        Task { await model.onPlayPauseTapped() }
+      } label: {
+        Image(systemName: model.playPauseIconName)
+          .font(.system(size: 16, weight: .semibold))
+          .foregroundColor(.white)
+          .frame(width: 40, height: 40)
+          .background(Circle().fill(Color(hex: "#3A3A3A")))
+      }
+
+      Text(model.playbackElapsedLabel)
+        .font(.custom(FontNames.Inter_400_Regular, size: 12))
+        .foregroundColor(.playolaGray)
+        .monospacedDigit()
+
+      GeometryReader { geometry in
+        ZStack(alignment: .leading) {
+          Capsule()
+            .fill(Color(hex: "#4A4A4A"))
+            .frame(height: 4)
+
+          Capsule()
+            .fill(Color.playolaRed)
+            .frame(width: geometry.size.width * model.playbackProgress, height: 4)
+
+          Circle()
+            .fill(Color.white)
+            .frame(width: 12, height: 12)
+            .offset(x: geometry.size.width * model.playbackProgress - 6)
+        }
+        .frame(height: geometry.size.height)
+        .contentShape(Rectangle())
+        .gesture(
+          DragGesture(minimumDistance: 0)
+            .onChanged { value in
+              let fraction = value.location.x / max(geometry.size.width, 1)
+              Task { await model.scrubberDragged(toFraction: fraction) }
+            }
+        )
+      }
+      .frame(height: 24)
+
+      Text(model.playbackTotalLabel)
+        .font(.custom(FontNames.Inter_400_Regular, size: 12))
+        .foregroundColor(.playolaGray)
+        .monospacedDigit()
+    }
+  }
+
   // MARK: - Bottom Section
 
   @ViewBuilder
   private var bottomSection: some View {
-    if model.recordingPhase == .review {
-      VStack(spacing: 16) {
-        if model.shouldShowUploadStatus {
-          uploadSection
-        } else {
-          reviewControls
+    if model.shouldShowReviewActions {
+      HStack(spacing: 12) {
+        Button {
+          Task { await model.onDiscardTapped() }
+        } label: {
+          Text(model.discardButtonLabel)
+            .font(.custom(FontNames.Inter_600_SemiBold, size: 16))
+            .foregroundColor(.playolaRed)
+            .frame(maxWidth: .infinity)
+            .frame(height: 48)
+            .overlay(
+              RoundedRectangle(cornerRadius: 24)
+                .stroke(Color.playolaRed, lineWidth: 2)
+            )
+        }
+
+        Button {
+          Task { await model.onAcceptRecordingTapped() }
+        } label: {
+          Text(model.useRecordingButtonLabel)
+            .font(.custom(FontNames.Inter_600_SemiBold, size: 16))
+            .foregroundColor(.white)
+            .frame(maxWidth: .infinity)
+            .frame(height: 48)
+            .background(Color.playolaRed)
+            .cornerRadius(24)
         }
       }
       .padding(.horizontal, 20)
@@ -285,68 +391,22 @@ struct RecordIntroPageView: View {
     }
   }
 
-  private var reviewControls: some View {
-    VStack(spacing: 16) {
-      PlaybackScrubberView(
-        currentTime: model.playbackPosition,
-        totalTime: model.recordingDuration,
-        isPlaying: model.isPlaying,
-        onPlayPause: { Task { await model.onPlayPauseTapped() } },
-        onRewind: { Task { await model.onRewindTapped() } },
-        onSeek: { time in Task { await model.seekTo(time) } }
-      )
-
-      HStack(spacing: 12) {
-        Button {
-          model.onDiscardTapped()
-        } label: {
-          HStack(spacing: 6) {
-            Image(systemName: "trash")
-            Text(model.discardButtonLabel)
-          }
-          .font(.custom(FontNames.Inter_600_SemiBold, size: 15))
-          .foregroundColor(.playolaRed)
-          .frame(maxWidth: .infinity)
-          .frame(height: 48)
-          .overlay(
-            RoundedRectangle(cornerRadius: 24)
-              .stroke(Color.playolaRed, lineWidth: 2)
-          )
-        }
-
-        Button {
-          Task { await model.onAcceptRecordingTapped() }
-        } label: {
-          HStack(spacing: 6) {
-            Image(systemName: "checkmark")
-            Text(model.useRecordingButtonLabel)
-          }
-          .font(.custom(FontNames.Inter_600_SemiBold, size: 15))
-          .foregroundColor(.white)
-          .frame(maxWidth: .infinity)
-          .frame(height: 48)
-          .background(Color.playolaRed)
-          .cornerRadius(24)
-        }
-      }
-    }
-  }
+  // MARK: - Upload Section
 
   private var uploadSection: some View {
     VStack(spacing: 16) {
       if let progress = model.uploadProgress {
         ProgressView(value: progress)
           .tint(.playolaRed)
-      } else if model.isUploading {
-        ProgressView()
-          .tint(.playolaRed)
       }
 
-      if model.shouldShowRetryButton {
-        Image(systemName: "xmark.circle.fill")
-          .font(.system(size: 40))
-          .foregroundColor(.playolaRed)
-      } else if case .completed = model.uploadStatus {
+      if model.shouldShowUploadSpinner {
+        ProgressView()
+          .tint(.playolaRed)
+          .controlSize(.large)
+      }
+
+      if model.isUploadComplete {
         Image(systemName: "checkmark.circle.fill")
           .font(.system(size: 40))
           .foregroundColor(.success)
@@ -355,44 +415,33 @@ struct RecordIntroPageView: View {
       Text(model.uploadStatusLabel)
         .font(.custom(FontNames.Inter_600_SemiBold, size: 16))
         .foregroundColor(.white)
-
-      if model.shouldShowRetryButton {
-        HStack(spacing: 12) {
-          Button {
-            Task { await model.confirmDiscard() }
-          } label: {
-            HStack(spacing: 6) {
-              Image(systemName: "trash")
-              Text(model.discardButtonLabel)
-            }
-            .font(.custom(FontNames.Inter_600_SemiBold, size: 15))
-            .foregroundColor(.playolaRed)
-            .frame(maxWidth: .infinity)
-            .frame(height: 48)
-            .overlay(
-              RoundedRectangle(cornerRadius: 24)
-                .stroke(Color.playolaRed, lineWidth: 2)
-            )
-          }
-
-          Button {
-            Task { await model.onRetryTapped() }
-          } label: {
-            HStack(spacing: 6) {
-              Image(systemName: "arrow.clockwise")
-              Text(model.retryButtonLabel)
-            }
-            .font(.custom(FontNames.Inter_600_SemiBold, size: 15))
-            .foregroundColor(.white)
-            .frame(maxWidth: .infinity)
-            .frame(height: 48)
-            .background(Color.playolaRed)
-            .cornerRadius(24)
-          }
-        }
-      }
     }
   }
+}
+
+#Preview("Review") {
+  NavigationStack {
+    RecordIntroPageView(model: makeReviewPreviewModel())
+  }
+  .preferredColorScheme(.dark)
+}
+
+@MainActor
+private func makeReviewPreviewModel() -> RecordIntroPageModel {
+  let model = RecordIntroPageModel(
+    songTitle: "Cheat On Your Man",
+    songArtist: "Bri Bagwell",
+    songImageUrl: nil,
+    stationId: "preview-station",
+    audioBlockId: nil
+  )
+  model.recordingPhase = .review
+  model.recordingDuration = 9
+  model.trimStart = 0.9
+  model.trimEnd = 8
+  model.playbackPosition = 3
+  model.bars = (0..<60).map { Float(0.35 + 0.65 * abs(sin(Double($0) * 0.9))) }
+  return model
 }
 
 #Preview("Idle") {

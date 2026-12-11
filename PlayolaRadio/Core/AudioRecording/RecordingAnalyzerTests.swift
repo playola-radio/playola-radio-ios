@@ -50,7 +50,9 @@ struct RecordingAnalyzerTests {
 
   @Test(arguments: [0.3, 1.0, 4.0, 37.0])
   func testAlwaysProducesSixtyNormalizedBars(seconds: Double) async throws {
-    let url = try WAVFixture.write([.silence(seconds / 4), .tone(seconds / 2), .silence(seconds / 4)])
+    let url = try WAVFixture.write([
+      .silence(seconds / 4), .tone(seconds / 2), .silence(seconds / 4),
+    ])
     defer { try? FileManager.default.removeItem(at: url) }
 
     let analysis = try await RecordingAnalyzer.liveValue.analyze(url)

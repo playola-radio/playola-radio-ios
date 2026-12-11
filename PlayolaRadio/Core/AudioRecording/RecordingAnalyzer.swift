@@ -47,10 +47,16 @@ extension RecordingAnalyzer: DependencyKey {
     }
   )
 
+  private struct WindowLevels {
+    var rms: [Float]
+    var windowDuration: TimeInterval
+    var duration: TimeInterval
+  }
+
   /// Reads the file once, in chunks, returning the RMS of each 20 ms window.
   private static func readWindowLevels(
     _ url: URL
-  ) throws -> (rms: [Float], windowDuration: TimeInterval, duration: TimeInterval) {
+  ) throws -> WindowLevels {
     let file = try AVAudioFile(forReading: url)
     let format = file.processingFormat
     let sampleRate = format.sampleRate
@@ -88,7 +94,8 @@ extension RecordingAnalyzer: DependencyKey {
       rms.append((sumOfSquares / Float(framesInWindow)).squareRoot())
     }
 
-    return (rms, Double(windowFrames) / max(sampleRate, 1), duration)
+    return WindowLevels(
+      rms: rms, windowDuration: Double(windowFrames) / max(sampleRate, 1), duration: duration)
   }
 }
 

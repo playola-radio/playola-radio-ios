@@ -809,6 +809,10 @@
 		10BA74E069148491BC860984 /* RecordingAnalyzerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34455173F346330791B5543F /* RecordingAnalyzerTests.swift */; };
 		BBAD569D7D9BED021BD11996 /* WAVFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7FF0C9753CD17AA5D4EA76A /* WAVFixture.swift */; };
 		618EBFAE9B2D1EF43C811154 /* AudioConverterClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37D0D3FC9830ED753C12E6C2 /* AudioConverterClientTests.swift */; };
+		87081D2652C7A238CB7ED380 /* TrimWaveformView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A09E2F91935FB3DC15C27C4 /* TrimWaveformView.swift */; };
+		C97BA2FA7A99EE506D3AC7DF /* TrimWaveformView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A09E2F91935FB3DC15C27C4 /* TrimWaveformView.swift */; };
+		DAC0037CF1422F19628FEC9B /* RecordIntroPageReviewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 373BBC6A83C596893ED6B798 /* RecordIntroPageReviewTests.swift */; };
+		8228CDEBB50817194C057816 /* RecordIntroPageTestHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C3B7D37E1693773E57DD675 /* RecordIntroPageTestHelpers.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -1298,6 +1302,9 @@
 		34455173F346330791B5543F /* RecordingAnalyzerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingAnalyzerTests.swift; sourceTree = "<group>"; };
 		C7FF0C9753CD17AA5D4EA76A /* WAVFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WAVFixture.swift; sourceTree = "<group>"; };
 		37D0D3FC9830ED753C12E6C2 /* AudioConverterClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioConverterClientTests.swift; sourceTree = "<group>"; };
+		3A09E2F91935FB3DC15C27C4 /* TrimWaveformView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrimWaveformView.swift; sourceTree = "<group>"; };
+		373BBC6A83C596893ED6B798 /* RecordIntroPageReviewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordIntroPageReviewTests.swift; sourceTree = "<group>"; };
+		8C3B7D37E1693773E57DD675 /* RecordIntroPageTestHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordIntroPageTestHelpers.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -2601,7 +2608,10 @@
 			children = (
 				D3B9C79A2F52891F002D75C2 /* RecordIntroPageModel.swift */,
 				D3B9C79B2F52891F002D75C2 /* RecordIntroPageTests.swift */,
+				8C3B7D37E1693773E57DD675 /* RecordIntroPageTestHelpers.swift */,
+				373BBC6A83C596893ED6B798 /* RecordIntroPageReviewTests.swift */,
 				D3B9C79C2F52891F002D75C2 /* RecordIntroPageView.swift */,
+				3A09E2F91935FB3DC15C27C4 /* TrimWaveformView.swift */,
 			);
 			path = RecordIntroPage;
 			sourceTree = "<group>";
@@ -2916,6 +2926,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C97BA2FA7A99EE506D3AC7DF /* TrimWaveformView.swift in Sources */,
 				163474D49834DE9E7715FF1E /* RecordingAnalyzer.swift in Sources */,
 				AB6002000000000000001B11 /* CuratorSeriesListPageModel.swift in Sources */,
 				AB6002000000000000001B21 /* CuratorSeriesListPageView.swift in Sources */,
@@ -3223,6 +3234,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				87081D2652C7A238CB7ED380 /* TrimWaveformView.swift in Sources */,
 				59B12D57E1778D6101AFFCE0 /* RecordingAnalyzer.swift in Sources */,
 				AB6002000000000000001B12 /* CuratorSeriesListPageModel.swift in Sources */,
 				AB6002000000000000001B22 /* CuratorSeriesListPageView.swift in Sources */,
@@ -3530,6 +3542,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8228CDEBB50817194C057816 /* RecordIntroPageTestHelpers.swift in Sources */,
+				DAC0037CF1422F19628FEC9B /* RecordIntroPageReviewTests.swift in Sources */,
 				618EBFAE9B2D1EF43C811154 /* AudioConverterClientTests.swift in Sources */,
 				BBAD569D7D9BED021BD11996 /* WAVFixture.swift in Sources */,
 				10BA74E069148491BC860984 /* RecordingAnalyzerTests.swift in Sources */,

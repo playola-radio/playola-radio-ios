@@ -11,7 +11,6 @@ enum IntroUploadStatus: Equatable {
   case uploading(progress: Double)
   case registering
   case completed
-  case failed(String)
 }
 
 struct IntroUploadService: Sendable {
