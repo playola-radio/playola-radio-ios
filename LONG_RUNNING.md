@@ -230,6 +230,7 @@ the top of Your Library.
 - **Steps (see `factory/ready/003-song-intro-uploads/ImplementationPlan.md`):**
   1. 🔵 **PR 1 (iOS → `develop`):** `RecordingAnalyzer` silence trim, review & trim screen with draggable handles and range-bounded playback, trimmed-range export, upload failures become an alert that keeps the take. Still uploads through today's playola-production source-tape endpoints with today's copy, so `develop` stays deployable.
   2. **PR 2 (iOS → `develop`):** repoint uploads at the main API's 004 intros pipeline, new copy and statuses, Library mic count badge, Song Intros sheet.
+- **Reachability (owner decision, `Answers.md`):** the record-intro page's only entry point is `LibraryPageView`'s mic button, and nothing presents `LibraryPageView` on `develop` since the 3-tab redesign. No interim entry point is added; the feature becomes reachable, and gets its UX evidence and demo, when "Artist 3-tab IA" Step 3 re-homes Library.
 - **Merge gate for PR 2 (load-bearing):** the server's 004 intros pipeline **and** both additions (`songIntroCounts` on the library response, `GET /v1/stations/:stationId/intros?songAudioBlockId=`) must be live in **production** before PR 2 merges. No environment gating in the client.
 - **Soak:** none (standard release).
 - **Advance when:** each PR merges; when the server work reaches production, mark the gate cleared here.
