@@ -804,6 +804,10 @@
 		B2D0E0102F90000000C0FFEE /* UpsideDownKeyboardModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2D0E00F2F90000000C0FFEE /* UpsideDownKeyboardModelTests.swift */; };
 		B2D0E1102F90000000C0FFEE /* UpsideDownNotificationBannerModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2D0E10F2F90000000C0FFEE /* UpsideDownNotificationBannerModelTests.swift */; };
 		B10C3580CBC2E30F8C5DDA21 /* FlipToRecordModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CA4A7C645509FE961C7121C /* FlipToRecordModelTests.swift */; };
+		59B12D57E1778D6101AFFCE0 /* RecordingAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F926B1C7518136DDC6F3B30B /* RecordingAnalyzer.swift */; };
+		163474D49834DE9E7715FF1E /* RecordingAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F926B1C7518136DDC6F3B30B /* RecordingAnalyzer.swift */; };
+		10BA74E069148491BC860984 /* RecordingAnalyzerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34455173F346330791B5543F /* RecordingAnalyzerTests.swift */; };
+		BBAD569D7D9BED021BD11996 /* WAVFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7FF0C9753CD17AA5D4EA76A /* WAVFixture.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -1289,6 +1293,9 @@
 		B2D0E00F2F90000000C0FFEE /* UpsideDownKeyboardModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpsideDownKeyboardModelTests.swift; sourceTree = "<group>"; };
 		4CA4A7C645509FE961C7121C /* FlipToRecordModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlipToRecordModelTests.swift; sourceTree = "<group>"; };
 		B2D0E10F2F90000000C0FFEE /* UpsideDownNotificationBannerModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpsideDownNotificationBannerModelTests.swift; sourceTree = "<group>"; };
+		F926B1C7518136DDC6F3B30B /* RecordingAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingAnalyzer.swift; sourceTree = "<group>"; };
+		34455173F346330791B5543F /* RecordingAnalyzerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingAnalyzerTests.swift; sourceTree = "<group>"; };
+		C7FF0C9753CD17AA5D4EA76A /* WAVFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WAVFixture.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -2652,7 +2659,10 @@
 				D3F493CC2EEE50A4008ED463 /* AudioConverterClient.swift */,
 				D3F493C62EEE03F3008ED463 /* AudioPlayerClient.swift */,
 				D3B9C7A82F534D50002D75C2 /* IntroUploadService.swift */,
+				F926B1C7518136DDC6F3B30B /* RecordingAnalyzer.swift */,
 				D3B9C7A92F534D50002D75C2 /* IntroUploadServiceTests.swift */,
+				34455173F346330791B5543F /* RecordingAnalyzerTests.swift */,
+				C7FF0C9753CD17AA5D4EA76A /* WAVFixture.swift */,
 				FAF000000000000000000001 /* AudioRecorderClientTests.swift */,
 				FAF000000000000000000010 /* AudioPlayerClientTests.swift */,
 				D3F493C32EEDD9F1008ED463 /* AudioRecorderClient.swift */,
@@ -2903,6 +2913,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				163474D49834DE9E7715FF1E /* RecordingAnalyzer.swift in Sources */,
 				AB6002000000000000001B11 /* CuratorSeriesListPageModel.swift in Sources */,
 				AB6002000000000000001B21 /* CuratorSeriesListPageView.swift in Sources */,
 				AB6002000000000000002B11 /* CuratorSeriesPageModel.swift in Sources */,
@@ -3209,6 +3220,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				59B12D57E1778D6101AFFCE0 /* RecordingAnalyzer.swift in Sources */,
 				AB6002000000000000001B12 /* CuratorSeriesListPageModel.swift in Sources */,
 				AB6002000000000000001B22 /* CuratorSeriesListPageView.swift in Sources */,
 				AB6002000000000000002B12 /* CuratorSeriesPageModel.swift in Sources */,
@@ -3515,6 +3527,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BBAD569D7D9BED021BD11996 /* WAVFixture.swift in Sources */,
+				10BA74E069148491BC860984 /* RecordingAnalyzerTests.swift in Sources */,
 				AB6002000000000000001B30 /* CuratorSeriesListPageTests.swift in Sources */,
 				AB6002000000000000002B30 /* CuratorSeriesPageTests.swift in Sources */,
 				A9F1000000000000000000F2 /* FulfillmentRequestsRefresherTests.swift in Sources */,
