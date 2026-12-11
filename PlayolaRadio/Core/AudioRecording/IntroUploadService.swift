@@ -19,6 +19,8 @@ struct IntroUploadService: Sendable {
     @Sendable (
       _ jwtToken: String,
       _ recordingURL: URL,
+      _ trimStart: TimeInterval,
+      _ trimEnd: TimeInterval,
       _ stationId: String,
       _ songTitle: String,
       _ audioBlockId: String?,
@@ -34,10 +36,13 @@ extension IntroUploadService: DependencyKey {
     @Dependency(\.api) var api
 
     return IntroUploadService(
-      uploadIntro: { jwtToken, recordingURL, stationId, songTitle, audioBlockId, onStatusChange in
-        // Step 1: Convert .wav to .m4a
+      uploadIntro: {
+        jwtToken, recordingURL, trimStart, trimEnd, stationId, songTitle, audioBlockId,
+        onStatusChange in
+        // Step 1: Export the selected range of the .wav to .m4a
         await onStatusChange(.converting)
-        let m4aURL = try await audioConverter.convertToM4A(recordingURL)
+        let m4aURL = try await audioConverter.exportTrimmedM4A(recordingURL, trimStart, trimEnd)
+        defer { try? FileManager.default.removeItem(at: m4aURL) }
         let durationMS = try await audioConverter.getDuration(m4aURL)
 
         // Step 2: Get presigned URL
@@ -70,8 +75,9 @@ extension IntroUploadService: DependencyKey {
           audioBlockId
         )
 
-        // Step 5: Cleanup temp files
-        try? FileManager.default.removeItem(at: m4aURL)
+        // Step 5: The take is safely uploaded; only now is the source recording expendable.
+        // On any failure above it stays on disk so review can still play it and retry.
+        try? FileManager.default.removeItem(at: recordingURL)
 
         await onStatusChange(.completed)
       }
@@ -84,7 +90,7 @@ extension IntroUploadService: DependencyKey {
 extension IntroUploadService: TestDependencyKey {
   static var testValue: IntroUploadService {
     IntroUploadService(
-      uploadIntro: { _, _, _, _, _, onStatusChange in
+      uploadIntro: { _, _, _, _, _, _, _, onStatusChange in
         await onStatusChange(.completed)
       }
     )

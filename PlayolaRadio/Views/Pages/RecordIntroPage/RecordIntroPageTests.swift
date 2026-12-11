@@ -284,7 +284,7 @@ struct RecordIntroPageTests {
       await withDependencies {
         $0.audioPlayer.stop = {}
         $0.continuousClock = ImmediateClock()
-        $0.introUploadService.uploadIntro = { _, _, _, _, _, onStatus in
+        $0.introUploadService.uploadIntro = { _, _, _, _, _, _, _, onStatus in
           uploadCalled.setValue(true)
           await onStatus(.completed)
         }
@@ -356,7 +356,7 @@ struct RecordIntroPageTests {
       await withDependencies {
         $0.audioPlayer.stop = {}
         $0.continuousClock = ImmediateClock()
-        $0.introUploadService.uploadIntro = { _, _, _, _, _, onStatus in
+        $0.introUploadService.uploadIntro = { _, _, _, _, _, _, _, onStatus in
           uploadCallCount.withValue { $0 += 1 }
           await onStatus(.completed)
         }
@@ -381,7 +381,7 @@ struct RecordIntroPageTests {
       await withDependencies {
         $0.audioPlayer.stop = {}
         $0.continuousClock = ImmediateClock()
-        $0.introUploadService.uploadIntro = { _, _, _, _, _, onStatus in
+        $0.introUploadService.uploadIntro = { _, _, _, _, _, _, _, onStatus in
           await onStatus(.completed)
         }
       } operation: {

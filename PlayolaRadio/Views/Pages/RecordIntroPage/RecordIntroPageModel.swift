@@ -264,6 +264,8 @@ class RecordIntroPageModel: ViewModel {
       try await introUploadService.uploadIntro(
         jwt,
         url,
+        0,
+        recordingDuration,
         stationId,
         songTitle,
         audioBlockId
