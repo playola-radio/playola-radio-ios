@@ -807,6 +807,18 @@
 		BCE44634C01258D34AE7A672 /* HarnessFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCAF848F667107502E945C74 /* HarnessFixtures.swift */; };
 		BC4AF5237DB01C0CB7F1496C /* HarnessFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCAF848F667107502E945C74 /* HarnessFixtures.swift */; };
 		BC58B42F7E6A13FE9B24FAF9 /* HarnessFixturesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC1EA796EACD3F2BF8449A17 /* HarnessFixturesTests.swift */; };
+		BC0295F9CFBF9257FD9BA584 /* APIClient+DemoStrict.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCC0C562FC1B522316788DE5 /* APIClient+DemoStrict.swift */; };
+		BCE228FB8807D3926E960503 /* APIClient+DemoStrict.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCC0C562FC1B522316788DE5 /* APIClient+DemoStrict.swift */; };
+		BCAA7E7FAC87A8856F772966 /* DemoScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCC18BDC055D88B49D3CABAF /* DemoScene.swift */; };
+		BC18B0423B9DBC30AB05EF6C /* DemoScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCC18BDC055D88B49D3CABAF /* DemoScene.swift */; };
+		BCA4D464B5E996F2A5FE6C89 /* DemoIssueReporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCF0CF89D9CBE876E1FCA802 /* DemoIssueReporter.swift */; };
+		BCE9969E86EE6E0BB2A1DEC9 /* DemoIssueReporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCF0CF89D9CBE876E1FCA802 /* DemoIssueReporter.swift */; };
+		BC246578356A8B016B6A8B33 /* DemoSceneController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC95225FC09E5E1BCA1FAC44 /* DemoSceneController.swift */; };
+		BC3D10F397A0204950ECAED4 /* DemoSceneController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC95225FC09E5E1BCA1FAC44 /* DemoSceneController.swift */; };
+		BC4F7492AC02AFC887ED4951 /* DemoHarness.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC36C472AB2D910F84257E7C /* DemoHarness.swift */; };
+		BC0B4C3D8350A08508453DE2 /* DemoHarness.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC36C472AB2D910F84257E7C /* DemoHarness.swift */; };
+		BCA3CF9F6A4DE7A5F6A0015A /* DemoHarnessTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC6ADB8C14E1EDEA9F504D1F /* DemoHarnessTests.swift */; };
+		BC7BA65CB1D7235619F3C2BC /* DemoSceneControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC29C8BFFA6783F6966F5DCA /* DemoSceneControllerTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -1294,6 +1306,13 @@
 		B2D0E10F2F90000000C0FFEE /* UpsideDownNotificationBannerModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpsideDownNotificationBannerModelTests.swift; sourceTree = "<group>"; };
 		BCAF848F667107502E945C74 /* HarnessFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessFixtures.swift; sourceTree = "<group>"; };
 		BC1EA796EACD3F2BF8449A17 /* HarnessFixturesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessFixturesTests.swift; sourceTree = "<group>"; };
+		BCC0C562FC1B522316788DE5 /* APIClient+DemoStrict.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "APIClient+DemoStrict.swift"; sourceTree = "<group>"; };
+		BCC18BDC055D88B49D3CABAF /* DemoScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoScene.swift; sourceTree = "<group>"; };
+		BCF0CF89D9CBE876E1FCA802 /* DemoIssueReporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoIssueReporter.swift; sourceTree = "<group>"; };
+		BC95225FC09E5E1BCA1FAC44 /* DemoSceneController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoSceneController.swift; sourceTree = "<group>"; };
+		BC36C472AB2D910F84257E7C /* DemoHarness.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoHarness.swift; sourceTree = "<group>"; };
+		BC6ADB8C14E1EDEA9F504D1F /* DemoHarnessTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoHarnessTests.swift; sourceTree = "<group>"; };
+		BC29C8BFFA6783F6966F5DCA /* DemoSceneControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoSceneControllerTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -2723,6 +2742,13 @@
 		BCDD10689C572DA36C967E83 /* Harness */ = {
 			isa = PBXGroup;
 			children = (
+				BC29C8BFFA6783F6966F5DCA /* DemoSceneControllerTests.swift */,
+				BC6ADB8C14E1EDEA9F504D1F /* DemoHarnessTests.swift */,
+				BC36C472AB2D910F84257E7C /* DemoHarness.swift */,
+				BC95225FC09E5E1BCA1FAC44 /* DemoSceneController.swift */,
+				BCF0CF89D9CBE876E1FCA802 /* DemoIssueReporter.swift */,
+				BCC18BDC055D88B49D3CABAF /* DemoScene.swift */,
+				BCC0C562FC1B522316788DE5 /* APIClient+DemoStrict.swift */,
 				BC1EA796EACD3F2BF8449A17 /* HarnessFixturesTests.swift */,
 				BCAF848F667107502E945C74 /* HarnessFixtures.swift */,
 			);
@@ -2918,6 +2944,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BC0B4C3D8350A08508453DE2 /* DemoHarness.swift in Sources */,
+				BC3D10F397A0204950ECAED4 /* DemoSceneController.swift in Sources */,
+				BCE9969E86EE6E0BB2A1DEC9 /* DemoIssueReporter.swift in Sources */,
+				BC18B0423B9DBC30AB05EF6C /* DemoScene.swift in Sources */,
+				BCE228FB8807D3926E960503 /* APIClient+DemoStrict.swift in Sources */,
 				BC4AF5237DB01C0CB7F1496C /* HarnessFixtures.swift in Sources */,
 				AB6002000000000000001B11 /* CuratorSeriesListPageModel.swift in Sources */,
 				AB6002000000000000001B21 /* CuratorSeriesListPageView.swift in Sources */,
@@ -3225,6 +3256,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BC4F7492AC02AFC887ED4951 /* DemoHarness.swift in Sources */,
+				BC246578356A8B016B6A8B33 /* DemoSceneController.swift in Sources */,
+				BCA4D464B5E996F2A5FE6C89 /* DemoIssueReporter.swift in Sources */,
+				BCAA7E7FAC87A8856F772966 /* DemoScene.swift in Sources */,
+				BC0295F9CFBF9257FD9BA584 /* APIClient+DemoStrict.swift in Sources */,
 				BCE44634C01258D34AE7A672 /* HarnessFixtures.swift in Sources */,
 				AB6002000000000000001B12 /* CuratorSeriesListPageModel.swift in Sources */,
 				AB6002000000000000001B22 /* CuratorSeriesListPageView.swift in Sources */,
@@ -3532,6 +3568,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BC7BA65CB1D7235619F3C2BC /* DemoSceneControllerTests.swift in Sources */,
+				BCA3CF9F6A4DE7A5F6A0015A /* DemoHarnessTests.swift in Sources */,
 				BC58B42F7E6A13FE9B24FAF9 /* HarnessFixturesTests.swift in Sources */,
 				AB6002000000000000001B30 /* CuratorSeriesListPageTests.swift in Sources */,
 				AB6002000000000000002B30 /* CuratorSeriesPageTests.swift in Sources */,

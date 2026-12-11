@@ -7,6 +7,7 @@
   import Foundation
   import IdentifiedCollections
   import PlayolaPlayer
+  import Sharing
 
   /// Page-independent fixture data shared by the screenshot and demo harnesses.
   @MainActor
@@ -222,6 +223,88 @@
           urlStation: nil)
       }
       return IdentifiedArray(uniqueElements: presets)
+    }
+
+    // MARK: Seeding
+
+    func seedSharedState(
+      activeTab: MainContainerModel.ActiveTab,
+      broadcastingStationId: String?,
+      giveawayFeed: [GiveawayEvent]
+    ) {
+      @Shared(.auth) var auth
+      $auth.withLock {
+        $0 = Auth(
+          loggedInUser: LoggedInUser(
+            id: Self.userId, firstName: "Brian", email: "screenshots@playola.fm"))
+      }
+
+      @Shared(.hasAskedForNotificationPermission) var hasAskedForNotificationPermission
+      $hasAskedForNotificationPermission.withLock { $0 = true }
+
+      @Shared(.activeTab) var tab
+      $tab.withLock { $0 = activeTab }
+
+      if let broadcastingStationId {
+        @Shared(.mainContainerNavigationCoordinator) var coordinator
+        coordinator.appMode = .broadcasting(stationId: broadcastingStationId)
+      }
+
+      @Shared(.stationLists) var lists
+      $lists.withLock { $0 = stationLists }
+      @Shared(.stationListsLoaded) var stationListsLoaded
+      $stationListsLoaded.withLock { $0 = true }
+
+      @Shared(.userLikes) var userLikes
+      $userLikes.withLock { likes in
+        likes = Dictionary(uniqueKeysWithValues: likesFixture.map { ($0.audioBlockId, $0) })
+      }
+      @Shared(.pendingLikeOperations) var pendingLikeOperations
+      $pendingLikeOperations.withLock { $0 = [] }
+
+      @Shared(.presets) var presets
+      $presets.withLock { $0 = presetsFixture }
+
+      @Shared(.liveStations) var liveStations
+      $liveStations.withLock { $0 = liveStationsFixture }
+
+      @Shared(.upcomingGiveaways) var upcomingGiveaways
+      $upcomingGiveaways.withLock {
+        $0 = IdentifiedArray(
+          uniqueElements:
+            giveawayFeed
+            .filter { $0.status == .scheduled }
+            .map(UpcomingGiveawayInfo.init(event:)))
+      }
+
+      // The sim may carry real persisted state from earlier runs; clear anything that
+      // could pop a winner sheet, toast, or banner mid-shot.
+      @Shared(.giveawayParticipations) var giveawayParticipations
+      $giveawayParticipations.withLock { $0 = [:] }
+      @Shared(.pendingCongratsActions) var pendingCongratsActions
+      $pendingCongratsActions.withLock { $0 = [:] }
+      @Shared(.dismissedGiveawayBannerIds) var dismissedGiveawayBannerIds
+      $dismissedGiveawayBannerIds.withLock { $0 = [] }
+    }
+
+    // MARK: Launch API stubs
+
+    func stubLaunchEndpoints(into api: inout APIClient, giveawayFeed: [GiveawayEvent]) {
+      let lists = stationLists
+      api.getStations = { lists }
+      let live = liveStationsFixture
+      api.fetchLiveStations = { _ in live }
+      api.giveawayEventsFeed = { _ in giveawayFeed }
+      api.getRewardsProfile = { _ in
+        RewardsProfile(
+          totalTimeListenedMS: 45_240_000,
+          totalMSAvailableForRewards: 45_240_000,
+          accurateAsOfTime: Date())
+      }
+      let presets = Array(presetsFixture)
+      api.getPresets = { _ in presets }
+      let likes = likesFixture
+      api.getLikedSongs = { _ in likes }
     }
 
     // MARK: Station data

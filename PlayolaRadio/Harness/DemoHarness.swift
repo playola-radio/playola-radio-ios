@@ -1,0 +1,45 @@
+//
+//  DemoHarness.swift
+//  PlayolaRadio
+//
+
+#if DEBUG
+  import Dependencies
+  import IssueReporting
+  import SwiftUI
+
+  @MainActor
+  struct DemoHarness: View {
+    private static var cachedModel: MainContainerModel?
+
+    static func bootstrap(_ scene: DemoScene) {
+      IssueReporters.current = [DemoIssueReporter.stderr]
+      let controller = DemoSceneController(scene: scene)
+      controller.seedSharedState()
+      let api = controller.apiClient()
+      prepareDependencies {
+        $0.api = api
+        $0.analytics = .noop
+        $0.appRating.shouldShowRatingPrompt = { _ in false }
+        $0.pushNotifications.registerForRemoteNotifications = {}
+      }
+    }
+
+    private let model: MainContainerModel
+
+    init() {
+      if let cached = Self.cachedModel {
+        model = cached
+      } else {
+        let built = MainContainerModel()
+        Self.cachedModel = built
+        model = built
+      }
+    }
+
+    var body: some View {
+      MainContainer(model: model)
+        .preferredColorScheme(.dark)
+    }
+  }
+#endif

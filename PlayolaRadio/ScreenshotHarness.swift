@@ -82,8 +82,6 @@
     private var liveStationsFixture: [LiveStationInfo] { base.liveStationsFixture }
     private var scheduledGiveaway: GiveawayEvent { base.scheduledGiveaway }
     private var openGiveaway: GiveawayEvent { base.openGiveaway }
-    private var likesFixture: [UserSongLike] { base.likesFixture }
-    private var presetsFixture: IdentifiedArrayOf<Preset> { base.presetsFixture }
 
     private func station(withId id: String) -> Station? { base.station(withId: id) }
 
@@ -208,57 +206,10 @@
     // MARK: Seeding
 
     func seedSharedState() {
-      @Shared(.auth) var auth
-      $auth.withLock {
-        $0 = Auth(
-          loggedInUser: LoggedInUser(
-            id: HarnessFixtures.userId, firstName: "Brian", email: "screenshots@playola.fm"))
-      }
-
-      @Shared(.hasAskedForNotificationPermission) var hasAskedForNotificationPermission
-      $hasAskedForNotificationPermission.withLock { $0 = true }
-
-      @Shared(.activeTab) var tab
-      $tab.withLock { $0 = activeTab }
-
-      seedBroadcastModeIfNeeded()
-
-      @Shared(.stationLists) var lists
-      $lists.withLock { $0 = stationLists }
-      @Shared(.stationListsLoaded) var stationListsLoaded
-      $stationListsLoaded.withLock { $0 = true }
-
-      @Shared(.userLikes) var userLikes
-      $userLikes.withLock { likes in
-        likes = Dictionary(
-          uniqueKeysWithValues: likesFixture.map { ($0.audioBlockId, $0) })
-      }
-      @Shared(.pendingLikeOperations) var pendingLikeOperations
-      $pendingLikeOperations.withLock { $0 = [] }
-
-      @Shared(.presets) var presets
-      $presets.withLock { $0 = presetsFixture }
-
-      @Shared(.liveStations) var liveStations
-      $liveStations.withLock { $0 = liveStationsFixture }
-
-      @Shared(.upcomingGiveaways) var upcomingGiveaways
-      $upcomingGiveaways.withLock {
-        $0 = IdentifiedArray(
-          uniqueElements:
-            giveawayFeedFixture
-            .filter { $0.status == .scheduled }
-            .map(UpcomingGiveawayInfo.init(event:)))
-      }
-
-      // The sim may carry real persisted state from earlier runs; clear anything that
-      // could pop a winner sheet, toast, or banner mid-shot.
-      @Shared(.giveawayParticipations) var giveawayParticipations
-      $giveawayParticipations.withLock { $0 = [:] }
-      @Shared(.pendingCongratsActions) var pendingCongratsActions
-      $pendingCongratsActions.withLock { $0 = [:] }
-      @Shared(.dismissedGiveawayBannerIds) var dismissedGiveawayBannerIds
-      $dismissedGiveawayBannerIds.withLock { $0 = [] }
+      base.seedSharedState(
+        activeTab: activeTab,
+        broadcastingStationId: isArtistPage ? HarnessFixtures.recklessStationId : nil,
+        giveawayFeed: giveawayFeedFixture)
 
       if let nowPlaying = nowPlayingFixture {
         @Shared(.nowPlaying) var sharedNowPlaying
@@ -268,12 +219,6 @@
         @Shared(.activeGiveaway) var activeGiveaway
         $activeGiveaway.withLock { $0 = openGiveaway }
       }
-    }
-
-    private func seedBroadcastModeIfNeeded() {
-      guard isArtistPage else { return }
-      @Shared(.mainContainerNavigationCoordinator) var coordinator
-      coordinator.appMode = .broadcasting(stationId: HarnessFixtures.recklessStationId)
     }
 
     func presentPlayerSheetIfNeeded() {
@@ -288,29 +233,13 @@
     /// pollers and sync passes can only ever rewrite the same seeded state.
     func apiClient() -> APIClient {
       var api = APIClient()
-      let lists = stationLists
-      api.getStations = { lists }
-      let live = liveStationsFixture
-      api.fetchLiveStations = { _ in live }
-      let feed = giveawayFeedFixture
-      api.giveawayEventsFeed = { _ in feed }
+      base.stubLaunchEndpoints(into: &api, giveawayFeed: giveawayFeedFixture)
       let open = openGiveaway
       api.giveawayEvent = { _, _ in open }
       if page == "player-tap" {
         api.activeGiveawayEvent = { _, _ in open }
       }
-      api.getRewardsProfile = { _ in
-        RewardsProfile(
-          totalTimeListenedMS: 45_240_000,
-          totalMSAvailableForRewards: 45_240_000,
-          accurateAsOfTime: Date())
-      }
-      let presets = Array(presetsFixture)
-      api.getPresets = { _ in presets }
-      let likes = likesFixture
-      api.getLikedSongs = { _ in likes }
       return api
     }
-
   }
 #endif
