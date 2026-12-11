@@ -231,6 +231,27 @@ Personal song history reached from a compact Your Library entry, with channel, s
 | Listen History · Detail · Loading More | `d8xmZF` | Implementing (#473) | Later page loading |
 | Listen History · Detail · More Error | `m5BmO` | Implementing (#473) | Later page failure and retry |
 
+### Proposal · Song Intro Uploads (zone `rQ1h4`, title `SlEup`, note `AUe0y`)
+
+Multiple curator-recorded intros per song, uploaded to the main API's intros pipeline with
+on-device silence trim and adjustable cut points. Zone sits to the right of the rest of the app
+(x≈16200). Design folder: `factory/ready/003-song-intro-uploads/` (Design.md, ApiContract.md,
+screenshots). All frames visually approved 2026-12-10.
+
+| Frame | Node ID | Status | Notes |
+|---|---|---|---|
+| Library (Broadcast) · Intro Counts | `VIcFX` | Proposed | Mic always visible; count badge when a song has intros |
+| Song Intros · Loaded | `ytZaB` | Proposed | Intro rows (date, duration, play) + Record New Intro |
+| Song Intros · Loading | `O2ejo` | Proposed | Spinner |
+| Song Intros · Load Failed | `g3Krv` | Proposed | Inline error + Retry |
+| Song Intros · Empty | `lS1A3` | Proposed | Defensive empty state |
+| Record Intro · Idle | `Wm76H` | Proposed | New instruction copy; Done exit button |
+| Record Intro · Flip Prompt | `q8ZmXH` | Proposed | Existing FlipToRecordOverlay, drawn for completeness |
+| Record Intro · Countdown | `OYrM7` | Proposed | Existing flip countdown, drawn for completeness |
+| Record Intro · Review & Trim | `A5V2Xx` | Proposed | Auto cut points as drag handles; listen back; Use Recording |
+| Record Intro · Processing | `H622Pa` | Proposed | Upload status (Trimming/Uploading/Processing/Saving); locked trim waveform, no Try Again |
+| Record Intro · Success | `IhvIJ` | Proposed | "Upload Complete!" + airing-soon copy; Done to close |
+
 ### Supporting components (artist/DJ)
 
 | Component | Node ID | Status |
