@@ -404,11 +404,9 @@ struct RecordIntroPageTests {
     @Shared(.auth) var auth = Auth(jwt: "test-jwt")
     let uploaded = LockIsolated<[TimeInterval]?>(nil)
     let uploadedURL = LockIsolated<URL?>(nil)
-    let player = FakePlayer()
 
     await withMainSerialExecutor {
       await withDependencies {
-        $0.audioPlayer = player.client
         $0.continuousClock = ImmediateClock()
         $0.introUploadService.uploadIntro = { jwt, url, start, end, stationId, _, _, _ in
           #expect(jwt == "test-jwt")

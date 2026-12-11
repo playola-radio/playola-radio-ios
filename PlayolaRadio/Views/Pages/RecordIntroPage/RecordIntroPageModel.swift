@@ -279,7 +279,7 @@ class RecordIntroPageModel: ViewModel {
 
   /// The scrubber was dragged to `fraction` (0…1) of the selection.
   func scrubberDragged(toFraction fraction: Double) async {
-    await seekTo(min(max(fraction, 0), 1) * selectionDuration)
+    await seekTo(fraction * selectionDuration)
   }
 
   /// Moves the playhead within the selection. `selectionTime` is measured from `trimStart`.

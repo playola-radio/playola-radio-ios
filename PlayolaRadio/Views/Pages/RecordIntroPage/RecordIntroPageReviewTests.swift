@@ -18,133 +18,91 @@ struct RecordIntroPageReviewTests {
 
   @Test
   func testDraggingLeadingHandlePastTrailingClampsToItAndClampsThePlayhead() async {
-    let player = FakePlayer()
+    let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
+    model.playbackPosition = 3
 
-    await withDependencies {
-      $0.audioPlayer = player.client
-    } operation: {
-      let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
-      model.playbackPosition = 3
+    await model.leadingHandleDragged(toFraction: 0.95)
 
-      await model.leadingHandleDragged(toFraction: 0.95)
-
-      #expect(model.trimStart == 8)
-      #expect(model.trimEnd == 8)
-      #expect(model.playbackPosition == 8)
-    }
+    #expect(model.trimStart == 8)
+    #expect(model.trimEnd == 8)
+    #expect(model.playbackPosition == 8)
   }
 
   @Test
   func testDraggingTrailingHandlePastLeadingClampsToItAndClampsThePlayhead() async {
-    let player = FakePlayer()
+    let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
+    model.playbackPosition = 7
 
-    await withDependencies {
-      $0.audioPlayer = player.client
-    } operation: {
-      let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
-      model.playbackPosition = 7
+    await model.trailingHandleDragged(toFraction: 0.05)
 
-      await model.trailingHandleDragged(toFraction: 0.05)
-
-      #expect(model.trimStart == 2)
-      #expect(model.trimEnd == 2)
-      #expect(model.playbackPosition == 2)
-    }
+    #expect(model.trimStart == 2)
+    #expect(model.trimEnd == 2)
+    #expect(model.playbackPosition == 2)
   }
 
   @Test
   func testHandlesCanMoveOutwardToRecoverTrimmedAudio() async {
-    let player = FakePlayer()
+    let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
 
-    await withDependencies {
-      $0.audioPlayer = player.client
-    } operation: {
-      let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
+    await model.leadingHandleDragged(toFraction: -0.2)
+    await model.trailingHandleDragged(toFraction: 1.3)
 
-      await model.leadingHandleDragged(toFraction: -0.2)
-      await model.trailingHandleDragged(toFraction: 1.3)
-
-      #expect(model.trimStart == 0)
-      #expect(model.trimEnd == 10)
-    }
+    #expect(model.trimStart == 0)
+    #expect(model.trimEnd == 10)
   }
 
   @Test
   func testDraggingLeadingHandleOutwardKeepsAPlayheadAtTheStartOnTheHandle() async {
-    let player = FakePlayer()
+    let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
+    model.playbackPosition = 2
 
-    await withDependencies {
-      $0.audioPlayer = player.client
-    } operation: {
-      let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
-      model.playbackPosition = 2
+    await model.leadingHandleDragged(toFraction: 0.05)
 
-      await model.leadingHandleDragged(toFraction: 0.05)
-
-      #expect(model.trimStart == 0.5)
-      #expect(model.playbackPosition == 0.5)
-    }
+    #expect(model.trimStart == 0.5)
+    #expect(model.playbackPosition == 0.5)
   }
 
   @Test
   func testWaveformDragMovesTheNearerHandle() async {
-    let player = FakePlayer()
+    let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
 
-    await withDependencies {
-      $0.audioPlayer = player.client
-    } operation: {
-      let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
+    await model.trimDragChanged(startFraction: 0.75, currentFraction: 0.7)
+    await model.trimDragChanged(startFraction: 0.75, currentFraction: 0.1)
+    model.trimDragEnded()
 
-      await model.trimDragChanged(startFraction: 0.75, currentFraction: 0.7)
-      await model.trimDragChanged(startFraction: 0.75, currentFraction: 0.1)
-      model.trimDragEnded()
-
-      #expect(model.trimStart == 2)
-      #expect(model.trimEnd == 2)
-    }
+    #expect(model.trimStart == 2)
+    #expect(model.trimEnd == 2)
   }
 
   @Test
   func testCancelledDragDoesNotLockTheNextDragToTheSameHandle() async {
-    let player = FakePlayer()
+    let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
 
-    await withDependencies {
-      $0.audioPlayer = player.client
-    } operation: {
-      let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
+    // A leading-handle drag the system cancels: `trimDragEnded` never arrives.
+    await model.trimDragChanged(startFraction: 0.2, currentFraction: 0.1)
+    // The next drag starts on the trailing handle.
+    await model.trimDragChanged(startFraction: 0.8, currentFraction: 0.9)
 
-      // A leading-handle drag the system cancels: `trimDragEnded` never arrives.
-      await model.trimDragChanged(startFraction: 0.2, currentFraction: 0.1)
-      // The next drag starts on the trailing handle.
-      await model.trimDragChanged(startFraction: 0.8, currentFraction: 0.9)
-
-      #expect(model.trimStart == 1)
-      #expect(model.trimEnd == 9)
-    }
+    #expect(model.trimStart == 1)
+    #expect(model.trimEnd == 9)
   }
 
   @Test
   func testWaveformDragOnTouchingHandlesPicksByDirection() async {
-    let player = FakePlayer()
+    let model = makeReviewModel(duration: 10, trimStart: 10, trimEnd: 10)
 
-    await withDependencies {
-      $0.audioPlayer = player.client
-    } operation: {
-      let model = makeReviewModel(duration: 10, trimStart: 10, trimEnd: 10)
+    await model.trimDragChanged(startFraction: 1, currentFraction: 0.6)
+    model.trimDragEnded()
 
-      await model.trimDragChanged(startFraction: 1, currentFraction: 0.6)
-      model.trimDragEnded()
+    #expect(model.trimStart == 6)
+    #expect(model.trimEnd == 10)
 
-      #expect(model.trimStart == 6)
-      #expect(model.trimEnd == 10)
+    let atStart = makeReviewModel(duration: 10, trimStart: 0, trimEnd: 0)
+    await atStart.trimDragChanged(startFraction: 0, currentFraction: 0.3)
+    atStart.trimDragEnded()
 
-      let atStart = makeReviewModel(duration: 10, trimStart: 0, trimEnd: 0)
-      await atStart.trimDragChanged(startFraction: 0, currentFraction: 0.3)
-      atStart.trimDragEnded()
-
-      #expect(atStart.trimStart == 0)
-      #expect(atStart.trimEnd == 3)
-    }
+    #expect(atStart.trimStart == 0)
+    #expect(atStart.trimEnd == 3)
   }
 
   @Test

@@ -38,9 +38,7 @@ struct RecordIntroPageView: View {
           playbackRow
             .padding(.top, 12)
             .padding(.horizontal, 20)
-        }
 
-        if model.isReviewActive {
           Text(model.trimHint)
             .font(.custom(FontNames.Inter_400_Regular, size: 14))
             .foregroundColor(.playolaGray)
@@ -200,7 +198,7 @@ struct RecordIntroPageView: View {
         onDragChanged: { start, current in
           Task { await model.trimDragChanged(startFraction: start, currentFraction: current) }
         },
-        onDragEnded: { Task { model.trimDragEnded() } }
+        onDragEnded: { model.trimDragEnded() }
       )
     }
   }
