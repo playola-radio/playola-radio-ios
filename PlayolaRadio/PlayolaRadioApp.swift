@@ -272,7 +272,7 @@ struct PlayolaRadioApp: App {
 
   init() {
     #if DEBUG
-      if let demoScene = DemoScene.requested {
+      if ScreenshotHarness.requestedPage == nil, let demoScene = DemoScene.requested {
         DemoHarness.bootstrap(demoScene)
       }
     #endif

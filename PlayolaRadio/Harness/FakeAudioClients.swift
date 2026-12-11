@@ -19,7 +19,7 @@
 
     func start() { isRunning = true }
 
-    func startTicking(clock: any Clock<Duration>) {
+    func startTicking(clock: any Clock<Duration>, limit: TimeInterval? = nil) {
       isRunning = true
       ticker?.cancel()
       ticker = Task {
@@ -29,7 +29,10 @@
           } catch {
             return
           }
-          tick()
+          tick(limit: limit)
+          if !isRunning {
+            return
+          }
         }
       }
     }
@@ -45,9 +48,14 @@
       isRunning = false
     }
     func seek(to time: TimeInterval) { position = time }
-    func tick() {
+    func tick(limit: TimeInterval? = nil) {
       guard isRunning else { return }
       position += demoTickSeconds
+      if let limit, position >= limit {
+        position = limit
+        isRunning = false
+        ticker?.cancel()
+      }
     }
   }
 
@@ -63,6 +71,14 @@
       }
       return url
     }
+
+    static func freshVoicetrackCopy() throws -> URL {
+      let destination = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
+        .appendingPathComponent("demo-voicetrack-\(UUID().uuidString)")
+        .appendingPathExtension("wav")
+      try FileManager.default.copyItem(at: voicetrackURL, to: destination)
+      return destination
+    }
   }
 
   extension AudioRecorderClient {
@@ -75,7 +91,7 @@
         startRecording: { await timeline.startTicking(clock: clock) },
         stopRecording: {
           await timeline.reset()
-          return DemoSpeech.voicetrackURL
+          return try DemoSpeech.freshVoicetrackCopy()
         },
         currentTime: { await timeline.position },
         deleteRecording: { _ in },
@@ -105,7 +121,7 @@
               await timeline.reset()
               await onStateChange(
                 RecordingState(currentTime: time, waveformSamples: [], isRecording: false))
-              return DemoSpeech.voicetrackURL
+              return try DemoSpeech.freshVoicetrackCopy()
             },
             cancel: {
               ticker.cancel()
@@ -126,7 +142,7 @@
 
       return AudioPlayerClient(
         loadFile: { _ in await timeline.reset() },
-        play: { await timeline.startTicking(clock: clock) },
+        play: { await timeline.startTicking(clock: clock, limit: duration) },
         pause: { await timeline.pause() },
         stop: { await timeline.reset() },
         seek: { time in await timeline.seek(to: time) },

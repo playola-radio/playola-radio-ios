@@ -4,6 +4,7 @@
 //
 
 #if DEBUG
+  import ConcurrencyExtras
   import Dependencies
   import Foundation
   import Sharing
@@ -27,19 +28,21 @@
 
     @Test
     func scheduledEventFires() async {
-      let clock = TestClock()
-      let controller = withDependencies {
-        $0.continuousClock = clock
-      } operation: {
-        DemoSceneController(scene: .dashboard)
+      await withMainSerialExecutor {
+        let clock = TestClock()
+        let controller = withDependencies {
+          $0.continuousClock = clock
+        } operation: {
+          DemoSceneController(scene: .dashboard)
+        }
+        var fired = false
+
+        let task = controller.scheduleEvent(after: 5) { fired = true }
+        await clock.advance(by: .seconds(5))
+        await task.value
+
+        #expect(fired)
       }
-      var fired = false
-
-      let task = controller.scheduleEvent(after: 5) { fired = true }
-      await clock.advance(by: .seconds(5))
-      await task.value
-
-      #expect(fired)
     }
 
     @Test
