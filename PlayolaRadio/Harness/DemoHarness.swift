@@ -22,6 +22,9 @@
         $0.analytics = .noop
         $0.appRating.shouldShowRatingPrompt = { _ in false }
         $0.pushNotifications.registerForRemoteNotifications = {}
+        $0.audioRecorder = .demo(clock: ContinuousClock())
+        $0.audioPlayer = .demo(clock: ContinuousClock(), duration: 12)
+        $0.voicetrackUploadService = .demo(clock: ContinuousClock(), result: .mockWith())
       }
     }
 
