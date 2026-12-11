@@ -209,7 +209,7 @@ server on each library load).
 - [ ] "Record New Intro" from the sheet opens the recorder, and the new intro raises the song's
   count after upload.
 - [ ] Tapping the mic on a song with no intros opens the recorder directly.
-- [ ] A take whose speech is shorter than half a second is rejected with an error before upload.
+- [ ] A take whose trimmed selection is shorter than 0.6 seconds is rejected with an error before upload.
 - [ ] The upload goes to the main Playola API (an intro recorded after this ships appears in the
   station's intro rotation with no editor involved), and the old production source-tape calls are
   gone from the app.

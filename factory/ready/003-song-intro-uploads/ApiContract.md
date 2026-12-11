@@ -66,8 +66,10 @@ Request:
 ```
 
 iOS sends `durationMS` of the trimmed M4A and omits `title` (the server defaults it to
-`Intro: {song.title}`). Server bounds `durationMS` to 500–300000; iOS rejects takes trimmed below
-500 ms before uploading.
+`Intro: {song.title}`). Server bounds `durationMS` to 500–300000. The client enforces its own
+stricter floor before uploading: selections under 600 ms are rejected (the extra 100 ms covers
+AAC frame rounding so an export can never land under the server's 500 ms minimum — Design
+decision 3), as are selections over 300 s.
 
 Response 201: the canonical serialized `AudioBlock` (same shape `POST …/voicetracks` returns;
 decodes into the existing PlayolaPlayer `AudioBlock` with the app's ISO decoder):

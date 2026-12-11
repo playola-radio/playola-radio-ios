@@ -60,7 +60,7 @@ After recording a song intro, the curator reviews a waveform of the whole take w
 
 - 1. Recording an intro from the Library trims the silence: the review playback starts on the
 - 2. The review screen shows the cut points as drag handles on the waveform; moving a handle
-- 7. A take whose speech is shorter than half a second is rejected with an error before upload.
+- 7. A take whose trimmed selection is shorter than 0.6 seconds is rejected with an error before upload.
 
 ## PR 2 — feature: upload song intros straight to Playola and browse every intro recorded for a song
 
@@ -119,4 +119,4 @@ Once merged (only after the server's 004 pipeline and the two additions are live
 - 6. Tapping the mic on a song with no intros opens the recorder directly.
 - 8. The upload goes to the main Playola API (an intro recorded after this ships appears in the
 
-<!-- factory: finished plan for design 56311e780b160e8813e180474632cc172c72f2adb5e0f0ccf459a876f931d0ec, plan cf9ce93b7c498cc4c545924a733d745ae1aa8c2b8599dc8db0f64943e8757760. Any edit to this file or the design undoes it; run "factory finalize" again. -->
+<!-- factory: finished plan for design 1f3f465f80ada77a4cfa0df6937d005e47ca8a0b53153d665abcc767e18d7c3e, plan c62435dd087ea7605ae096bb19b4b1742c9bd2b4e8f5a368cda8f6e59214cec6. Any edit to this file or the design undoes it; run "factory finalize" again. -->
