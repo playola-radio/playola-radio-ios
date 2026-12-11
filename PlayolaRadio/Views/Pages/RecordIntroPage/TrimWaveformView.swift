@@ -7,7 +7,15 @@ import SwiftUI
 
 /// The whole take's waveform with the two cut points as drag handles. Bars outside the selection
 /// are dimmed. One drag gesture covers the whole waveform; the model decides which handle moves.
+/// For VoiceOver each handle is its own adjustable element.
 struct TrimWaveformView: View {
+  struct HandleAccessibility {
+    let label: String
+    let value: String
+    let onIncrement: () -> Void
+    let onDecrement: () -> Void
+  }
+
   let bars: [Float]
   /// Parallel to `bars`: true where the bar is inside the selection that will upload.
   let barsInSelection: [Bool]
@@ -17,6 +25,8 @@ struct TrimWaveformView: View {
   /// (fraction where the drag started, fraction under the finger now), both 0…1 of the take.
   let onDragChanged: (Double, Double) -> Void
   let onDragEnded: () -> Void
+  let leadingHandleAccessibility: HandleAccessibility
+  let trailingHandleAccessibility: HandleAccessibility
 
   private let horizontalInset: CGFloat = 16
   private let verticalInset: CGFloat = 8
@@ -32,13 +42,14 @@ struct TrimWaveformView: View {
         barsLayer(trackWidth: trackWidth, height: trackHeight)
           .frame(width: trackWidth, height: trackHeight)
           .offset(x: horizontalInset, y: verticalInset)
+          .accessibilityHidden(true)
 
-        handle(height: trackHeight)
+        handle(height: trackHeight, accessibility: leadingHandleAccessibility)
           .offset(
             x: horizontalInset + trackWidth * trimStartFraction - handleWidth / 2,
             y: verticalInset)
 
-        handle(height: trackHeight)
+        handle(height: trackHeight, accessibility: trailingHandleAccessibility)
           .offset(
             x: horizontalInset + trackWidth * trimEndFraction - handleWidth / 2,
             y: verticalInset)
@@ -78,10 +89,20 @@ struct TrimWaveformView: View {
     .frame(width: trackWidth, height: height)
   }
 
-  private func handle(height: CGFloat) -> some View {
+  private func handle(height: CGFloat, accessibility: HandleAccessibility) -> some View {
     Capsule()
       .fill(Color.white)
       .frame(width: handleWidth, height: height)
+      .accessibilityElement()
+      .accessibilityLabel(accessibility.label)
+      .accessibilityValue(accessibility.value)
+      .accessibilityAdjustableAction { direction in
+        switch direction {
+        case .increment: accessibility.onIncrement()
+        case .decrement: accessibility.onDecrement()
+        @unknown default: break
+        }
+      }
   }
 
   private func fraction(_ locationX: CGFloat, trackWidth: CGFloat) -> Double {
@@ -97,7 +118,11 @@ struct TrimWaveformView: View {
     trimEndFraction: 0.85,
     isInteractive: true,
     onDragChanged: { _, _ in },
-    onDragEnded: {}
+    onDragEnded: {},
+    leadingHandleAccessibility: .init(
+      label: "Intro start", value: "1.0 seconds", onIncrement: {}, onDecrement: {}),
+    trailingHandleAccessibility: .init(
+      label: "Intro end", value: "8.5 seconds", onIncrement: {}, onDecrement: {})
   )
   .frame(height: 120)
   .padding()

@@ -148,6 +148,15 @@ class RecordIntroPageModel: ViewModel {
 
   let trimHint = "Silence was trimmed automatically. Drag the handles if it cut too much."
 
+  /// How far one VoiceOver adjustment moves a cut point.
+  static let accessibilityTrimStep: TimeInterval = 0.1
+
+  let leadingHandleAccessibilityLabel = "Intro start"
+  let trailingHandleAccessibilityLabel = "Intro end"
+
+  var leadingHandleAccessibilityValue: String { accessibilitySeconds(trimStart) }
+  var trailingHandleAccessibilityValue: String { accessibilitySeconds(trimEnd) }
+
   /// Review & trim is live: a take is on screen and nothing is uploading or uploaded.
   var isReviewActive: Bool {
     recordingPhase == .review && uploadStatus == nil
@@ -312,22 +321,28 @@ class RecordIntroPageModel: ViewModel {
   }
 
   func leadingHandleDragged(toFraction fraction: Double) async {
-    guard isReviewActive else { return }
-    haltPlayback()
-    // A playhead parked at the selection start follows the handle, so Play covers recovered audio.
-    let playheadAtStart = playbackPosition <= trimStart
-    trimStart = min(time(atFraction: fraction), trimEnd)
-    if playheadAtStart { playbackPosition = trimStart }
-    clampPlayheadIntoSelection()
-    await audioPlayer.pause()
+    await moveLeadingHandle(to: time(atFraction: fraction))
   }
 
   func trailingHandleDragged(toFraction fraction: Double) async {
-    guard isReviewActive else { return }
-    haltPlayback()
-    trimEnd = max(time(atFraction: fraction), trimStart)
-    clampPlayheadIntoSelection()
-    await audioPlayer.pause()
+    await moveTrailingHandle(to: time(atFraction: fraction))
+  }
+
+  /// VoiceOver swipe up / down on a handle moves it by `accessibilityTrimStep`.
+  func leadingHandleIncremented() async {
+    await moveLeadingHandle(to: trimStart + Self.accessibilityTrimStep)
+  }
+
+  func leadingHandleDecremented() async {
+    await moveLeadingHandle(to: trimStart - Self.accessibilityTrimStep)
+  }
+
+  func trailingHandleIncremented() async {
+    await moveTrailingHandle(to: trimEnd + Self.accessibilityTrimStep)
+  }
+
+  func trailingHandleDecremented() async {
+    await moveTrailingHandle(to: trimEnd - Self.accessibilityTrimStep)
   }
 
   func onReRecordTapped() async {
@@ -445,6 +460,25 @@ class RecordIntroPageModel: ViewModel {
     return nil
   }
 
+  private func moveLeadingHandle(to time: TimeInterval) async {
+    guard isReviewActive else { return }
+    haltPlayback()
+    // A playhead parked at the selection start follows the handle, so Play covers recovered audio.
+    let playheadAtStart = playbackPosition <= trimStart
+    trimStart = min(max(time, 0), trimEnd)
+    if playheadAtStart { playbackPosition = trimStart }
+    clampPlayheadIntoSelection()
+    await audioPlayer.pause()
+  }
+
+  private func moveTrailingHandle(to time: TimeInterval) async {
+    guard isReviewActive else { return }
+    haltPlayback()
+    trimEnd = min(max(time, trimStart), recordingDuration)
+    clampPlayheadIntoSelection()
+    await audioPlayer.pause()
+  }
+
   private func time(atFraction fraction: Double) -> TimeInterval {
     min(max(fraction, 0), 1) * recordingDuration
   }
@@ -541,6 +575,10 @@ class RecordIntroPageModel: ViewModel {
     var tags = NetworkErrorClassifier.errorTags(for: error)
     tags["operation"] = operation
     await errorReporting.reportError(error, tags)
+  }
+
+  private func accessibilitySeconds(_ seconds: TimeInterval) -> String {
+    String(format: "%.1f seconds", seconds)
   }
 
   private func formatTime(_ seconds: TimeInterval) -> String {

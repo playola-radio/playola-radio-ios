@@ -198,7 +198,19 @@ struct RecordIntroPageView: View {
         onDragChanged: { start, current in
           Task { await model.trimDragChanged(startFraction: start, currentFraction: current) }
         },
-        onDragEnded: { model.trimDragEnded() }
+        onDragEnded: { model.trimDragEnded() },
+        leadingHandleAccessibility: .init(
+          label: model.leadingHandleAccessibilityLabel,
+          value: model.leadingHandleAccessibilityValue,
+          onIncrement: { Task { await model.leadingHandleIncremented() } },
+          onDecrement: { Task { await model.leadingHandleDecremented() } }
+        ),
+        trailingHandleAccessibility: .init(
+          label: model.trailingHandleAccessibilityLabel,
+          value: model.trailingHandleAccessibilityValue,
+          onIncrement: { Task { await model.trailingHandleIncremented() } },
+          onDecrement: { Task { await model.trailingHandleDecremented() } }
+        )
       )
     }
   }

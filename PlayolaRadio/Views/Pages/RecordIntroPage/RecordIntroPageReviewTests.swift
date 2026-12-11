@@ -63,6 +63,35 @@ struct RecordIntroPageReviewTests {
   }
 
   @Test
+  func testAccessibilityAdjustmentsNudgeEachHandleAndStopAtTheEdges() async {
+    let model = makeReviewModel(duration: 10, trimStart: 0.05, trimEnd: 9.95)
+
+    await model.leadingHandleDecremented()
+    await model.trailingHandleIncremented()
+    #expect(model.trimStart == 0)
+    #expect(model.trimEnd == 10)
+    #expect(model.leadingHandleAccessibilityValue == "0.0 seconds")
+    #expect(model.trailingHandleAccessibilityValue == "10.0 seconds")
+
+    await model.leadingHandleIncremented()
+    await model.trailingHandleDecremented()
+    #expect(abs(model.trimStart - 0.1) < 0.0001)
+    #expect(abs(model.trimEnd - 9.9) < 0.0001)
+  }
+
+  @Test
+  func testAccessibilityAdjustmentsAreIgnoredOutsideReview() async {
+    let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
+    model.uploadStatus = .uploading(progress: 0.5)
+
+    await model.leadingHandleDecremented()
+    await model.trailingHandleIncremented()
+
+    #expect(model.trimStart == 2)
+    #expect(model.trimEnd == 8)
+  }
+
+  @Test
   func testWaveformDragMovesTheNearerHandle() async {
     let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
 
