@@ -804,6 +804,9 @@
 		B2D0E0102F90000000C0FFEE /* UpsideDownKeyboardModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2D0E00F2F90000000C0FFEE /* UpsideDownKeyboardModelTests.swift */; };
 		B2D0E1102F90000000C0FFEE /* UpsideDownNotificationBannerModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2D0E10F2F90000000C0FFEE /* UpsideDownNotificationBannerModelTests.swift */; };
 		B10C3580CBC2E30F8C5DDA21 /* FlipToRecordModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CA4A7C645509FE961C7121C /* FlipToRecordModelTests.swift */; };
+		BCE44634C01258D34AE7A672 /* HarnessFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCAF848F667107502E945C74 /* HarnessFixtures.swift */; };
+		BC4AF5237DB01C0CB7F1496C /* HarnessFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCAF848F667107502E945C74 /* HarnessFixtures.swift */; };
+		BC58B42F7E6A13FE9B24FAF9 /* HarnessFixturesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC1EA796EACD3F2BF8449A17 /* HarnessFixturesTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -1289,6 +1292,8 @@
 		B2D0E00F2F90000000C0FFEE /* UpsideDownKeyboardModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpsideDownKeyboardModelTests.swift; sourceTree = "<group>"; };
 		4CA4A7C645509FE961C7121C /* FlipToRecordModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlipToRecordModelTests.swift; sourceTree = "<group>"; };
 		B2D0E10F2F90000000C0FFEE /* UpsideDownNotificationBannerModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpsideDownNotificationBannerModelTests.swift; sourceTree = "<group>"; };
+		BCAF848F667107502E945C74 /* HarnessFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessFixtures.swift; sourceTree = "<group>"; };
+		BC1EA796EACD3F2BF8449A17 /* HarnessFixturesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessFixturesTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1987,6 +1992,7 @@
 		D3536A032BFA4F49006942D6 /* PlayolaRadio */ = {
 			isa = PBXGroup;
 			children = (
+				BCDD10689C572DA36C967E83 /* Harness */,
 				D3536A082BFA4F4A006942D6 /* Assets.xcassets */,
 				D35673AE2D3DC54300E4E926 /* CarPlay */,
 				D35673B82D3DC9DE00E4E926 /* Config */,
@@ -2714,6 +2720,15 @@
 			path = WelcomeMessage;
 			sourceTree = "<group>";
 		};
+		BCDD10689C572DA36C967E83 /* Harness */ = {
+			isa = PBXGroup;
+			children = (
+				BC1EA796EACD3F2BF8449A17 /* HarnessFixturesTests.swift */,
+				BCAF848F667107502E945C74 /* HarnessFixtures.swift */,
+			);
+			path = Harness;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -2903,6 +2918,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BC4AF5237DB01C0CB7F1496C /* HarnessFixtures.swift in Sources */,
 				AB6002000000000000001B11 /* CuratorSeriesListPageModel.swift in Sources */,
 				AB6002000000000000001B21 /* CuratorSeriesListPageView.swift in Sources */,
 				AB6002000000000000002B11 /* CuratorSeriesPageModel.swift in Sources */,
@@ -3209,6 +3225,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BCE44634C01258D34AE7A672 /* HarnessFixtures.swift in Sources */,
 				AB6002000000000000001B12 /* CuratorSeriesListPageModel.swift in Sources */,
 				AB6002000000000000001B22 /* CuratorSeriesListPageView.swift in Sources */,
 				AB6002000000000000002B12 /* CuratorSeriesPageModel.swift in Sources */,
@@ -3515,6 +3532,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BC58B42F7E6A13FE9B24FAF9 /* HarnessFixturesTests.swift in Sources */,
 				AB6002000000000000001B30 /* CuratorSeriesListPageTests.swift in Sources */,
 				AB6002000000000000002B30 /* CuratorSeriesPageTests.swift in Sources */,
 				A9F1000000000000000000F2 /* FulfillmentRequestsRefresherTests.swift in Sources */,
