@@ -38,7 +38,7 @@
 Failure modes the spec implies that bite a future re-fire; each gets a test in the owning task:
 
 1. **Stale clip reuse** — a scene's flow/recording config changed (or `HEAD` moved past `git_sha`) but assembly reuses the cached clip; expected: cache hit only when `recording_hash` matches, and a warning when `git_sha` differs from `HEAD` (Task 10 test).
-2. **Silent empty screens from unmocked endpoints** — a view added six months from now calls an endpoint no scene stubs; expected: the recording fails loudly, not a blank panel in the video (Task 3 test + Task 8 grep).
+2. **Silent empty screens from unmocked endpoints** — a view added six months from now calls an endpoint no scene stubs; expected: the recording fails loudly, not a blank panel in the video (Task 2 stderr issue reporter + Task 3 test + Task 8 grep — runtime warnings alone never reach the captured console).
 3. **Caption timing past end of clip** — a re-recorded scene got shorter; expected: `assemble.py` fails naming the scene and caption, never silently clips (Task 10 test).
 4. **Fixture drift on model change** — a renamed model field; expected: the PR that renames it fails to compile or fails `DemoHarnessTests`, not a crash at recording time (Tasks 1–2 tests).
 5. **Recording junk frames** — launch screens, permission prompts, or artwork pop-in inside clips; expected: capture starts only after the readiness marker and artwork loads from the preseeded cache (Task 5 test + Task 8 readiness gate).
@@ -112,7 +112,7 @@ Failure modes the spec implies that bite a future re-fire; each gets a test in t
 ```
 
 - [ ] **Step 2: Run it** — expect FAIL (types not found).
-- [ ] **Step 3: Implement `DemoScene`, `DemoHarness`, and the app wiring** (flag rename, `prepareDependencies` in init, body branch rendering `DemoHarness` when requested, screenshot branch unchanged).
+- [ ] **Step 3: Implement `DemoScene`, `DemoHarness`, and the app wiring** (flag rename, `prepareDependencies` in init, body branch rendering `DemoHarness` when requested, screenshot branch unchanged). In the demo path, also install a demo-only `IssueReporter` that writes each reported issue as a `[DEMO_UNMOCKED] <message>` line to stderr — the default `.runtimeWarning` reporter goes to the unified log and never reaches the `simctl launch` console (verified in the 2026-12-11 recording spike), so without this the loud-failure grep is blind.
 - [ ] **Step 4: Run the test; build the app; `make lint`** — expect PASS/clean.
 - [ ] **Step 5: Commit** `chore: add DEMO_SCENE harness entry with process-wide dependency preparation`
 
@@ -126,7 +126,7 @@ Failure modes the spec implies that bite a future re-fire; each gets a test in t
 - Produces:
   - `@MainActor class DemoSceneController` — owns mutable per-scene state; subclass (or closure-configured instance) per scene.
   - `func seedSharedState()` — seeds `@Shared(.auth)` (broadcaster "Brian" on the Reckless Radio fixture), `coordinator.appMode = .broadcasting(stationId: HarnessFixtures.recklessStationId)`, `activeTab`, station lists, and clears giveaway/congrats/banner state exactly as `ScreenshotHarness.seedSharedState` does.
-  - `func apiClient() -> APIClient` — starts from `APIClient()` (the `@DependencyClient` unimplemented/default surface — endpoints without declared defaults report an issue when called, which Task 8's console grep turns into a recording failure), then stubs the launch/background allowlist from fixtures: `getStations`, `fetchLiveStations`, `giveawayEventsFeed`, `getRewardsProfile`, `getPresets`, `getLikedSongs`, plus whatever the pilot scene's screens call (discovered by running — the loud failure is the discovery mechanism). Scene-specific stubs are added on top by each scene.
+  - `func apiClient() -> APIClient` — starts from `APIClient()` (the `@DependencyClient` unimplemented/default surface — endpoints without declared defaults report an issue when called, which the demo-only `IssueReporter` from Task 2 prints as a `[DEMO_UNMOCKED]` stderr line that Task 8's console grep turns into a recording failure; the raw `reportIssue` runtime warning alone never appears in the captured console), then stubs the launch/background allowlist from fixtures: `getStations`, `fetchLiveStations`, `giveawayEventsFeed`, `getRewardsProfile`, `getPresets`, `getLikedSongs`, plus whatever the pilot scene's screens call (discovered by running — the loud failure is the discovery mechanism). Scene-specific stubs are added on top by each scene.
   - `func scheduleEvent(after seconds: Double, _ event: @MainActor @escaping () -> Void)` — deterministic mid-scene moments (listener tick, question arrival), fired via `Task` + injected `continuousClock`.
 - Consumes: `HarnessFixtures` (Task 1).
 
@@ -182,7 +182,7 @@ Failure modes the spec implies that bite a future re-fire; each gets a test in t
 
 - [ ] **Step 1: Implement the `dashboard` scene controller:** seed broadcasting mode onto the artist dashboard with believable fixture data for whatever `ArtistDashboardPageModel.viewAppeared()` loads; stub those endpoints from fixtures (run the harness; every loud unimplemented report names the next endpoint to stub).
 - [ ] **Step 2: Add `accessibilityIdentifier`s** (`demo.<screen>.<control>` convention) to the controls the pilot flow will tap.
-- [ ] **Step 3: Launch manually and verify:** build Debug, `SIMCTL_CHILD_DEMO_SCENE=dashboard xcrun simctl launch …`, confirm dashboard renders with fixture data, no empty panels, no console issue reports.
+- [ ] **Step 3: Launch manually and verify:** build Debug, `SIMCTL_CHILD_DEMO_SCENE=dashboard xcrun simctl launch …`, confirm dashboard renders with fixture data, no empty panels, no `[DEMO_UNMOCKED]` lines in the captured console.
 - [ ] **Step 4: Run the FULL test suite + `make lint`** — PASS.
 - [ ] **Step 5: Commit; open PR A** per Global Constraints (delegate PR creation per the outside-model rule; title `chore: add a demo mode that shows the app with realistic example data`).
 
@@ -200,7 +200,7 @@ Failure modes the spec implies that bite a future re-fire; each gets a test in t
   2. Ensure/boot dedicated `Playola Demo Video` sim (iPhone 17 Pro); status-bar override 9:41/full bars.
   3. Build Debug app once per invocation into `/tmp/dd-demo-video` (never under the repo).
   4. Per scene: uninstall app (fresh container), install, launch with `SIMCTL_CHILD_DEMO_SCENE=<env from scene.yaml>` capturing console to a log file; wait for readiness by polling Maestro `extendedWaitUntil` on `scene.yaml`'s `ready_marker` identifier; start `xcrun simctl io recordVideo --codec=h264 --force`, wait for "Recording started" on stderr; run `maestro test flow.yaml`; sleep 0.8; `kill -INT` + `wait` (never SIGKILL).
-  5. Fail the scene if the console log contains an unimplemented-endpoint issue report or `[DEMO_UNMOCKED]`.
+  5. Fail the scene if the console log contains `[DEMO_UNMOCKED]` (the demo-only `IssueReporter` from Task 2 guarantees every unimplemented-endpoint report emits this marker; do not grep for "unimplemented" — raw runtime warnings never reach this log).
   6. Write clip + `meta.json` (`recording_hash` = SHA-256 over `flow.yaml` plus `scene.yaml`'s recording-relevant keys `env` and `ready_marker` — excluding `captions` and `trim`, which are re-render only — plus `git_sha`, `duration`, `recorded_at`) to `~/.cache/playola-demo-video/clips/<scene-id>/`.
 - `scene.yaml` keys: `id`, `env` (DEMO_SCENE value), `ready_marker`, `captions: [{text, start, end}]` (seconds relative to clip start), optional `trim: {in, out}`, `notes`.
 
