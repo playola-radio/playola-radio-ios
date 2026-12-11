@@ -808,6 +808,7 @@
 		163474D49834DE9E7715FF1E /* RecordingAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F926B1C7518136DDC6F3B30B /* RecordingAnalyzer.swift */; };
 		10BA74E069148491BC860984 /* RecordingAnalyzerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34455173F346330791B5543F /* RecordingAnalyzerTests.swift */; };
 		BBAD569D7D9BED021BD11996 /* WAVFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7FF0C9753CD17AA5D4EA76A /* WAVFixture.swift */; };
+		618EBFAE9B2D1EF43C811154 /* AudioConverterClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37D0D3FC9830ED753C12E6C2 /* AudioConverterClientTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -1296,6 +1297,7 @@
 		F926B1C7518136DDC6F3B30B /* RecordingAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingAnalyzer.swift; sourceTree = "<group>"; };
 		34455173F346330791B5543F /* RecordingAnalyzerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingAnalyzerTests.swift; sourceTree = "<group>"; };
 		C7FF0C9753CD17AA5D4EA76A /* WAVFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WAVFixture.swift; sourceTree = "<group>"; };
+		37D0D3FC9830ED753C12E6C2 /* AudioConverterClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioConverterClientTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -2657,6 +2659,7 @@
 				D3F493D22EEE58CF008ED463 /* VoicetrackUploadService.swift */,
 				D317C0CE2EF200D100DBC82E /* VoicetrackUploadServiceTests.swift */,
 				D3F493CC2EEE50A4008ED463 /* AudioConverterClient.swift */,
+				37D0D3FC9830ED753C12E6C2 /* AudioConverterClientTests.swift */,
 				D3F493C62EEE03F3008ED463 /* AudioPlayerClient.swift */,
 				D3B9C7A82F534D50002D75C2 /* IntroUploadService.swift */,
 				F926B1C7518136DDC6F3B30B /* RecordingAnalyzer.swift */,
@@ -3527,6 +3530,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				618EBFAE9B2D1EF43C811154 /* AudioConverterClientTests.swift in Sources */,
 				BBAD569D7D9BED021BD11996 /* WAVFixture.swift in Sources */,
 				10BA74E069148491BC860984 /* RecordingAnalyzerTests.swift in Sources */,
 				AB6002000000000000001B30 /* CuratorSeriesListPageTests.swift in Sources */,
