@@ -84,7 +84,9 @@ class RecordIntroPageModel: ViewModel {
   /// The whole take's waveform, `RecordingAnalyzer.barCount` values in 0…1.
   var bars: [Float] = []
   var uploadStatus: IntroUploadStatus?
-  private(set) var activeTrimHandle: TrimHandle?
+  /// The handle the current waveform drag moves, keyed by where that drag started. A cancelled
+  /// drag never reaches `trimDragEnded`, so a drag with a new start point picks again.
+  @ObservationIgnored private var activeTrimDrag: (startFraction: Double, handle: TrimHandle)?
   private var recordingTask: Task<Void, Never>?
   private var playbackTask: Task<Void, Never>?
   private var uploadAttempt = 0
@@ -152,14 +154,6 @@ class RecordIntroPageModel: ViewModel {
   }
 
   var shouldShowInstructions: Bool { recordingPhase != .review }
-  var shouldShowTrimWaveform: Bool { recordingPhase == .review }
-  var shouldShowPlaybackControls: Bool { isReviewActive }
-  var shouldShowTrimHint: Bool { isReviewActive }
-  var areTrimHandlesEnabled: Bool { isReviewActive }
-  var shouldShowTryAgainButton: Bool { isReviewActive }
-  var shouldShowDiscardButton: Bool { isReviewActive }
-  var shouldShowUseRecordingButton: Bool { isReviewActive }
-  var shouldShowReviewActions: Bool { shouldShowDiscardButton || shouldShowUseRecordingButton }
   /// The record / stop / try-again button and its label. Replaced by the upload status.
   var shouldShowMainButton: Bool { uploadStatus == nil }
 
@@ -173,10 +167,6 @@ class RecordIntroPageModel: ViewModel {
     case .completed: return false
     default: return true
     }
-  }
-
-  var shouldShowUploadStatus: Bool {
-    uploadStatus != nil
   }
 
   var shouldShowUploadSpinner: Bool {
@@ -265,7 +255,7 @@ class RecordIntroPageModel: ViewModel {
   }
 
   func onPlayPauseTapped() async {
-    guard shouldShowPlaybackControls else { return }
+    guard isReviewActive else { return }
     if isPlaying {
       haltPlayback()
       await audioPlayer.pause()
@@ -294,7 +284,7 @@ class RecordIntroPageModel: ViewModel {
 
   /// Moves the playhead within the selection. `selectionTime` is measured from `trimStart`.
   func seekTo(_ selectionTime: TimeInterval) async {
-    guard shouldShowPlaybackControls else { return }
+    guard isReviewActive else { return }
     let target = min(max(trimStart + selectionTime, trimStart), trimEnd)
     playbackPosition = target
     await audioPlayer.seek(target)
@@ -303,13 +293,14 @@ class RecordIntroPageModel: ViewModel {
   /// A drag on the waveform moved to `currentFraction` (0…1 of the whole take) after starting at
   /// `startFraction`. The handle nearer the start point follows it for the rest of the drag.
   func trimDragChanged(startFraction: Double, currentFraction: Double) async {
-    guard areTrimHandlesEnabled else { return }
-    if activeTrimHandle == nil {
-      activeTrimHandle = nearestTrimHandle(
+    guard isReviewActive else { return }
+    if activeTrimDrag?.startFraction != startFraction {
+      activeTrimDrag = nearestTrimHandle(
         toFraction: startFraction, movingLeft: currentFraction < startFraction,
-        movingRight: currentFraction > startFraction)
+        movingRight: currentFraction > startFraction
+      ).map { (startFraction, $0) }
     }
-    switch activeTrimHandle {
+    switch activeTrimDrag?.handle {
     case .leading: await leadingHandleDragged(toFraction: currentFraction)
     case .trailing: await trailingHandleDragged(toFraction: currentFraction)
     case .none: return
@@ -317,11 +308,11 @@ class RecordIntroPageModel: ViewModel {
   }
 
   func trimDragEnded() {
-    activeTrimHandle = nil
+    activeTrimDrag = nil
   }
 
   func leadingHandleDragged(toFraction fraction: Double) async {
-    guard areTrimHandlesEnabled else { return }
+    guard isReviewActive else { return }
     haltPlayback()
     trimStart = min(time(atFraction: fraction), trimEnd)
     clampPlayheadIntoSelection()
@@ -329,7 +320,7 @@ class RecordIntroPageModel: ViewModel {
   }
 
   func trailingHandleDragged(toFraction fraction: Double) async {
-    guard areTrimHandlesEnabled else { return }
+    guard isReviewActive else { return }
     haltPlayback()
     trimEnd = max(time(atFraction: fraction), trimStart)
     clampPlayheadIntoSelection()
@@ -337,7 +328,7 @@ class RecordIntroPageModel: ViewModel {
   }
 
   func onReRecordTapped() async {
-    guard shouldShowTryAgainButton else { return }
+    guard isReviewActive else { return }
     haltPlayback()
     await audioPlayer.stop()
     if let url = recordingURL {
@@ -347,7 +338,7 @@ class RecordIntroPageModel: ViewModel {
   }
 
   func onDiscardTapped() async {
-    guard shouldShowDiscardButton else { return }
+    guard isReviewActive else { return }
     haltPlayback()
     presentedAlert = .discardRecordingConfirmation { [weak self] in
       Task { await self?.confirmDiscard() }
@@ -474,7 +465,7 @@ class RecordIntroPageModel: ViewModel {
     trimStart = 0
     trimEnd = 0
     bars = []
-    activeTrimHandle = nil
+    activeTrimDrag = nil
     recordingPhase = .idle
   }
 
@@ -561,7 +552,7 @@ class RecordIntroPageModel: ViewModel {
 }
 
 /// One of the two cut points on the review waveform.
-enum TrimHandle: Equatable {
+private enum TrimHandle: Equatable {
   case leading
   case trailing
 }

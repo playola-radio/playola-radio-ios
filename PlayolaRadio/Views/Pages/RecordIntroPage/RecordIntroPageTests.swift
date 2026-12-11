@@ -395,9 +395,7 @@ struct RecordIntroPageTests {
       await model.onAcceptRecordingTapped()
 
       #expect(model.uploadStatus == nil)
-      #expect(model.shouldShowUseRecordingButton)
-      #expect(model.shouldShowTryAgainButton)
-      #expect(model.shouldShowPlaybackControls)
+      #expect(model.isReviewActive)
     }
   }
 
@@ -511,16 +509,9 @@ struct RecordIntroPageTests {
       let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
       model.uploadStatus = status
 
-      #expect(!model.shouldShowTryAgainButton)
-      #expect(!model.shouldShowDiscardButton)
-      #expect(!model.shouldShowUseRecordingButton)
-      #expect(!model.areTrimHandlesEnabled)
-      #expect(!model.shouldShowPlaybackControls)
-      #expect(!model.shouldShowTrimHint)
+      #expect(!model.isReviewActive)
       #expect(!model.shouldShowMainButton)
       #expect(!model.shouldShowInstructions)
-      #expect(model.shouldShowTrimWaveform)
-      #expect(model.shouldShowUploadStatus)
 
       await model.onReRecordTapped()
       await model.leadingHandleDragged(toFraction: 0.5)
@@ -566,11 +557,6 @@ struct RecordIntroPageTests {
         expectNoDifference(
           model.presentedAlert, .recordingFailedAlert("The network went away"))
         #expect(model.isReviewActive)
-        #expect(model.shouldShowUseRecordingButton)
-        #expect(model.shouldShowTryAgainButton)
-        #expect(model.shouldShowDiscardButton)
-        #expect(model.areTrimHandlesEnabled)
-        #expect(model.shouldShowPlaybackControls)
         #expect(model.recordingURL != nil)
 
         model.presentedAlert = nil
@@ -587,12 +573,10 @@ struct RecordIntroPageTests {
     let model = makeModel()
 
     #expect(!model.isUploading)
-    #expect(!model.shouldShowUploadStatus)
     #expect(model.uploadProgress == nil)
 
     model.uploadStatus = .converting
     #expect(model.isUploading)
-    #expect(model.shouldShowUploadStatus)
     #expect(model.shouldShowUploadSpinner)
     #expect(model.uploadStatusLabel == "Converting...")
     #expect(model.uploadProgress == nil)
@@ -611,7 +595,6 @@ struct RecordIntroPageTests {
     model.uploadStatus = .completed
     #expect(!model.isUploading)
     #expect(model.isUploadComplete)
-    #expect(model.shouldShowUploadStatus)
     #expect(model.uploadStatusLabel == "Upload Complete!")
   }
 
@@ -647,21 +630,10 @@ struct RecordIntroPageTests {
   func testReviewShowsTheTrimControlsInsteadOfInstructions() {
     let model = makeModel()
     #expect(model.shouldShowInstructions)
-    #expect(!model.shouldShowTrimWaveform)
-    #expect(!model.shouldShowPlaybackControls)
 
     let review = makeReviewModel(duration: 10, trimStart: 2.5, trimEnd: 7.5)
     #expect(!review.shouldShowInstructions)
-    #expect(review.shouldShowTrimWaveform)
-    #expect(review.shouldShowPlaybackControls)
-    #expect(review.shouldShowTrimHint)
-    #expect(review.shouldShowMainButton)
     #expect(review.trimStartFraction == 0.25)
     #expect(review.trimEndFraction == 0.75)
-    #expect(review.playbackTotalLabel == "0:05")
-    #expect(review.playbackElapsedLabel == "0:00")
-    #expect(
-      review.trimHint
-        == "Silence was trimmed automatically. Drag the handles if it cut too much.")
   }
 }

@@ -7,7 +7,6 @@ import ConcurrencyExtras
 import CustomDump
 import Dependencies
 import Foundation
-import Sharing
 import Testing
 
 @testable import PlayolaRadio
@@ -85,7 +84,25 @@ struct RecordIntroPageReviewTests {
 
       #expect(model.trimStart == 2)
       #expect(model.trimEnd == 2)
-      #expect(model.activeTrimHandle == nil)
+    }
+  }
+
+  @Test
+  func testCancelledDragDoesNotLockTheNextDragToTheSameHandle() async {
+    let player = FakePlayer()
+
+    await withDependencies {
+      $0.audioPlayer = player.client
+    } operation: {
+      let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
+
+      // A leading-handle drag the system cancels: `trimDragEnded` never arrives.
+      await model.trimDragChanged(startFraction: 0.2, currentFraction: 0.1)
+      // The next drag starts on the trailing handle.
+      await model.trimDragChanged(startFraction: 0.8, currentFraction: 0.9)
+
+      #expect(model.trimStart == 1)
+      #expect(model.trimEnd == 9)
     }
   }
 

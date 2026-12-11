@@ -35,6 +35,7 @@ struct RecordingAnalyzerTests {
     #expect(analysis.trimStart == 0)
     #expect(analysis.trimEnd == analysis.duration)
     #expect(abs(analysis.duration - 2.5) < 0.001)
+    #expect(analysis.bars == Array(repeating: 0, count: 60))
   }
 
   @Test
@@ -60,16 +61,6 @@ struct RecordingAnalyzerTests {
     #expect(analysis.bars.count == 60)
     #expect(analysis.bars.allSatisfy { (0...1).contains($0) })
     #expect(analysis.bars.max() == 1)
-  }
-
-  @Test
-  func testSilentTakeStillProducesSixtyBars() async throws {
-    let url = try WAVFixture.write([.silence(1)])
-    defer { try? FileManager.default.removeItem(at: url) }
-
-    let analysis = try await RecordingAnalyzer.liveValue.analyze(url)
-
-    #expect(analysis.bars == Array(repeating: 0, count: 60))
   }
 
   @Test

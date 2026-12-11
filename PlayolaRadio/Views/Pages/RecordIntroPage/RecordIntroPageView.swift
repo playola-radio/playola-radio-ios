@@ -34,13 +34,13 @@ struct RecordIntroPageView: View {
           .padding(.top, 20)
           .padding(.horizontal, 20)
 
-        if model.shouldShowPlaybackControls {
+        if model.isReviewActive {
           playbackRow
             .padding(.top, 12)
             .padding(.horizontal, 20)
         }
 
-        if model.shouldShowTrimHint {
+        if model.isReviewActive {
           Text(model.trimHint)
             .font(.custom(FontNames.Inter_400_Regular, size: 14))
             .foregroundColor(.playolaGray)
@@ -196,7 +196,7 @@ struct RecordIntroPageView: View {
         barsInSelection: model.barsInSelection,
         trimStartFraction: model.trimStartFraction,
         trimEndFraction: model.trimEndFraction,
-        isInteractive: model.areTrimHandlesEnabled,
+        isInteractive: model.isReviewActive,
         onDragChanged: { start, current in
           Task { await model.trimDragChanged(startFraction: start, currentFraction: current) }
         },
@@ -357,7 +357,7 @@ struct RecordIntroPageView: View {
 
   @ViewBuilder
   private var bottomSection: some View {
-    if model.shouldShowReviewActions {
+    if model.isReviewActive {
       HStack(spacing: 12) {
         Button {
           Task { await model.onDiscardTapped() }
