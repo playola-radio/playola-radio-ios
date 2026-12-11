@@ -78,8 +78,6 @@
       self.page = page
     }
 
-    private var stationLists: IdentifiedArrayOf<StationList> { base.stationLists }
-    private var liveStationsFixture: [LiveStationInfo] { base.liveStationsFixture }
     private var scheduledGiveaway: GiveawayEvent { base.scheduledGiveaway }
     private var openGiveaway: GiveawayEvent { base.openGiveaway }
 

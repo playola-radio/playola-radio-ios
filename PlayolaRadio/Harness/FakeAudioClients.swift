@@ -15,9 +15,32 @@
     private(set) var position: TimeInterval = 0
     private(set) var isRunning = false
 
+    private var ticker: Task<Void, Never>?
+
     func start() { isRunning = true }
-    func pause() { isRunning = false }
+
+    func startTicking(clock: any Clock<Duration>) {
+      isRunning = true
+      ticker?.cancel()
+      ticker = Task {
+        while !Task.isCancelled {
+          do {
+            try await clock.sleep(for: demoTick)
+          } catch {
+            return
+          }
+          tick()
+        }
+      }
+    }
+
+    func pause() {
+      ticker?.cancel()
+      isRunning = false
+    }
+
     func reset() {
+      ticker?.cancel()
       position = 0
       isRunning = false
     }
@@ -49,7 +72,7 @@
       return AudioRecorderClient(
         requestPermission: { true },
         prepareForRecording: {},
-        startRecording: { await timeline.start() },
+        startRecording: { await timeline.startTicking(clock: clock) },
         stopRecording: {
           await timeline.reset()
           return DemoSpeech.voicetrackURL
@@ -103,7 +126,7 @@
 
       return AudioPlayerClient(
         loadFile: { _ in await timeline.reset() },
-        play: { await timeline.start() },
+        play: { await timeline.startTicking(clock: clock) },
         pause: { await timeline.pause() },
         stop: { await timeline.reset() },
         seek: { time in await timeline.seek(to: time) },
