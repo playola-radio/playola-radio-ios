@@ -19,7 +19,7 @@ not ✅ done until its soak clears.
 > Entries marked `⟨owner: …⟩` are placeholders the task owner should fill in —
 > I scaffolded them from open PRs/branches but don't know the internal plan.
 
-_Last updated: 2026-11-23_
+_Last updated: 2026-12-11_
 
 ---
 
@@ -38,6 +38,7 @@ we need to tackle?" (or run the `whats-due` skill) to see what's due.
 | Clip share | 🔵 in progress | ⟨owner: current step⟩ | none (standard release) | 2026-09-10 | PR #219 |
 | Rewards → Your Library | 🔵 in progress | Rewards→Profile, Library tab, Presets move | none | 2026-09-10 | PR #372 · `fix-library-requests-ui` |
 | Recorded shows (curator scheduling) | 🔵 in progress | B1 (playola #1141) and B2 (#1142) merged on playola `develop`; S1–S5 merged into `feature/recorded-shows`; S6 Series list and the S7 Series page (with Edit Series) in 002 PR 1; S7 Add a show in 002 PR 2; `feature/recorded-shows` merged into `develop`; B1 + B2 live in production (server v4.42.0, 2026-11-17); **shipping in 7.9.0** | none; **release gate cleared** (B1 + B2 on server `main` since v4.42.0) | — | `design/features/recorded-shows/` · see section below |
+| Song intro uploads (trim + upload to Playola) | 🔵 in progress | PR 1 (on-device silence trim + review & trim screen, still uploading through the source-tape endpoints) in review; PR 2 (upload to the main API, Library count badge, Song Intros sheet) waits on the server | none for PR 1 (standard release); **PR 2 merge gate:** server 004 intros pipeline + `songIntroCounts` + per-song intros list live in **production** | 2026-12-31 | `factory/ready/003-song-intro-uploads/` · see section below |
 | Listener song history | ✅ done | Shipping in 7.8.0; design PR #472 and iOS implementation PR #473 merged to develop | none (standard release) | — | PR #472 · PR #473 · `design/features/listen-history/` |
 | Siri "Play on Playola" (App Intents media schema) | 🟢 planning | Approach B decided (2026-06-14); not started | n/a | 2026-10-01 | — |
 | View/Model pattern cleanup | 🔵 in progress (opportunistic) | ongoing, fix-on-touch | none | — | `TODO_VIEW_MODEL_VIOLATIONS.md` |
@@ -218,6 +219,22 @@ the top of Your Library.
 - **Release gate (load-bearing):** B1 and B2 must be deployed to **production** before any App Store release that contains the `feature/recorded-shows` merge. No environment gating in the client: the server release date gates the App Store release. ✅ Cleared: both are on server `main` (v4.42.0, 2026-11-17).
 - **Advance when:** each PR merges; update the step here in the same PR.
 - **Links:** `design/features/recorded-shows/` (spec, screens, endpoints, models, plan).
+
+---
+
+## Song intro uploads (trim + upload to Playola)
+
+**Goal:** curators record a song intro, the app trims the silence at either end on the device, they adjust the cut points on a review & trim screen, and the intro uploads straight to Playola and starts airing with no editor in the loop. Library songs show how many intros they have, and a sheet lists them.
+
+- **Status:** 🔵 in progress.
+- **Steps (see `factory/ready/003-song-intro-uploads/ImplementationPlan.md`):**
+  1. 🔵 **PR 1 (iOS → `develop`):** `RecordingAnalyzer` silence trim, review & trim screen with draggable handles and range-bounded playback, trimmed-range export, upload failures become an alert that keeps the take. Still uploads through today's playola-production source-tape endpoints with today's copy, so `develop` stays deployable.
+  2. **PR 2 (iOS → `develop`):** repoint uploads at the main API's 004 intros pipeline, new copy and statuses, Library mic count badge, Song Intros sheet.
+- **Reachability (owner decision, `Answers.md`):** the record-intro page's only entry point is `LibraryPageView`'s mic button, and nothing presents `LibraryPageView` on `develop` since the 3-tab redesign. No interim entry point is added; the feature becomes reachable, and gets its UX evidence and demo, when "Artist 3-tab IA" Step 3 re-homes Library.
+- **Merge gate for PR 2 (load-bearing):** the server's 004 intros pipeline **and** both additions (`songIntroCounts` on the library response, `GET /v1/stations/:stationId/intros?songAudioBlockId=`) must be live in **production** before PR 2 merges. No environment gating in the client.
+- **Soak:** none (standard release).
+- **Advance when:** each PR merges; when the server work reaches production, mark the gate cleared here.
+- **Links:** `factory/ready/003-song-intro-uploads/` (Design, ApiContract, plan, mockups).
 
 ---
 
