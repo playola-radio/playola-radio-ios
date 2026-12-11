@@ -469,6 +469,34 @@ struct RecordIntroPageTests {
   }
 
   @Test
+  func testUseRecordingDuringTryAgainUploadsNothing() async {
+    @Shared(.auth) var auth = Auth(jwt: "test-jwt")
+    let uploadCount = LockIsolated(0)
+
+    await withMainSerialExecutor {
+      await withDependencies {
+        $0.audioPlayer.stop = { await Task.yield() }
+        $0.audioRecorder.deleteRecording = { _ in }
+        $0.continuousClock = ImmediateClock()
+        $0.introUploadService.uploadIntro = { _, _, _, _, _, _, _, _ in
+          uploadCount.withValue { $0 += 1 }
+        }
+      } operation: {
+        let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
+
+        let reRecord = Task { await model.onReRecordTapped() }
+        await Task.yield()
+        await model.onAcceptRecordingTapped()
+        await reRecord.value
+
+        #expect(uploadCount.value == 0)
+        #expect(model.uploadStatus == nil)
+        #expect(model.recordingPhase == .idle)
+      }
+    }
+  }
+
+  @Test
   func testDoubleTapOfUseRecordingStartsExactlyOneUpload() async {
     @Shared(.auth) var auth = Auth(jwt: "test-jwt")
     let uploadCount = LockIsolated(0)

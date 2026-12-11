@@ -314,7 +314,10 @@ class RecordIntroPageModel: ViewModel {
   func leadingHandleDragged(toFraction fraction: Double) async {
     guard isReviewActive else { return }
     haltPlayback()
+    // A playhead parked at the selection start follows the handle, so Play covers recovered audio.
+    let playheadAtStart = playbackPosition <= trimStart
     trimStart = min(time(atFraction: fraction), trimEnd)
+    if playheadAtStart { playbackPosition = trimStart }
     clampPlayheadIntoSelection()
     await audioPlayer.pause()
   }
@@ -329,12 +332,13 @@ class RecordIntroPageModel: ViewModel {
 
   func onReRecordTapped() async {
     guard isReviewActive else { return }
-    haltPlayback()
+    // Reset before the first await so Use Recording can't start uploading this take meanwhile.
+    let url = recordingURL
+    resetTake()
     await audioPlayer.stop()
-    if let url = recordingURL {
+    if let url {
       await audioRecorder.deleteRecording(url)
     }
-    resetTake()
   }
 
   func onDiscardTapped() async {

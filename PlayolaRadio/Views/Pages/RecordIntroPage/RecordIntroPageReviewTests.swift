@@ -70,6 +70,23 @@ struct RecordIntroPageReviewTests {
   }
 
   @Test
+  func testDraggingLeadingHandleOutwardKeepsAPlayheadAtTheStartOnTheHandle() async {
+    let player = FakePlayer()
+
+    await withDependencies {
+      $0.audioPlayer = player.client
+    } operation: {
+      let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
+      model.playbackPosition = 2
+
+      await model.leadingHandleDragged(toFraction: 0.05)
+
+      #expect(model.trimStart == 0.5)
+      #expect(model.playbackPosition == 0.5)
+    }
+  }
+
+  @Test
   func testWaveformDragMovesTheNearerHandle() async {
     let player = FakePlayer()
 
