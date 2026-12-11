@@ -16,6 +16,7 @@
       IssueReporters.current = [DemoIssueReporter.stderr]
       let controller = DemoSceneController(scene: scene)
       controller.seedSharedState()
+      DemoArtworkCache.preseed()
       let api = controller.apiClient()
       prepareDependencies {
         $0.api = api
@@ -43,6 +44,7 @@
     var body: some View {
       MainContainer(model: model)
         .preferredColorScheme(.dark)
+        .onAppear { TouchIndicatorOverlay.install() }
     }
   }
 #endif

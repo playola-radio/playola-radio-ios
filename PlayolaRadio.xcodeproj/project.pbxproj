@@ -824,6 +824,13 @@
 		BC92A6624934FD84B4912F0D /* FakeAudioClientsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC45A53181E138584424D643 /* FakeAudioClientsTests.swift */; };
 		BCF8265AED59171DFE0A4F08 /* demo-voicetrack.wav in Resources */ = {isa = PBXBuildFile; fileRef = BCE8D6E6C3D188A125FF617F /* demo-voicetrack.wav */; };
 		BC0CE079C6F092FBC70A5862 /* demo-voicetrack.wav in Resources */ = {isa = PBXBuildFile; fileRef = BCE8D6E6C3D188A125FF617F /* demo-voicetrack.wav */; };
+		BCC9BD5BADBF74DA66E8E732 /* DemoArtworkCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCD0DDB8E50F7A8143D09B17 /* DemoArtworkCache.swift */; };
+		BC0697BB11CA7D989E7204F0 /* DemoArtworkCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCD0DDB8E50F7A8143D09B17 /* DemoArtworkCache.swift */; };
+		BCDB26AF626692C7944B4409 /* DemoArtworkCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCCA5964FFDB0AED20725AF2 /* DemoArtworkCacheTests.swift */; };
+		BC8F045A0CDE234FF5406076 /* DemoArtwork.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BC0ED7DC3A9816F9F3B2BE50 /* DemoArtwork.xcassets */; };
+		BCD1F9E04EC1433FA00FE7F0 /* DemoArtwork.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BC0ED7DC3A9816F9F3B2BE50 /* DemoArtwork.xcassets */; };
+		BCC75FF1F5D208FA26425F41 /* TouchIndicatorOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC055D28560958E6B4866F12 /* TouchIndicatorOverlay.swift */; };
+		BC2607A184311D599083E4A0 /* TouchIndicatorOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC055D28560958E6B4866F12 /* TouchIndicatorOverlay.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -1321,6 +1328,10 @@
 		BC9D8280D932051413492FE6 /* FakeAudioClients.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeAudioClients.swift; sourceTree = "<group>"; };
 		BC45A53181E138584424D643 /* FakeAudioClientsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeAudioClientsTests.swift; sourceTree = "<group>"; };
 		BCE8D6E6C3D188A125FF617F /* demo-voicetrack.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = demo-voicetrack.wav; sourceTree = "<group>"; };
+		BCD0DDB8E50F7A8143D09B17 /* DemoArtworkCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoArtworkCache.swift; sourceTree = "<group>"; };
+		BCCA5964FFDB0AED20725AF2 /* DemoArtworkCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoArtworkCacheTests.swift; sourceTree = "<group>"; };
+		BC0ED7DC3A9816F9F3B2BE50 /* DemoArtwork.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = DemoArtwork.xcassets; sourceTree = "<group>"; };
+		BC055D28560958E6B4866F12 /* TouchIndicatorOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TouchIndicatorOverlay.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -2750,6 +2761,10 @@
 		BCDD10689C572DA36C967E83 /* Harness */ = {
 			isa = PBXGroup;
 			children = (
+				BC055D28560958E6B4866F12 /* TouchIndicatorOverlay.swift */,
+				BC0ED7DC3A9816F9F3B2BE50 /* DemoArtwork.xcassets */,
+				BCCA5964FFDB0AED20725AF2 /* DemoArtworkCacheTests.swift */,
+				BCD0DDB8E50F7A8143D09B17 /* DemoArtworkCache.swift */,
 				BCE8D6E6C3D188A125FF617F /* demo-voicetrack.wav */,
 				BC45A53181E138584424D643 /* FakeAudioClientsTests.swift */,
 				BC9D8280D932051413492FE6 /* FakeAudioClients.swift */,
@@ -2917,6 +2932,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BCD1F9E04EC1433FA00FE7F0 /* DemoArtwork.xcassets in Resources */,
 				BC0CE079C6F092FBC70A5862 /* demo-voicetrack.wav in Resources */,
 				D30F00A42E8592F0007BCC73 /* Inter-Italic.ttf in Resources */,
 				D30F00A52E8592F0007BCC73 /* Inter.ttf in Resources */,
@@ -2932,6 +2948,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BC8F045A0CDE234FF5406076 /* DemoArtwork.xcassets in Resources */,
 				BCF8265AED59171DFE0A4F08 /* demo-voicetrack.wav in Resources */,
 				D37257C02DF8E407001BC6F9 /* Inter-Italic.ttf in Resources */,
 				D37257C12DF8E407001BC6F9 /* Inter.ttf in Resources */,
@@ -2957,6 +2974,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BC2607A184311D599083E4A0 /* TouchIndicatorOverlay.swift in Sources */,
+				BC0697BB11CA7D989E7204F0 /* DemoArtworkCache.swift in Sources */,
 				BC36104D754DBB17FFFB5158 /* FakeAudioClients.swift in Sources */,
 				BC0B4C3D8350A08508453DE2 /* DemoHarness.swift in Sources */,
 				BC3D10F397A0204950ECAED4 /* DemoSceneController.swift in Sources */,
@@ -3270,6 +3289,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BCC75FF1F5D208FA26425F41 /* TouchIndicatorOverlay.swift in Sources */,
+				BCC9BD5BADBF74DA66E8E732 /* DemoArtworkCache.swift in Sources */,
 				BC53219338A2288D9DEC1DB5 /* FakeAudioClients.swift in Sources */,
 				BC4F7492AC02AFC887ED4951 /* DemoHarness.swift in Sources */,
 				BC246578356A8B016B6A8B33 /* DemoSceneController.swift in Sources */,
@@ -3583,6 +3604,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BCDB26AF626692C7944B4409 /* DemoArtworkCacheTests.swift in Sources */,
 				BC92A6624934FD84B4912F0D /* FakeAudioClientsTests.swift in Sources */,
 				BC7BA65CB1D7235619F3C2BC /* DemoSceneControllerTests.swift in Sources */,
 				BCA3CF9F6A4DE7A5F6A0015A /* DemoHarnessTests.swift in Sources */,
@@ -3888,6 +3910,7 @@
 				);
 				MARKETING_VERSION = 7.9.1;
 				OTHER_SWIFT_FLAGS = "$(inherited) -enable-upcoming-feature InferSendableFromCaptures";
+				EXCLUDED_SOURCE_FILE_NAMES = "DemoArtwork.xcassets demo-voicetrack.wav";
 				PRODUCT_BUNDLE_IDENTIFIER = fm.playola.playolaradio.staging;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "match AppStore fm.playola.playolaradio.staging";
@@ -4103,6 +4126,7 @@
 				);
 				MARKETING_VERSION = 7.9.1;
 				OTHER_SWIFT_FLAGS = "$(inherited) -enable-upcoming-feature InferSendableFromCaptures";
+				EXCLUDED_SOURCE_FILE_NAMES = "DemoArtwork.xcassets demo-voicetrack.wav";
 				PRODUCT_BUNDLE_IDENTIFIER = fm.playola.playolaradio;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "match AppStore fm.playola.playolaradio";
