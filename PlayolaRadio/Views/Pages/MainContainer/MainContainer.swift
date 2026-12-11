@@ -45,7 +45,7 @@ struct MainContainer: View {
           switch model.mainContainerNavigationCoordinator.presentedSheet {
           case .player, .feedbackSheet, .share, .artistSuggestion, .welcomeMessage,
             .giveawayCongrats, .developerOptions, .claim, .scheduleShow, .unscheduleShow,
-            .seriesPicker, .seriesDetails, .addShowToSeries:
+            .seriesPicker, .seriesDetails, .addShowToSeries, .songIntrosSheet:
             return model.mainContainerNavigationCoordinator.presentedSheet
           default:
             return nil
@@ -83,6 +83,8 @@ struct MainContainer: View {
             SeriesDetailsSheetView(model: detailsModel)
           case .addShowToSeries(let addShowModel):
             AddShowToSeriesSheetView(model: addShowModel)
+          case .songIntrosSheet(let songIntrosModel):
+            SongIntrosSheetView(model: songIntrosModel)
           default:
             EmptyView()
           }

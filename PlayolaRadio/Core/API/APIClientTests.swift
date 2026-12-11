@@ -86,6 +86,39 @@ struct APIClientTests {
     }
   }
 
+  // MARK: - Song Intros
+
+  @Test
+  func introStatusURLEncodesTheWholeS3KeyAsOnePathSegment() {
+    let url = introStatusURL(
+      baseUrl: URL(string: "https://api.example.com")!,
+      s3Key: "intros/stationId/uuid.m4a"
+    )
+
+    expectNoDifference(
+      url,
+      "https://api.example.com/v1/audio-blocks/normalization-status/commentary/"
+        + "intros%2FstationId%2Fuuid%2Em4a"
+    )
+    #expect(!url.contains("%25"))
+  }
+
+  @Test
+  func createIntroBodyCarriesKeyIntegerDurationAndSongWithoutTitle() throws {
+    let body = try JSONEncoder().encode(
+      CreateIntroParameters(
+        s3Key: "intros/s1/uuid.m4a", durationMS: 14250, songAudioBlockId: "song-1")
+    )
+    let json = try #require(JSONSerialization.jsonObject(with: body) as? [String: Any])
+
+    expectNoDifference(json.keys.sorted(), ["durationMS", "s3Key", "songAudioBlockId"])
+    expectNoDifference(json["s3Key"] as? String, "intros/s1/uuid.m4a")
+    expectNoDifference(json["durationMS"] as? Int, 14250)
+    #expect(!(json["durationMS"] is String))
+    expectNoDifference(json["songAudioBlockId"] as? String, "song-1")
+    #expect(json["title"] == nil)
+  }
+
   // MARK: - URL Encoding Tests
 
   @Test

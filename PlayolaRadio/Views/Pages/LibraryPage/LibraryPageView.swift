@@ -180,7 +180,8 @@ struct LibraryPageView: View {
             song: song,
             isProcessing: model.isProcessingRemoval(for: song),
             hasPendingRequest: model.hasPendingRequest(for: song),
-            hasSongIntro: model.hasSongIntro(for: song),
+            showsIntroBadge: model.shouldShowIntroBadge(for: song),
+            introBadgeText: model.introBadgeText(for: song),
             pendingRemovalText: model.pendingRemovalText,
             cancelButtonText: model.cancelButtonText,
             onCancel: {
@@ -266,7 +267,8 @@ struct LibrarySongRow: View {
   let song: LibrarySong
   let isProcessing: Bool
   let hasPendingRequest: Bool
-  let hasSongIntro: Bool
+  let showsIntroBadge: Bool
+  let introBadgeText: String
   let pendingRemovalText: String
   let cancelButtonText: String
   let onCancel: () -> Void
@@ -331,17 +333,22 @@ struct LibrarySongRow: View {
         }
       } else {
         HStack(spacing: 12) {
-          if !hasSongIntro {
-            Button(action: onRecordIntro) {
-              Image(systemName: "mic")
-                .font(.system(size: 14, weight: .medium))
-                .foregroundColor(.playolaGray)
-                .frame(width: 32, height: 32)
-                .background(Color(hex: "#444444"))
-                .clipShape(Circle())
-            }
-            .buttonStyle(BorderlessButtonStyle())
+          Button(action: onRecordIntro) {
+            Image(systemName: "mic")
+              .font(.system(size: 14, weight: .medium))
+              .foregroundColor(.playolaGray)
+              .frame(width: 32, height: 32)
+              .background(Color(hex: "#444444"))
+              .clipShape(Circle())
+              .overlay(alignment: .topTrailing) {
+                if showsIntroBadge {
+                  IntroCountBadge(text: introBadgeText)
+                    .alignmentGuide(.top) { $0[VerticalAlignment.center] - 4.5 }
+                    .alignmentGuide(.trailing) { $0[HorizontalAlignment.center] + 4.5 }
+                }
+              }
           }
+          .buttonStyle(BorderlessButtonStyle())
 
           Button(action: onRemove) {
             Image(systemName: "trash")
@@ -473,4 +480,21 @@ struct LibraryRequestRow: View {
     LibraryPageView(model: LibraryPageModel(stationId: "preview-station"))
   }
   .preferredColorScheme(.dark)
+}
+
+/// Red count capsule; its minimum width equals its height so one digit is a circle and two
+/// digits widen instead of clipping.
+private struct IntroCountBadge: View {
+  let text: String
+
+  var body: some View {
+    Text(text)
+      .font(.custom(FontNames.Inter_600_SemiBold, size: 10))
+      .foregroundColor(.white)
+      .lineLimit(1)
+      .padding(.horizontal, 4)
+      .frame(minWidth: 16, minHeight: 16)
+      .background(Capsule().fill(Color.playolaRed))
+      .fixedSize()
+  }
 }

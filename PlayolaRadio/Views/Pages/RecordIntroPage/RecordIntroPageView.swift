@@ -417,14 +417,23 @@ struct RecordIntroPageView: View {
       }
 
       if model.isUploadComplete {
-        Image(systemName: "checkmark.circle.fill")
+        Image(systemName: "checkmark.circle")
           .font(.system(size: 40))
           .foregroundColor(.success)
       }
 
-      Text(model.uploadStatusLabel)
-        .font(.custom(FontNames.Inter_600_SemiBold, size: 16))
-        .foregroundColor(.white)
+      VStack(spacing: 8) {
+        Text(model.uploadStatusLabel)
+          .font(.custom(FontNames.Inter_600_SemiBold, size: 16))
+          .foregroundColor(.white)
+
+        if model.isUploadComplete {
+          Text(model.uploadSuccessSubtitle)
+            .font(.custom(FontNames.Inter_400_Regular, size: 14))
+            .foregroundColor(.playolaGray)
+            .multilineTextAlignment(.center)
+        }
+      }
     }
   }
 }
@@ -443,7 +452,7 @@ private func makeReviewPreviewModel() -> RecordIntroPageModel {
     songArtist: "Bri Bagwell",
     songImageUrl: nil,
     stationId: "preview-station",
-    audioBlockId: nil
+    audioBlockId: "preview-song"
   )
   model.recordingPhase = .review
   model.recordingDuration = 9
@@ -462,7 +471,7 @@ private func makeReviewPreviewModel() -> RecordIntroPageModel {
         songArtist: "Queen",
         songImageUrl: nil,
         stationId: "preview-station",
-        audioBlockId: nil
+        audioBlockId: "preview-song"
       )
     )
   }

@@ -34,6 +34,22 @@ private struct CreateVoicetrackParameters: Encodable, Sendable {
   let durationMS: Int
 }
 
+/// Body of `POST /v1/stations/:stationId/intros`. `title` is left out so the server names the
+/// intro after its song.
+struct CreateIntroParameters: Encodable, Sendable {
+  let s3Key: String
+  let durationMS: Int
+  let songAudioBlockId: String
+}
+
+/// `GET /v1/audio-blocks/normalization-status/commentary/:s3Key`, with the whole key encoded as
+/// one path segment so its slashes become `%2F`.
+func introStatusURL(baseUrl: URL, s3Key: String) -> String {
+  let encodedS3Key = s3Key.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? s3Key
+  return
+    "\(baseUrl.absoluteString)/v1/audio-blocks/normalization-status/commentary/\(encodedS3Key)"
+}
+
 private struct StartLiveShowParameters: Encodable, Sendable {
   let type: String
   let audioBlockIds: [String]
@@ -1090,46 +1106,58 @@ extension APIClient: DependencyKey {
         return try await authenticatedGet(
           path: "/v1/conversations", token: jwtToken, queryParams: queryParams)
       },
-      getIntroPresignedURL: { jwtToken, stationId, filename in
-        let url =
-          "\(Config.shared.productionBaseUrl.absoluteString)/v1/ios/stations/\(stationId)/source-tapes/presigned-url"
+      getIntroPresignedURL: { jwtToken, stationId, originalFilename in
+        try await authenticatedPost(
+          path: "/v1/stations/\(stationId)/intros/presigned-url",
+          token: jwtToken,
+          parameters: ["originalFilename": originalFilename]
+        )
+      },
+      getIntroStatus: { jwtToken, s3Key in
+        let url = introStatusURL(baseUrl: Config.shared.baseUrl, s3Key: s3Key)
         let headers: HTTPHeaders = ["Authorization": "Bearer \(jwtToken)"]
-        let parameters = ["filename": filename]
 
-        return try await apiSession.request(
+        return try await apiSession.request(url, headers: headers)
+          .validate(statusCode: 200..<300)
+          .serializingDecodable(VoicetrackStatusResponse.self)
+          .value
+      },
+      createIntro: { jwtToken, stationId, s3Key, durationMS, songAudioBlockId in
+        let url = "\(Config.shared.baseUrl.absoluteString)/v1/stations/\(stationId)/intros"
+        let headers: HTTPHeaders = ["Authorization": "Bearer \(jwtToken)"]
+        let parameters = CreateIntroParameters(
+          s3Key: s3Key, durationMS: durationMS, songAudioBlockId: songAudioBlockId)
+
+        let dataResponse = await apiSession.request(
           url,
           method: .post,
           parameters: parameters,
-          encoding: JSONEncoding.default,
+          encoder: JSONParameterEncoder.default,
           headers: headers
         )
-        .validate(statusCode: 200..<300)
-        .serializingDecodable(IntroPresignedURLResponse.self, decoder: isoDecoder)
-        .value
-      },
-      createIntroSourceTape: { jwtToken, stationId, s3Key, name, durationMS, audioBlockId in
-        let url =
-          "\(Config.shared.productionBaseUrl.absoluteString)/v1/ios/stations/\(stationId)/source-tapes"
-        let headers: HTTPHeaders = ["Authorization": "Bearer \(jwtToken)"]
-        var parameters: [String: any Sendable] = [
-          "s3Key": s3Key,
-          "name": name,
-          "durationMS": durationMS,
-        ]
-        if let audioBlockId {
-          parameters["audioBlockId"] = audioBlockId
+        .serializingData()
+        .response
+
+        guard let statusCode = dataResponse.response?.statusCode else {
+          throw transportFailure(dataResponse.error)
         }
 
-        _ = try await apiSession.request(
-          url,
-          method: .post,
-          parameters: parameters,
-          encoding: JSONEncoding.default,
-          headers: headers
+        guard let data = dataResponse.value else {
+          throw APIError.dataNotValid
+        }
+
+        guard statusCode >= 200, statusCode < 300 else {
+          let message = parsePlayolaErrorMessage(from: data) ?? "Failed to save intro"
+          throw APIError.validationError(message)
+        }
+        return try sharedIsoDecoder.decode(AudioBlock.self, from: data)
+      },
+      getSongIntros: { jwtToken, stationId, songAudioBlockId in
+        try await authenticatedGet(
+          path: "/v1/stations/\(stationId)/intros",
+          token: jwtToken,
+          queryParams: ["songAudioBlockId": songAudioBlockId]
         )
-        .validate(statusCode: 200..<300)
-        .serializingData()
-        .value
       },
       getStationLibrary: { jwtToken, stationId in
         try await authenticatedGet(
@@ -1183,16 +1211,6 @@ extension APIClient: DependencyKey {
           path: "/v1/stations/\(stationId)/categories",
           token: jwtToken
         )
-      },
-      getArtistRecordingAudioBlockIds: { jwtToken, stationId in
-        let url =
-          "\(Config.shared.productionBaseUrl.absoluteString)/v1/ios/stations/\(stationId)/source-tapes/audio-block-ids"
-        let headers: HTTPHeaders = ["Authorization": "Bearer \(jwtToken)"]
-
-        return try await apiSession.request(url, headers: headers)
-          .validate(statusCode: 200..<300)
-          .serializingDecodable([String].self)
-          .value
       },
       getArtistSuggestions: { jwtToken, search in
         var queryParams: [String: String]?

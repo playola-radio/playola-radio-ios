@@ -1958,3 +1958,34 @@ extension MainContainerTests {
     expectNoDifference(finishes.value, 1)
   }
 }
+
+// MARK: - Song Intros Sheet Handoff Tests
+
+extension MainContainerTests {
+  @Test func songIntrosSheetOpensTheRecorderOnlyAfterItHasDismissed() async {
+    @Shared(.mainContainerNavigationCoordinator) var coordinator =
+      MainContainerNavigationCoordinator()
+    let song = LibrarySong.mockWith(id: "song-1")
+    let library = LibraryPageModel(stationId: "station-1")
+    library.songIntroCounts = ["song-1": 2]
+    let model = MainContainerModel()
+
+    library.recordIntroButtonTapped(song)
+    guard case .songIntrosSheet(let sheet) = coordinator.presentedSheet else {
+      Issue.record("Expected songIntrosSheet")
+      return
+    }
+    model.standardSheetAppeared(.songIntrosSheet(sheet))
+
+    await sheet.recordNewIntroButtonTapped()
+    #expect(coordinator.presentedSheet == nil)
+
+    model.standardSheetDismissed()
+
+    guard case .recordIntroPage(let recorder) = coordinator.presentedSheet else {
+      Issue.record("Expected recordIntroPage after the sheet dismissed")
+      return
+    }
+    expectNoDifference(recorder.audioBlockId, "song-1")
+  }
+}

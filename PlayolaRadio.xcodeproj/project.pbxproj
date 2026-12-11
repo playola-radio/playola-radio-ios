@@ -255,6 +255,11 @@
 		CC0000000000000000000405 /* MusicCategoryDetailPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000404 /* MusicCategoryDetailPageView.swift */; };
 		CC0000000000000000000406 /* MusicCategoryDetailPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000404 /* MusicCategoryDetailPageView.swift */; };
 		CC0000000000000000000408 /* MusicCategoryDetailPageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000407 /* MusicCategoryDetailPageTests.swift */; };
+		CC0000000000000000001002 /* SongIntrosSheetModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000001001 /* SongIntrosSheetModel.swift */; };
+		CC0000000000000000001003 /* SongIntrosSheetModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000001001 /* SongIntrosSheetModel.swift */; };
+		CC0000000000000000001005 /* SongIntrosSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000001004 /* SongIntrosSheetView.swift */; };
+		CC0000000000000000001006 /* SongIntrosSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000001004 /* SongIntrosSheetView.swift */; };
+		CC0000000000000000001008 /* SongIntrosSheetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000001007 /* SongIntrosSheetTests.swift */; };
 		CURA700000000000000002 /* CuratorSongPickerPageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CURA700000000000000001 /* CuratorSongPickerPageModel.swift */; };
 		CURA700000000000000003 /* CuratorSongPickerPageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CURA700000000000000001 /* CuratorSongPickerPageModel.swift */; };
 		CURA700000000000000011 /* CuratorSongPickerPageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CURA700000000000000010 /* CuratorSongPickerPageTests.swift */; };
@@ -976,6 +981,9 @@
 		CC0000000000000000000401 /* MusicCategoryDetailPageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicCategoryDetailPageModel.swift; sourceTree = "<group>"; };
 		CC0000000000000000000404 /* MusicCategoryDetailPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicCategoryDetailPageView.swift; sourceTree = "<group>"; };
 		CC0000000000000000000407 /* MusicCategoryDetailPageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicCategoryDetailPageTests.swift; sourceTree = "<group>"; };
+		CC0000000000000000001001 /* SongIntrosSheetModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongIntrosSheetModel.swift; sourceTree = "<group>"; };
+		CC0000000000000000001004 /* SongIntrosSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongIntrosSheetView.swift; sourceTree = "<group>"; };
+		CC0000000000000000001007 /* SongIntrosSheetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongIntrosSheetTests.swift; sourceTree = "<group>"; };
 		CURA700000000000000001 /* CuratorSongPickerPageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CuratorSongPickerPageModel.swift; sourceTree = "<group>"; };
 		CURA700000000000000010 /* CuratorSongPickerPageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CuratorSongPickerPageTests.swift; sourceTree = "<group>"; };
 		CURA700000000000000020 /* CuratorSongPickerPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CuratorSongPickerPageView.swift; sourceTree = "<group>"; };
@@ -1680,6 +1688,16 @@
 			path = MusicCategoryDetailPage;
 			sourceTree = "<group>";
 		};
+		CC0000000000000000001000 /* SongIntrosSheet */ = {
+			isa = PBXGroup;
+			children = (
+				CC0000000000000000001001 /* SongIntrosSheetModel.swift */,
+				CC0000000000000000001004 /* SongIntrosSheetView.swift */,
+				CC0000000000000000001007 /* SongIntrosSheetTests.swift */,
+			);
+			path = SongIntrosSheet;
+			sourceTree = "<group>";
+		};
 		CURA700000000000000000 /* CuratorSongPickerPage */ = {
 			isa = PBXGroup;
 			children = (
@@ -1897,6 +1915,7 @@
 				CC0000000000000000000200 /* BreakerCategoryDetailPage */,
 				CC0000000000000000000300 /* MusicLibraryPage */,
 				CC0000000000000000000400 /* MusicCategoryDetailPage */,
+				CC0000000000000000001000 /* SongIntrosSheet */,
 				CURA700000000000000000 /* CuratorSongPickerPage */,
 				CC0000000000000000000600 /* ShowsPage */,
 				CC0000000000000000000700 /* AskMeAnythingLivePage */,
@@ -3082,6 +3101,8 @@
 				CURA700000000000000002 /* CuratorSongPickerPageModel.swift in Sources */,
 				CURA700000000000000021 /* CuratorSongPickerPageView.swift in Sources */,
 				CC0000000000000000000405 /* MusicCategoryDetailPageView.swift in Sources */,
+				CC0000000000000000001002 /* SongIntrosSheetModel.swift in Sources */,
+				CC0000000000000000001005 /* SongIntrosSheetView.swift in Sources */,
 				CC0000000000000000000505 /* SectionIndexView.swift in Sources */,
 				D30F00642E8592F0007BCC73 /* PrizeTier.swift in Sources */,
 				D30F00652E8592F0007BCC73 /* PlayolaSheet.swift in Sources */,
@@ -3390,6 +3411,8 @@
 				CURA700000000000000003 /* CuratorSongPickerPageModel.swift in Sources */,
 				CURA700000000000000022 /* CuratorSongPickerPageView.swift in Sources */,
 				CC0000000000000000000406 /* MusicCategoryDetailPageView.swift in Sources */,
+				CC0000000000000000001003 /* SongIntrosSheetModel.swift in Sources */,
+				CC0000000000000000001006 /* SongIntrosSheetView.swift in Sources */,
 				CC0000000000000000000506 /* SectionIndexView.swift in Sources */,
 				D3FE88842E37EF29009AE7B7 /* PrizeTier.swift in Sources */,
 				D3137DCF2D3AA1E40070033A /* PlayolaSheet.swift in Sources */,
@@ -3603,6 +3626,7 @@
 				DDA0000000000000000B0092 /* AskMeAnythingLiveAirQuestionTests.swift in Sources */,
 				CC0000000000000000000908 /* RecordWithMultiStepPromptTests.swift in Sources */,
 				CC0000000000000000000408 /* MusicCategoryDetailPageTests.swift in Sources */,
+				CC0000000000000000001008 /* SongIntrosSheetTests.swift in Sources */,
 				CURA700000000000000011 /* CuratorSongPickerPageTests.swift in Sources */,
 				D3FACE020000000000000021 /* SongPreviewPlayerTests.swift in Sources */,
 				D3137DC62D39BEE00070033A /* URLStreamPlayerMock.swift in Sources */,

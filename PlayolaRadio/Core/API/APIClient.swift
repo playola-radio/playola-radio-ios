@@ -725,17 +725,17 @@ struct APIClient: Sendable {
         []
       }
 
-  // MARK: - Production Intro Upload
+  // MARK: - Song Intros
 
-  /// Gets a presigned URL for uploading an intro to playola-production S3
+  /// Gets a presigned URL for uploading a song intro to the intake bucket
   /// - Parameters:
   ///   - jwtToken: The JWT token for authentication
   ///   - stationId: The station ID to upload the intro for
-  ///   - filename: The filename for the upload
-  /// - Returns: IntroPresignedURLResponse containing the upload URL and S3 key
+  ///   - originalFilename: The filename sent to the server (only its extension matters)
+  /// - Returns: IntroPresignedURLResponse with the upload URL and the normalized output S3 key
   /// - Throws: APIError if the request fails
   var getIntroPresignedURL:
-    @Sendable (_ jwtToken: String, _ stationId: String, _ filename: String) async throws
+    @Sendable (_ jwtToken: String, _ stationId: String, _ originalFilename: String) async throws
       -> IntroPresignedURLResponse = { _, _, _ in
         IntroPresignedURLResponse(
           presignedUrl: URL(string: "https://example.com")!,
@@ -743,20 +743,45 @@ struct APIClient: Sendable {
         )
       }
 
-  /// Creates a source tape in playola-production after uploading to S3
+  /// Checks whether an uploaded intro has finished loudness normalization
+  /// - Parameters:
+  ///   - jwtToken: The JWT token for authentication
+  ///   - s3Key: The normalized output S3 key returned with the presigned URL
+  /// - Returns: VoicetrackStatusResponse indicating if the file is ready
+  /// - Throws: APIError if the request fails
+  var getIntroStatus:
+    @Sendable (_ jwtToken: String, _ s3Key: String) async throws -> VoicetrackStatusResponse =
+      { _, s3Key in
+        VoicetrackStatusResponse(ready: true, s3Key: s3Key)
+      }
+
+  /// Creates a song intro from a normalized upload. The server titles it after the song.
   /// - Parameters:
   ///   - jwtToken: The JWT token for authentication
   ///   - stationId: The station ID
-  ///   - s3Key: The S3 key where the file was uploaded
-  ///   - name: The name for the source tape
-  ///   - durationMS: Duration in milliseconds
+  ///   - s3Key: The normalized output S3 key
+  ///   - durationMS: Duration of the uploaded file in milliseconds
+  ///   - songAudioBlockId: The song the intro precedes
+  /// - Returns: The created intro AudioBlock
   /// - Throws: APIError if the request fails
-  var createIntroSourceTape:
+  var createIntro:
     @Sendable (
-      _ jwtToken: String, _ stationId: String, _ s3Key: String, _ name: String, _ durationMS: Int,
-      _ audioBlockId: String?
-    )
-      async throws -> Void = { _, _, _, _, _, _ in }
+      _ jwtToken: String, _ stationId: String, _ s3Key: String, _ durationMS: Int,
+      _ songAudioBlockId: String
+    ) async throws -> AudioBlock = { _, _, _, _, _ in
+      AudioBlock.mockWith()
+    }
+
+  /// Lists the intros recorded for one song of a station, newest first
+  /// - Parameters:
+  ///   - jwtToken: The JWT token for authentication
+  ///   - stationId: The station ID
+  ///   - songAudioBlockId: The song's audio block ID
+  /// - Returns: The song's intro AudioBlocks
+  /// - Throws: APIError if the request fails
+  var getSongIntros:
+    @Sendable (_ jwtToken: String, _ stationId: String, _ songAudioBlockId: String) async throws
+      -> [AudioBlock] = { _, _, _ in [] }
 
   // MARK: - Station Library
 
@@ -836,17 +861,6 @@ struct APIClient: Sendable {
   var getStationCategories:
     @Sendable (_ jwtToken: String, _ stationId: String) async throws -> [StationCategory] =
       { _, _ in [] }
-
-  // MARK: - Production Artist Recordings
-
-  /// Fetches audioBlockIds that have artist-recording source tapes for a station
-  /// - Parameters:
-  ///   - jwtToken: The JWT token for authentication
-  ///   - stationId: The station ID
-  /// - Returns: Array of audioBlockId strings
-  /// - Throws: APIError if the request fails
-  var getArtistRecordingAudioBlockIds:
-    @Sendable (_ jwtToken: String, _ stationId: String) async throws -> [String] = { _, _ in [] }
 
   // MARK: - Artist Suggestions
 

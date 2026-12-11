@@ -32,14 +32,14 @@ class RecordIntroPageModel: ViewModel {
   let songArtist: String
   let songImageUrl: URL?
   let stationId: String
-  let audioBlockId: String?
+  let audioBlockId: String
 
   init(
     songTitle: String,
     songArtist: String,
     songImageUrl: URL?,
     stationId: String,
-    audioBlockId: String?
+    audioBlockId: String
   ) {
     self.songTitle = songTitle
     self.songArtist = songArtist
@@ -58,7 +58,7 @@ class RecordIntroPageModel: ViewModel {
 
   let instructionItems = [
     "Please use a good external microphone for this.",
-    "If you mess up, just keep recording! We'll edit it — you can lean on us!",
+    "What you record is what airs — re-record until you're happy with it.",
   ]
 
   /// Shortest selection we upload. The server rejects intros under 500 ms; AAC frame rounding
@@ -166,8 +166,10 @@ class RecordIntroPageModel: ViewModel {
   /// The record / stop / try-again button and its label. Replaced by the upload status.
   var shouldShowMainButton: Bool { uploadStatus == nil }
 
+  /// Done is the only exit: shown in idle and on success, hidden while recording, reviewing or
+  /// uploading.
   var shouldShowDoneButton: Bool {
-    recordingPhase == .idle && !isUploading
+    isUploadComplete || (recordingPhase == .idle && !isUploading)
   }
 
   var isUploading: Bool {
@@ -183,18 +185,22 @@ class RecordIntroPageModel: ViewModel {
   }
 
   var isUploadComplete: Bool {
-    uploadStatus == .completed
+    if case .completed = uploadStatus { return true }
+    return false
   }
 
   var uploadStatusLabel: String {
     switch uploadStatus {
-    case .converting: return "Converting..."
-    case .uploading: return "Uploading..."
-    case .registering: return "Registering..."
+    case .trimming: return "Trimming…"
+    case .uploading: return "Uploading…"
+    case .processing: return "Processing…"
+    case .saving: return "Saving…"
     case .completed: return "Upload Complete!"
     case .none: return ""
     }
   }
+
+  let uploadSuccessSubtitle = "Your intro will start airing soon."
 
   var uploadProgress: Double? {
     if case .uploading(let progress) = uploadStatus {
@@ -385,7 +391,7 @@ class RecordIntroPageModel: ViewModel {
       return
     }
     // Set synchronously, before any await, so a second tap can't start a second upload.
-    uploadStatus = .converting
+    uploadStatus = .trimming
     haltPlayback()
     await audioPlayer.stop()
     await startUpload(url: url, jwt: jwt, trimStart: trimStart, trimEnd: trimEnd)
@@ -422,23 +428,20 @@ class RecordIntroPageModel: ViewModel {
     uploadAttempt += 1
     let attempt = uploadAttempt
     do {
-      try await introUploadService.uploadIntro(
+      let intro = try await introUploadService.uploadIntro(
         jwt,
         url,
         trimStart,
         trimEnd,
         stationId,
-        songTitle,
         audioBlockId
       ) { [weak self] status in
         // Progress can arrive late from an earlier attempt; never let it re-lock the page.
         guard let self, self.uploadAttempt == attempt, self.isUploading else { return }
         self.uploadStatus = status
       }
-      uploadStatus = .completed
+      uploadStatus = .completed(intro)
       onUploadCompleted?()
-      try? await clock.sleep(for: .seconds(1))
-      mainContainerNavigationCoordinator.presentedSheet = nil
     } catch {
       uploadStatus = nil
       guard !isCancellation(error) else { return }

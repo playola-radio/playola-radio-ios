@@ -20,14 +20,18 @@ struct LibrarySong: Codable, Identifiable, Equatable {
 struct LibraryResponse: Codable, Equatable {
   let songs: [LibrarySong]
   let songIdsWithSongIntros: [String]
+  /// Intros per song, for songs with at least one. `nil` until the server sends it.
+  let songIntroCounts: [String: Int]?
 }
 
 extension LibraryResponse {
   static func mockWith(
     songs: [LibrarySong] = [],
-    songIdsWithSongIntros: [String] = []
+    songIdsWithSongIntros: [String] = [],
+    songIntroCounts: [String: Int]? = nil
   ) -> LibraryResponse {
-    LibraryResponse(songs: songs, songIdsWithSongIntros: songIdsWithSongIntros)
+    LibraryResponse(
+      songs: songs, songIdsWithSongIntros: songIdsWithSongIntros, songIntroCounts: songIntroCounts)
   }
 }
 
