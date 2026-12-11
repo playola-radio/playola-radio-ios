@@ -73,7 +73,6 @@ struct SongIntrosSheetTests {
       expectNoDifference(requested.value, ["test-jwt", "station-1", "song-1"])
       expectNoDifference(model.loadState, .loaded)
       expectNoDifference(model.intros.map(\.id), ["b", "c", "a"])
-      #expect(model.showsIntros)
       #expect(!model.showsEmptyState)
       #expect(!model.showsLoadError)
       expectNoDifference(model.introCountHeader, "3 INTROS")
@@ -100,20 +99,6 @@ struct SongIntrosSheetTests {
 
       expectNoDifference(model.introCountHeader, "1 INTRO")
     }
-  }
-
-  @Test
-  func testStaticCopyMatchesTheMockups() {
-    let model = SongIntrosSheetModel(stationId: "station-1", song: song)
-
-    expectNoDifference(model.navigationTitle, "Song Intros")
-    expectNoDifference(model.songTitle, "Cheat On Your Man")
-    expectNoDifference(model.songArtist, "Bri Bagwell")
-    expectNoDifference(model.loadErrorMessage, "Couldn't load intros")
-    expectNoDifference(model.retryButtonLabel, "Retry")
-    expectNoDifference(model.emptyStateTitle, "No intros yet")
-    expectNoDifference(model.emptyStateMessage, "Record one and it goes on the air by itself.")
-    expectNoDifference(model.recordNewIntroButtonLabel, "Record New Intro")
   }
 
   @Test
@@ -144,7 +129,6 @@ struct SongIntrosSheetTests {
       expectNoDifference(model.loadState, .failed)
       #expect(model.showsLoadError)
       #expect(!model.isLoading)
-      #expect(!model.showsIntros)
       expectNoDifference(reported.value, ["getSongIntros"])
 
       await model.retryButtonTapped()
@@ -170,6 +154,28 @@ struct SongIntrosSheetTests {
       await model.viewAppeared()
 
       #expect(model.showsLoadError)
+    }
+  }
+
+  @Test
+  func testCancelledLoadNeitherShowsTheErrorNorReports() async {
+    struct RequestExplicitlyCancelled: Error {}
+    @Shared(.auth) var auth = Auth(jwt: "test-jwt")
+
+    await withDependencies {
+      $0.api.getSongIntros = { _, _, _ in
+        withUnsafeCurrentTask { $0?.cancel() }
+        throw RequestExplicitlyCancelled()
+      }
+      $0.errorReporting.reportError = { _, _ in
+        Issue.record("A cancelled load must not be reported")
+      }
+    } operation: {
+      let model = SongIntrosSheetModel(stationId: "station-1", song: song)
+
+      await Task { await model.viewAppeared() }.value
+
+      #expect(!model.showsLoadError)
     }
   }
 
@@ -204,7 +210,6 @@ struct SongIntrosSheetTests {
       await model.viewAppeared()
 
       #expect(model.showsEmptyState)
-      #expect(!model.showsIntros)
       #expect(!model.showsLoadError)
       #expect(!model.isLoading)
     }

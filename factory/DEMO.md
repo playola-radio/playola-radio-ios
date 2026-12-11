@@ -10,8 +10,8 @@ freely.
 
 Why this build and no other:
 
-- `PlayolaRadio` (Debug) talks to the production API, and `PlayolaRadio-Staging` still sends
-  source-tape uploads to the production API. Neither is used here.
+- `PlayolaRadio` (Debug) talks to the production API, and `PlayolaRadio-Staging` talks to the
+  staging API. Neither is used here.
 - `PlayolaRadio-Local` sends every request to `localhost`. `make demo-env` builds it with
   `LOCAL_API_URL` set to the demo server, `http://localhost:10070` (the `SERVER_PORT` in the
   server repo's `docker/demo/compose.env`, read at run time). The app ignores any
@@ -90,8 +90,6 @@ Never open the profile tab or any screen with the account's name or email in a r
 - **Known limits:**
   - Crash and error reports still go to Sentry, as they do from any local build. A demo that
     hits an error shows up there.
-  - Source-tape uploads go to `localhost:11020`, which the demo backend doesn't serve, so
-    don't demo that flow.
 
 ## Reset / tear down
 

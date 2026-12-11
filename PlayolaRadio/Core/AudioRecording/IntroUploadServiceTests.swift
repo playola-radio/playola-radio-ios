@@ -72,7 +72,7 @@ struct IntroUploadServiceTests {
     let stationId = testStationId
     let songId = testSongId
     let start = clock.now
-    let result = LockIsolated<Result<AudioBlock, any Error>?>(nil)
+    let result = LockIsolated<Result<Void, any Error>?>(nil)
     await withMainSerialExecutor {
       let upload = Task {
         try await service.uploadIntro(
@@ -85,13 +85,12 @@ struct IntroUploadServiceTests {
       let uploadResult = await upload.result
       result.setValue(uploadResult)
     }
-    let intro = try #require(result.value).get()
+    try #require(result.value).get()
 
     expectNoDifference(
       statusChanges.value,
-      [.trimming, .uploading(progress: 0), .processing, .saving, .completed(savedIntro)]
+      [.trimming, .uploading(progress: 0), .processing, .saving, .completed]
     )
-    expectNoDifference(intro, savedIntro)
     expectNoDifference(polls.value, 3)
     expectNoDifference(start.duration(to: clock.now), .seconds(4))
   }
@@ -190,7 +189,7 @@ struct IntroUploadServiceTests {
       IntroUploadService.liveValue
     }
 
-    _ = try await service.uploadIntro(
+    try await service.uploadIntro(
       "test-jwt-token", testURL, 0, 5, testStationId, testSongId
     ) { _ in }
 
@@ -220,7 +219,7 @@ struct IntroUploadServiceTests {
       IntroUploadService.liveValue
     }
 
-    _ = try await service.uploadIntro(
+    try await service.uploadIntro(
       "test-jwt-token", testURL, 0, 5, testStationId, testSongId
     ) { _ in }
 
@@ -258,7 +257,7 @@ struct IntroUploadServiceTests {
       IntroUploadService.liveValue
     }
 
-    _ = try await service.uploadIntro(
+    try await service.uploadIntro(
       "test-jwt-token", wavURL, 1.25, 4.5, testStationId, testSongId
     ) { _ in }
 

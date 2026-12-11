@@ -5,14 +5,13 @@
 
 import Dependencies
 import Foundation
-import PlayolaPlayer
 
 enum IntroUploadStatus: Equatable {
   case trimming
   case uploading(progress: Double)
   case processing
   case saving
-  case completed(AudioBlock)
+  case completed
 }
 
 /// The server didn't finish normalizing the upload within `IntroUploadService.maxProcessingWait`.
@@ -37,7 +36,7 @@ struct IntroUploadService: Sendable {
       _ stationId: String,
       _ songAudioBlockId: String,
       _ onStatusChange: @escaping @MainActor @Sendable (IntroUploadStatus) -> Void
-    ) async throws -> AudioBlock
+    ) async throws -> Void
 }
 
 // MARK: - Live Implementation
@@ -88,7 +87,7 @@ extension IntroUploadService: DependencyKey {
         // Step 5: Create the intro
         try Task.checkCancellation()
         await onStatusChange(.saving)
-        let intro = try await api.createIntro(
+        _ = try await api.createIntro(
           jwtToken,
           stationId,
           presignedResponse.s3Key,
@@ -100,8 +99,7 @@ extension IntroUploadService: DependencyKey {
         // On any failure above it stays on disk so review can still play it and retry.
         try? FileManager.default.removeItem(at: recordingURL)
 
-        await onStatusChange(.completed(intro))
-        return intro
+        await onStatusChange(.completed)
       }
     )
   }
@@ -113,9 +111,7 @@ extension IntroUploadService: TestDependencyKey {
   static var testValue: IntroUploadService {
     IntroUploadService(
       uploadIntro: { _, _, _, _, _, _, onStatusChange in
-        let intro = AudioBlock.mockWith()
-        await onStatusChange(.completed(intro))
-        return intro
+        await onStatusChange(.completed)
       }
     )
   }

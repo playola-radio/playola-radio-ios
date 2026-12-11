@@ -73,7 +73,6 @@ class SongIntrosSheetModel: ViewModel {
   var isLoading: Bool { loadState == .loading }
   var showsLoadError: Bool { loadState == .failed }
   var showsEmptyState: Bool { loadState == .loaded && intros.isEmpty }
-  var showsIntros: Bool { loadState == .loaded && !intros.isEmpty }
 
   var introCountHeader: String {
     intros.count == 1 ? "1 INTRO" : "\(intros.count) INTROS"
@@ -209,7 +208,9 @@ class SongIntrosSheetModel: ViewModel {
     }
   }
 
+  /// Alamofire surfaces a cancelled `.task` as `AFError.explicitlyCancelled`, which only
+  /// `Task.isCancelled` catches.
   private func isCancellation(_ error: Error) -> Bool {
-    error is CancellationError || (error as? URLError)?.code == .cancelled
+    Task.isCancelled || error is CancellationError || (error as? URLError)?.code == .cancelled
   }
 }

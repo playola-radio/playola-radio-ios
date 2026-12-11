@@ -85,7 +85,7 @@ struct RecordIntroPageTests {
     model.recordingPhase = .review
     #expect(!model.shouldShowDoneButton)
 
-    model.uploadStatus = .completed(uploadedIntro)
+    model.uploadStatus = .completed
     #expect(model.shouldShowDoneButton)
   }
 
@@ -375,14 +375,13 @@ struct RecordIntroPageTests {
         $0.introUploadService.uploadIntro = { _, _, _, _, _, _, onStatus in
           uploadCalled.setValue(true)
           await onStatus(.saving)
-          return uploadedIntro
         }
       } operation: {
         let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
 
         await model.onAcceptRecordingTapped()
 
-        #expect(model.uploadStatus == .completed(uploadedIntro))
+        #expect(model.uploadStatus == .completed)
         #expect(uploadCalled.value)
       }
     }
@@ -406,7 +405,6 @@ struct RecordIntroPageTests {
     await withDependencies {
       $0.introUploadService.uploadIntro = { _, _, _, _, _, _, _ in
         Issue.record("Nothing should upload without a jwt")
-        return uploadedIntro
       }
     } operation: {
       let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
@@ -433,7 +431,6 @@ struct RecordIntroPageTests {
           #expect(songId == "block-1")
           uploadedURL.setValue(url)
           uploaded.setValue([start, end])
-          return uploadedIntro
         }
       } operation: {
         let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
@@ -455,7 +452,6 @@ struct RecordIntroPageTests {
     await withDependencies {
       $0.introUploadService.uploadIntro = { _, _, _, _, _, _, _ in
         Issue.record("A selection under 600 ms must not upload")
-        return uploadedIntro
       }
     } operation: {
       let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 2 + selection)
@@ -476,7 +472,6 @@ struct RecordIntroPageTests {
     await withDependencies {
       $0.introUploadService.uploadIntro = { _, _, _, _, _, _, _ in
         Issue.record("A selection over 300 s must not upload")
-        return uploadedIntro
       }
     } operation: {
       let model = makeReviewModel(duration: 400, trimStart: 0, trimEnd: 300.5)
@@ -501,7 +496,6 @@ struct RecordIntroPageTests {
         $0.continuousClock = ImmediateClock()
         $0.introUploadService.uploadIntro = { _, _, _, _, _, _, _ in
           uploadCount.withValue { $0 += 1 }
-          return uploadedIntro
         }
       } operation: {
         let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
@@ -530,7 +524,6 @@ struct RecordIntroPageTests {
         $0.introUploadService.uploadIntro = { _, _, _, _, _, _, _ in
           uploadCount.withValue { $0 += 1 }
           await Task.yield()
-          return uploadedIntro
         }
       } operation: {
         let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
@@ -547,7 +540,7 @@ struct RecordIntroPageTests {
 
   @Test(arguments: [
     IntroUploadStatus.trimming, .uploading(progress: 0.4), .processing, .saving,
-    .completed(uploadedIntro),
+    .completed,
   ])
   func testUploadingAndCompletedLockTheReview(status: IntroUploadStatus) async {
     let player = FakePlayer()
@@ -599,7 +592,6 @@ struct RecordIntroPageTests {
           }
           await onStatus(.uploading(progress: 0.5))
           if attempt == 1 { throw UploadFailed() }
-          return uploadedIntro
         }
       } operation: {
         let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
@@ -616,8 +608,38 @@ struct RecordIntroPageTests {
         await model.onAcceptRecordingTapped()
 
         #expect(attempts.value == 2)
-        #expect(model.uploadStatus == .completed(uploadedIntro))
+        #expect(model.uploadStatus == .completed)
       }
+    }
+  }
+
+  @Test
+  func testLateUploadProgressNeverUndoesProcessingOrSaving() async {
+    @Shared(.auth) var auth = Auth(jwt: "test-jwt")
+    let statuses = LockIsolated<[IntroUploadStatus?]>([])
+    let modelBox = LockIsolated<RecordIntroPageModel?>(nil)
+
+    await withDependencies {
+      $0.audioPlayer.stop = {}
+      $0.introUploadService.uploadIntro = { _, _, _, _, _, _, onStatus in
+        for status: IntroUploadStatus in [
+          .uploading(progress: 0.5), .processing, .uploading(progress: 1),
+          .saving, .uploading(progress: 1),
+        ] {
+          await onStatus(status)
+          let current = await modelBox.value?.uploadStatus
+          statuses.withValue { $0.append(current) }
+        }
+      }
+    } operation: {
+      let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
+      modelBox.setValue(model)
+
+      await model.onAcceptRecordingTapped()
+
+      expectNoDifference(
+        statuses.value,
+        [.uploading(progress: 0.5), .processing, .processing, .saving, .saving])
     }
   }
 
@@ -652,7 +674,7 @@ struct RecordIntroPageTests {
     #expect(model.uploadStatusLabel == "Saving…")
     #expect(model.uploadProgress == nil)
 
-    model.uploadStatus = .completed(uploadedIntro)
+    model.uploadStatus = .completed
     #expect(!model.isUploading)
     #expect(!model.shouldShowUploadSpinner)
     #expect(model.isUploadComplete)
@@ -670,7 +692,7 @@ struct RecordIntroPageTests {
       await withDependencies {
         $0.audioPlayer.stop = {}
         $0.continuousClock = ImmediateClock()
-        $0.introUploadService.uploadIntro = { _, _, _, _, _, _, _ in uploadedIntro }
+        $0.introUploadService.uploadIntro = { _, _, _, _, _, _, _ in }
       } operation: {
         let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
         coordinator.presentedSheet = .recordIntroPage(model)
@@ -732,7 +754,7 @@ struct RecordIntroPageTests {
           ]
         )
         expectNoDifference(createdKeys.value, ["intros/station-1/2.m4a"])
-        #expect(model.uploadStatus == .completed(uploadedIntro))
+        #expect(model.uploadStatus == .completed)
       }
     }
   }
@@ -779,7 +801,6 @@ struct RecordIntroPageTests {
         $0.continuousClock = ImmediateClock()
         $0.introUploadService.uploadIntro = { _, _, _, _, _, _, onStatus in
           await onStatus(.saving)
-          return uploadedIntro
         }
       } operation: {
         let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
@@ -790,7 +811,7 @@ struct RecordIntroPageTests {
         await model.onAcceptRecordingTapped()
 
         #expect(completedCalled.value)
-        #expect(model.uploadStatus == .completed(uploadedIntro))
+        #expect(model.uploadStatus == .completed)
       }
     }
   }

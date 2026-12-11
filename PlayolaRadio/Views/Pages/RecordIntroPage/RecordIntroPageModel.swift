@@ -184,10 +184,7 @@ class RecordIntroPageModel: ViewModel {
     isUploading && uploadProgress == nil
   }
 
-  var isUploadComplete: Bool {
-    if case .completed = uploadStatus { return true }
-    return false
-  }
+  var isUploadComplete: Bool { uploadStatus == .completed }
 
   var uploadStatusLabel: String {
     switch uploadStatus {
@@ -428,7 +425,7 @@ class RecordIntroPageModel: ViewModel {
     uploadAttempt += 1
     let attempt = uploadAttempt
     do {
-      let intro = try await introUploadService.uploadIntro(
+      try await introUploadService.uploadIntro(
         jwt,
         url,
         trimStart,
@@ -438,9 +435,15 @@ class RecordIntroPageModel: ViewModel {
       ) { [weak self] status in
         // Progress can arrive late from an earlier attempt; never let it re-lock the page.
         guard let self, self.uploadAttempt == attempt, self.isUploading else { return }
+        // Nor may the last progress of this attempt undo the steps after the upload.
+        if case .uploading = status,
+          self.uploadStatus == .processing || self.uploadStatus == .saving
+        {
+          return
+        }
         self.uploadStatus = status
       }
-      uploadStatus = .completed(intro)
+      uploadStatus = .completed
       onUploadCompleted?()
     } catch {
       uploadStatus = nil
