@@ -3,7 +3,7 @@
 //  PlayolaRadio
 //
 
-// swiftlint:disable file_length function_body_length
+// swiftlint:disable function_body_length identifier_name
 
 #if DEBUG
   import Foundation
@@ -568,3 +568,5 @@
     }
   }
 #endif
+
+// swiftlint:enable function_body_length identifier_name

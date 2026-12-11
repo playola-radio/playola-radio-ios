@@ -46,7 +46,7 @@ struct DemoSceneControllerTests {
     let controller = DemoSceneController(scene: .dashboard)
     let api = controller.apiClient()
     let lines = await DemoIssueReporter.capturingLines {
-      _ = try? await api.getProgrammingHealth("jwt", "station")
+      _ = try? await api.getAppVersionRequirements()
     }
 
     #expect(lines.contains { $0.hasPrefix(DemoIssueReporter.marker) })

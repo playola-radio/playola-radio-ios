@@ -26,6 +26,7 @@
 
     let emit: @Sendable (String) -> Void
 
+    // swiftlint:disable:next function_parameter_count
     func reportIssue(
       _ message: @autoclosure () -> String?,
       severity: IssueSeverity,

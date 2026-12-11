@@ -55,6 +55,7 @@ struct ArtistDashboardPageView: View {
             .foregroundColor(.playolaGray)
         }
       }
+      .accessibilityIdentifier("demo.dashboard.weeklyReport")
     }
   }
 
@@ -125,6 +126,7 @@ struct ArtistDashboardPageView: View {
             .font(.custom(FontNames.Inter_600_SemiBold, size: 11))
             .foregroundColor(.playolaRed)
         }
+        .accessibilityIdentifier("demo.dashboard.statsLink")
       }
       ZStack {
         HStack(alignment: .bottom, spacing: 8) {
@@ -171,6 +173,7 @@ struct ArtistDashboardPageView: View {
           improvementRow(item)
         }
         .disabled(!item.isTappable)
+        .accessibilityIdentifier("demo.dashboard.improvement.\(item.id)")
         divider
       }
     }

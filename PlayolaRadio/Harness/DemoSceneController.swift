@@ -40,7 +40,7 @@
       var api = APIClient.demoStrict()
       fixtures.stubLaunchEndpoints(into: &api, giveawayFeed: [])
       switch scene {
-      case .dashboard: break
+      case .dashboard: stubDashboard(into: &api)
       }
       return api
     }

@@ -200,3 +200,5 @@
     }
   }
 #endif
+
+// swiftlint:enable line_length
