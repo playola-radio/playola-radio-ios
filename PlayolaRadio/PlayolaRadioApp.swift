@@ -25,13 +25,13 @@ extension Notification.Name {
   static let recordedShowsChanged = Notification.Name("recordedShowsChanged")
 }
 
-/// Screenshot captures must stay deterministic: skip live startup work
+/// Screenshot and demo captures must stay deterministic: skip live startup work
 /// (Sentry, analytics, connectivity probe) that would run outside the
 /// harness's fixture dependency scope.
 @MainActor
-private var isScreenshotMode: Bool {
+private var isHarnessMode: Bool {
   #if DEBUG
-    ScreenshotHarness.requestedPage != nil
+    ScreenshotHarness.requestedPage != nil || DemoScene.requested != nil
   #else
     false
   #endif
@@ -50,7 +50,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, @preconcurrency UNUserNotifi
   ) -> Bool {
     #if canImport(Sentry)
       let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
-      if !isRunningTests && !isScreenshotMode {
+      if !isRunningTests && !isHarnessMode {
         SentrySDK.start { options in
           options.dsn =
             "https://c024cbc3afc46a4539e4cd73ea4f32c0@o4511043985801216.ingest.us.sentry.io/4511043987898368"
@@ -271,6 +271,12 @@ struct PlayolaRadioApp: App {
   @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
   init() {
+    #if DEBUG
+      if ScreenshotHarness.requestedPage == nil, let demoScene = DemoScene.requested {
+        DemoHarness.bootstrap(demoScene)
+      }
+    #endif
+
     // Register SVG coder for SDWebImage
     SDImageCodersManager.shared.addCoder(SDImageSVGCoder.shared)
 
@@ -284,7 +290,7 @@ struct PlayolaRadioApp: App {
     @Dependency(\.nowPlayingUpdater) var nowPlayingUpdater
     nowPlayingUpdater.setupRemoteControlCenter()
 
-    guard !isScreenshotMode else { return }
+    guard !isHarnessMode else { return }
 
     // Initialize analytics
     Task {
@@ -311,6 +317,8 @@ struct PlayolaRadioApp: App {
         #if DEBUG
           if let screenshotPage = ScreenshotHarness.requestedPage {
             ScreenshotHarness(page: screenshotPage)
+          } else if DemoScene.requested != nil {
+            DemoHarness()
           } else {
             appContent
           }

@@ -804,6 +804,35 @@
 		B2D0E0102F90000000C0FFEE /* UpsideDownKeyboardModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2D0E00F2F90000000C0FFEE /* UpsideDownKeyboardModelTests.swift */; };
 		B2D0E1102F90000000C0FFEE /* UpsideDownNotificationBannerModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2D0E10F2F90000000C0FFEE /* UpsideDownNotificationBannerModelTests.swift */; };
 		B10C3580CBC2E30F8C5DDA21 /* FlipToRecordModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CA4A7C645509FE961C7121C /* FlipToRecordModelTests.swift */; };
+		BCE44634C01258D34AE7A672 /* HarnessFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCAF848F667107502E945C74 /* HarnessFixtures.swift */; };
+		BC4AF5237DB01C0CB7F1496C /* HarnessFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCAF848F667107502E945C74 /* HarnessFixtures.swift */; };
+		BC58B42F7E6A13FE9B24FAF9 /* HarnessFixturesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC1EA796EACD3F2BF8449A17 /* HarnessFixturesTests.swift */; };
+		BC0295F9CFBF9257FD9BA584 /* APIClient+DemoStrict.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCC0C562FC1B522316788DE5 /* APIClient+DemoStrict.swift */; };
+		BCE228FB8807D3926E960503 /* APIClient+DemoStrict.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCC0C562FC1B522316788DE5 /* APIClient+DemoStrict.swift */; };
+		BCAA7E7FAC87A8856F772966 /* DemoScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCC18BDC055D88B49D3CABAF /* DemoScene.swift */; };
+		BC18B0423B9DBC30AB05EF6C /* DemoScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCC18BDC055D88B49D3CABAF /* DemoScene.swift */; };
+		BCA4D464B5E996F2A5FE6C89 /* DemoIssueReporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCF0CF89D9CBE876E1FCA802 /* DemoIssueReporter.swift */; };
+		BCE9969E86EE6E0BB2A1DEC9 /* DemoIssueReporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCF0CF89D9CBE876E1FCA802 /* DemoIssueReporter.swift */; };
+		BC246578356A8B016B6A8B33 /* DemoSceneController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC95225FC09E5E1BCA1FAC44 /* DemoSceneController.swift */; };
+		BC3D10F397A0204950ECAED4 /* DemoSceneController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC95225FC09E5E1BCA1FAC44 /* DemoSceneController.swift */; };
+		BC4F7492AC02AFC887ED4951 /* DemoHarness.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC36C472AB2D910F84257E7C /* DemoHarness.swift */; };
+		BC0B4C3D8350A08508453DE2 /* DemoHarness.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC36C472AB2D910F84257E7C /* DemoHarness.swift */; };
+		BCA3CF9F6A4DE7A5F6A0015A /* DemoHarnessTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC6ADB8C14E1EDEA9F504D1F /* DemoHarnessTests.swift */; };
+		BC7BA65CB1D7235619F3C2BC /* DemoSceneControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC29C8BFFA6783F6966F5DCA /* DemoSceneControllerTests.swift */; };
+		BC53219338A2288D9DEC1DB5 /* FakeAudioClients.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC9D8280D932051413492FE6 /* FakeAudioClients.swift */; };
+		BC36104D754DBB17FFFB5158 /* FakeAudioClients.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC9D8280D932051413492FE6 /* FakeAudioClients.swift */; };
+		BC92A6624934FD84B4912F0D /* FakeAudioClientsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC45A53181E138584424D643 /* FakeAudioClientsTests.swift */; };
+		BCF8265AED59171DFE0A4F08 /* demo-voicetrack.wav in Resources */ = {isa = PBXBuildFile; fileRef = BCE8D6E6C3D188A125FF617F /* demo-voicetrack.wav */; };
+		BC0CE079C6F092FBC70A5862 /* demo-voicetrack.wav in Resources */ = {isa = PBXBuildFile; fileRef = BCE8D6E6C3D188A125FF617F /* demo-voicetrack.wav */; };
+		BCC9BD5BADBF74DA66E8E732 /* DemoArtworkCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCD0DDB8E50F7A8143D09B17 /* DemoArtworkCache.swift */; };
+		BC0697BB11CA7D989E7204F0 /* DemoArtworkCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCD0DDB8E50F7A8143D09B17 /* DemoArtworkCache.swift */; };
+		BCDB26AF626692C7944B4409 /* DemoArtworkCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCCA5964FFDB0AED20725AF2 /* DemoArtworkCacheTests.swift */; };
+		BC8F045A0CDE234FF5406076 /* DemoArtwork.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BC0ED7DC3A9816F9F3B2BE50 /* DemoArtwork.xcassets */; };
+		BCD1F9E04EC1433FA00FE7F0 /* DemoArtwork.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BC0ED7DC3A9816F9F3B2BE50 /* DemoArtwork.xcassets */; };
+		BCC75FF1F5D208FA26425F41 /* TouchIndicatorOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC055D28560958E6B4866F12 /* TouchIndicatorOverlay.swift */; };
+		BC2607A184311D599083E4A0 /* TouchIndicatorOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC055D28560958E6B4866F12 /* TouchIndicatorOverlay.swift */; };
+		BC4B04806647FF8CA70CAAD6 /* DashboardDemoScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCCD661B5DF6EDB17ECFC04D /* DashboardDemoScene.swift */; };
+		BC59765DBEC7F916BABA67D1 /* DashboardDemoScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCCD661B5DF6EDB17ECFC04D /* DashboardDemoScene.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -1289,6 +1318,23 @@
 		B2D0E00F2F90000000C0FFEE /* UpsideDownKeyboardModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpsideDownKeyboardModelTests.swift; sourceTree = "<group>"; };
 		4CA4A7C645509FE961C7121C /* FlipToRecordModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlipToRecordModelTests.swift; sourceTree = "<group>"; };
 		B2D0E10F2F90000000C0FFEE /* UpsideDownNotificationBannerModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpsideDownNotificationBannerModelTests.swift; sourceTree = "<group>"; };
+		BCAF848F667107502E945C74 /* HarnessFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessFixtures.swift; sourceTree = "<group>"; };
+		BC1EA796EACD3F2BF8449A17 /* HarnessFixturesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessFixturesTests.swift; sourceTree = "<group>"; };
+		BCC0C562FC1B522316788DE5 /* APIClient+DemoStrict.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "APIClient+DemoStrict.swift"; sourceTree = "<group>"; };
+		BCC18BDC055D88B49D3CABAF /* DemoScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoScene.swift; sourceTree = "<group>"; };
+		BCF0CF89D9CBE876E1FCA802 /* DemoIssueReporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoIssueReporter.swift; sourceTree = "<group>"; };
+		BC95225FC09E5E1BCA1FAC44 /* DemoSceneController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoSceneController.swift; sourceTree = "<group>"; };
+		BC36C472AB2D910F84257E7C /* DemoHarness.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoHarness.swift; sourceTree = "<group>"; };
+		BC6ADB8C14E1EDEA9F504D1F /* DemoHarnessTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoHarnessTests.swift; sourceTree = "<group>"; };
+		BC29C8BFFA6783F6966F5DCA /* DemoSceneControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoSceneControllerTests.swift; sourceTree = "<group>"; };
+		BC9D8280D932051413492FE6 /* FakeAudioClients.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeAudioClients.swift; sourceTree = "<group>"; };
+		BC45A53181E138584424D643 /* FakeAudioClientsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeAudioClientsTests.swift; sourceTree = "<group>"; };
+		BCE8D6E6C3D188A125FF617F /* demo-voicetrack.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = demo-voicetrack.wav; sourceTree = "<group>"; };
+		BCD0DDB8E50F7A8143D09B17 /* DemoArtworkCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoArtworkCache.swift; sourceTree = "<group>"; };
+		BCCA5964FFDB0AED20725AF2 /* DemoArtworkCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoArtworkCacheTests.swift; sourceTree = "<group>"; };
+		BC0ED7DC3A9816F9F3B2BE50 /* DemoArtwork.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = DemoArtwork.xcassets; sourceTree = "<group>"; };
+		BC055D28560958E6B4866F12 /* TouchIndicatorOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TouchIndicatorOverlay.swift; sourceTree = "<group>"; };
+		BCCD661B5DF6EDB17ECFC04D /* DashboardDemoScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardDemoScene.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1987,6 +2033,7 @@
 		D3536A032BFA4F49006942D6 /* PlayolaRadio */ = {
 			isa = PBXGroup;
 			children = (
+				BCDD10689C572DA36C967E83 /* Harness */,
 				D3536A082BFA4F4A006942D6 /* Assets.xcassets */,
 				D35673AE2D3DC54300E4E926 /* CarPlay */,
 				D35673B82D3DC9DE00E4E926 /* Config */,
@@ -2714,6 +2761,30 @@
 			path = WelcomeMessage;
 			sourceTree = "<group>";
 		};
+		BCDD10689C572DA36C967E83 /* Harness */ = {
+			isa = PBXGroup;
+			children = (
+				BCCD661B5DF6EDB17ECFC04D /* DashboardDemoScene.swift */,
+				BC055D28560958E6B4866F12 /* TouchIndicatorOverlay.swift */,
+				BC0ED7DC3A9816F9F3B2BE50 /* DemoArtwork.xcassets */,
+				BCCA5964FFDB0AED20725AF2 /* DemoArtworkCacheTests.swift */,
+				BCD0DDB8E50F7A8143D09B17 /* DemoArtworkCache.swift */,
+				BCE8D6E6C3D188A125FF617F /* demo-voicetrack.wav */,
+				BC45A53181E138584424D643 /* FakeAudioClientsTests.swift */,
+				BC9D8280D932051413492FE6 /* FakeAudioClients.swift */,
+				BC29C8BFFA6783F6966F5DCA /* DemoSceneControllerTests.swift */,
+				BC6ADB8C14E1EDEA9F504D1F /* DemoHarnessTests.swift */,
+				BC36C472AB2D910F84257E7C /* DemoHarness.swift */,
+				BC95225FC09E5E1BCA1FAC44 /* DemoSceneController.swift */,
+				BCF0CF89D9CBE876E1FCA802 /* DemoIssueReporter.swift */,
+				BCC18BDC055D88B49D3CABAF /* DemoScene.swift */,
+				BCC0C562FC1B522316788DE5 /* APIClient+DemoStrict.swift */,
+				BC1EA796EACD3F2BF8449A17 /* HarnessFixturesTests.swift */,
+				BCAF848F667107502E945C74 /* HarnessFixtures.swift */,
+			);
+			path = Harness;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -2865,6 +2936,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BCD1F9E04EC1433FA00FE7F0 /* DemoArtwork.xcassets in Resources */,
+				BC0CE079C6F092FBC70A5862 /* demo-voicetrack.wav in Resources */,
 				D30F00A42E8592F0007BCC73 /* Inter-Italic.ttf in Resources */,
 				D30F00A52E8592F0007BCC73 /* Inter.ttf in Resources */,
 				D30F00A72E8592F0007BCC73 /* Preview Assets.xcassets in Resources */,
@@ -2879,6 +2952,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BC8F045A0CDE234FF5406076 /* DemoArtwork.xcassets in Resources */,
+				BCF8265AED59171DFE0A4F08 /* demo-voicetrack.wav in Resources */,
 				D37257C02DF8E407001BC6F9 /* Inter-Italic.ttf in Resources */,
 				D37257C12DF8E407001BC6F9 /* Inter.ttf in Resources */,
 				D3536A0C2BFA4F4A006942D6 /* Preview Assets.xcassets in Resources */,
@@ -2903,6 +2978,16 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BC59765DBEC7F916BABA67D1 /* DashboardDemoScene.swift in Sources */,
+				BC2607A184311D599083E4A0 /* TouchIndicatorOverlay.swift in Sources */,
+				BC0697BB11CA7D989E7204F0 /* DemoArtworkCache.swift in Sources */,
+				BC36104D754DBB17FFFB5158 /* FakeAudioClients.swift in Sources */,
+				BC0B4C3D8350A08508453DE2 /* DemoHarness.swift in Sources */,
+				BC3D10F397A0204950ECAED4 /* DemoSceneController.swift in Sources */,
+				BCE9969E86EE6E0BB2A1DEC9 /* DemoIssueReporter.swift in Sources */,
+				BC18B0423B9DBC30AB05EF6C /* DemoScene.swift in Sources */,
+				BCE228FB8807D3926E960503 /* APIClient+DemoStrict.swift in Sources */,
+				BC4AF5237DB01C0CB7F1496C /* HarnessFixtures.swift in Sources */,
 				AB6002000000000000001B11 /* CuratorSeriesListPageModel.swift in Sources */,
 				AB6002000000000000001B21 /* CuratorSeriesListPageView.swift in Sources */,
 				AB6002000000000000002B11 /* CuratorSeriesPageModel.swift in Sources */,
@@ -3209,6 +3294,16 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BC4B04806647FF8CA70CAAD6 /* DashboardDemoScene.swift in Sources */,
+				BCC75FF1F5D208FA26425F41 /* TouchIndicatorOverlay.swift in Sources */,
+				BCC9BD5BADBF74DA66E8E732 /* DemoArtworkCache.swift in Sources */,
+				BC53219338A2288D9DEC1DB5 /* FakeAudioClients.swift in Sources */,
+				BC4F7492AC02AFC887ED4951 /* DemoHarness.swift in Sources */,
+				BC246578356A8B016B6A8B33 /* DemoSceneController.swift in Sources */,
+				BCA4D464B5E996F2A5FE6C89 /* DemoIssueReporter.swift in Sources */,
+				BCAA7E7FAC87A8856F772966 /* DemoScene.swift in Sources */,
+				BC0295F9CFBF9257FD9BA584 /* APIClient+DemoStrict.swift in Sources */,
+				BCE44634C01258D34AE7A672 /* HarnessFixtures.swift in Sources */,
 				AB6002000000000000001B12 /* CuratorSeriesListPageModel.swift in Sources */,
 				AB6002000000000000001B22 /* CuratorSeriesListPageView.swift in Sources */,
 				AB6002000000000000002B12 /* CuratorSeriesPageModel.swift in Sources */,
@@ -3515,6 +3610,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BCDB26AF626692C7944B4409 /* DemoArtworkCacheTests.swift in Sources */,
+				BC92A6624934FD84B4912F0D /* FakeAudioClientsTests.swift in Sources */,
+				BC7BA65CB1D7235619F3C2BC /* DemoSceneControllerTests.swift in Sources */,
+				BCA3CF9F6A4DE7A5F6A0015A /* DemoHarnessTests.swift in Sources */,
+				BC58B42F7E6A13FE9B24FAF9 /* HarnessFixturesTests.swift in Sources */,
 				AB6002000000000000001B30 /* CuratorSeriesListPageTests.swift in Sources */,
 				AB6002000000000000002B30 /* CuratorSeriesPageTests.swift in Sources */,
 				A9F1000000000000000000F2 /* FulfillmentRequestsRefresherTests.swift in Sources */,
@@ -3816,6 +3916,7 @@
 				);
 				MARKETING_VERSION = 7.9.1;
 				OTHER_SWIFT_FLAGS = "$(inherited) -enable-upcoming-feature InferSendableFromCaptures";
+				EXCLUDED_SOURCE_FILE_NAMES = "DemoArtwork.xcassets demo-voicetrack.wav";
 				PRODUCT_BUNDLE_IDENTIFIER = fm.playola.playolaradio.staging;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "match AppStore fm.playola.playolaradio.staging";
@@ -4031,6 +4132,7 @@
 				);
 				MARKETING_VERSION = 7.9.1;
 				OTHER_SWIFT_FLAGS = "$(inherited) -enable-upcoming-feature InferSendableFromCaptures";
+				EXCLUDED_SOURCE_FILE_NAMES = "DemoArtwork.xcassets demo-voicetrack.wav";
 				PRODUCT_BUNDLE_IDENTIFIER = fm.playola.playolaradio;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "match AppStore fm.playola.playolaradio";
