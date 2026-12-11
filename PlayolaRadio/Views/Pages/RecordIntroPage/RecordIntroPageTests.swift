@@ -688,25 +688,22 @@ struct RecordIntroPageTests {
     @Shared(.mainContainerNavigationCoordinator) var coordinator =
       MainContainerNavigationCoordinator()
 
-    await withMainSerialExecutor {
-      await withDependencies {
-        $0.audioPlayer.stop = {}
-        $0.continuousClock = ImmediateClock()
-        $0.introUploadService.uploadIntro = { _, _, _, _, _, _, _ in }
-      } operation: {
-        let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
-        coordinator.presentedSheet = .recordIntroPage(model)
+    await withDependencies {
+      $0.audioPlayer.stop = {}
+      $0.introUploadService.uploadIntro = { _, _, _, _, _, _, _ in }
+    } operation: {
+      let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
+      coordinator.presentedSheet = .recordIntroPage(model)
 
-        await model.onAcceptRecordingTapped()
+      await model.onAcceptRecordingTapped()
 
-        #expect(model.isUploadComplete)
-        #expect(model.shouldShowDoneButton)
-        #expect(coordinator.presentedSheet == .recordIntroPage(model))
+      #expect(model.isUploadComplete)
+      #expect(model.shouldShowDoneButton)
+      #expect(coordinator.presentedSheet == .recordIntroPage(model))
 
-        model.onDoneTapped()
+      model.onDoneTapped()
 
-        #expect(coordinator.presentedSheet == nil)
-      }
+      #expect(coordinator.presentedSheet == nil)
     }
   }
 

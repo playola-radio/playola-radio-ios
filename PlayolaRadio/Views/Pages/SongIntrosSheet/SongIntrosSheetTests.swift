@@ -324,4 +324,48 @@ struct SongIntrosSheetTests {
       expectNoDifference(recorderRequests.value, 1)
     }
   }
+
+  @Test
+  func testRecordNewIntroDoubleTappedWhileThePreviewStopsLeavesTheRecorderOpen() async {
+    @Shared(.mainContainerNavigationCoordinator) var coordinator =
+      MainContainerNavigationCoordinator()
+    let stopStarted = AsyncStream<Void>.makeStream()
+    let stopAllowed = AsyncStream<Void>.makeStream()
+    let recorder = RecordIntroPageModel(
+      songTitle: "Cheat On Your Man", songArtist: "Bri Bagwell", songImageUrl: nil,
+      stationId: "station-1", audioBlockId: "song-1")
+    let first = intro("a", createdAt: noonUTC(2026, 12, 8))
+    var player = makePlayer(stopped: LockIsolated(0))
+    player.startPlayback = { _, _ in
+      PlaybackSession(
+        play: {}, pause: {},
+        stop: {
+          stopStarted.continuation.yield()
+          for await _ in stopAllowed.stream { break }
+        },
+        seek: { _ in }, cancel: {})
+    }
+
+    await withDependencies {
+      $0.audioPlayer = player
+    } operation: {
+      let model = SongIntrosSheetModel(stationId: "station-1", song: song)
+      model.onRecordNewIntro = { coordinator.presentedSheet = .recordIntroPage(recorder) }
+      coordinator.presentedSheet = .songIntrosSheet(model)
+      await model.playButtonTapped(first)
+
+      let firstTap = Task { await model.recordNewIntroButtonTapped() }
+      for await _ in stopStarted.stream { break }
+      await model.recordNewIntroButtonTapped()
+
+      expectNoDifference(coordinator.presentedSheet, .songIntrosSheet(model))
+
+      coordinator.presentedSheet = nil
+      model.dismissed()
+      stopAllowed.continuation.yield()
+      await firstTap.value
+
+      expectNoDifference(coordinator.presentedSheet, .recordIntroPage(recorder))
+    }
+  }
 }

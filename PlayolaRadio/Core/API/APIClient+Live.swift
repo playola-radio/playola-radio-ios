@@ -1142,13 +1142,14 @@ extension APIClient: DependencyKey {
           throw transportFailure(dataResponse.error)
         }
 
-        guard let data = dataResponse.value else {
-          throw APIError.dataNotValid
+        guard statusCode >= 200, statusCode < 300 else {
+          let message =
+            parsePlayolaErrorMessage(from: dataResponse.data ?? Data()) ?? "Failed to save intro"
+          throw APIError.validationError(message)
         }
 
-        guard statusCode >= 200, statusCode < 300 else {
-          let message = parsePlayolaErrorMessage(from: data) ?? "Failed to save intro"
-          throw APIError.validationError(message)
+        guard let data = dataResponse.value else {
+          throw APIError.dataNotValid
         }
         return try sharedIsoDecoder.decode(AudioBlock.self, from: data)
       },

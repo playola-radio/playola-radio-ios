@@ -161,7 +161,6 @@ struct SongIntrosSheetView: View {
       }
     }
     .padding(.vertical, 10)
-    .contentShape(Rectangle())
   }
 
   private func playButton(_ intro: AudioBlock) -> some View {

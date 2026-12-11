@@ -159,8 +159,12 @@ class SongIntrosSheetModel: ViewModel {
   }
 
   func recordNewIntroButtonTapped() async {
-    await preview.stop()
+    guard !isRecordNewIntroPending else { return }
     isRecordNewIntroPending = true
+    await preview.stop()
+    guard mainContainerNavigationCoordinator.presentedSheet == .songIntrosSheet(self) else {
+      return
+    }
     mainContainerNavigationCoordinator.presentedSheet = nil
   }
 

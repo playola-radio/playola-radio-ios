@@ -100,7 +100,6 @@ struct APIClientTests {
       "https://api.example.com/v1/audio-blocks/normalization-status/commentary/"
         + "intros%2FstationId%2Fuuid%2Em4a"
     )
-    #expect(!url.contains("%25"))
   }
 
   @Test
@@ -114,9 +113,7 @@ struct APIClientTests {
     expectNoDifference(json.keys.sorted(), ["durationMS", "s3Key", "songAudioBlockId"])
     expectNoDifference(json["s3Key"] as? String, "intros/s1/uuid.m4a")
     expectNoDifference(json["durationMS"] as? Int, 14250)
-    #expect(!(json["durationMS"] is String))
     expectNoDifference(json["songAudioBlockId"] as? String, "song-1")
-    #expect(json["title"] == nil)
   }
 
   // MARK: - URL Encoding Tests
