@@ -123,7 +123,7 @@ class RecordIntroPageModel: ViewModel {
   }
 
   var playPauseIconName: String {
-    isPlaying ? "pause.fill" : "play.fill"
+    isPlaying ? "pause" : "play"
   }
 
   var trimStartFraction: Double {
