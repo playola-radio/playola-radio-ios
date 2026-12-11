@@ -15,7 +15,7 @@ enum IntroUploadStatus: Equatable {
 }
 
 /// The server didn't finish normalizing the upload within `IntroUploadService.maxProcessingWait`.
-struct IntroProcessingTimedOut: LocalizedError, Equatable {
+struct IntroProcessingTimedOut: LocalizedError {
   var errorDescription: String? {
     "Your intro is taking too long to process. Please try again."
   }

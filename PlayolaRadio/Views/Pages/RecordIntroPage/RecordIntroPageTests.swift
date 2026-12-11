@@ -708,51 +708,44 @@ struct RecordIntroPageTests {
   }
 
   @Test
-  func testFailedUploadThenUseRecordingAgainRequestsAFreshPresignedURL() async throws {
+  func testFailedUploadThenUseRecordingAgainRequestsAFreshPresignedURL() async {
     @Shared(.auth) var auth = Auth(jwt: "test-jwt")
     let presignedRequests = LockIsolated(0)
     let uploadedTo = LockIsolated<[URL]>([])
     let createdKeys = LockIsolated<[String]>([])
-    let recordingURL = FileManager.default.temporaryDirectory
-      .appendingPathComponent("\(UUID().uuidString)-take.wav")
-    try Data([0, 1, 2]).write(to: recordingURL)
-    defer { try? FileManager.default.removeItem(at: recordingURL) }
 
-    await withMainSerialExecutor {
-      await withDependencies {
-        $0.audioPlayer.stop = {}
-        $0.continuousClock = ImmediateClock()
-        $0.audioConverter = .testValue
-        stubIntroAPIFailingFirstUpload(
-          &$0.api,
-          presignedRequests: presignedRequests,
-          uploadedTo: uploadedTo,
-          createdKeys: createdKeys
-        )
-        $0.introUploadService = .liveValue
-      } operation: {
-        let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
-        model.recordingURL = recordingURL
+    await withDependencies {
+      $0.audioPlayer.stop = {}
+      $0.continuousClock = ImmediateClock()
+      $0.audioConverter = .testValue
+      stubIntroAPIFailingFirstUpload(
+        &$0.api,
+        presignedRequests: presignedRequests,
+        uploadedTo: uploadedTo,
+        createdKeys: createdKeys
+      )
+      $0.introUploadService = .liveValue
+    } operation: {
+      let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
 
-        await model.onAcceptRecordingTapped()
+      await model.onAcceptRecordingTapped()
 
-        #expect(model.uploadStatus == nil)
-        #expect(model.isReviewActive)
+      #expect(model.uploadStatus == nil)
+      #expect(model.isReviewActive)
 
-        model.presentedAlert = nil
-        await model.onAcceptRecordingTapped()
+      model.presentedAlert = nil
+      await model.onAcceptRecordingTapped()
 
-        #expect(presignedRequests.value == 2)
-        expectNoDifference(
-          uploadedTo.value,
-          [
-            URL(string: "https://intake.example.com/1.m4a")!,
-            URL(string: "https://intake.example.com/2.m4a")!,
-          ]
-        )
-        expectNoDifference(createdKeys.value, ["intros/station-1/2.m4a"])
-        #expect(model.uploadStatus == .completed)
-      }
+      #expect(presignedRequests.value == 2)
+      expectNoDifference(
+        uploadedTo.value,
+        [
+          URL(string: "https://intake.example.com/1.m4a")!,
+          URL(string: "https://intake.example.com/2.m4a")!,
+        ]
+      )
+      expectNoDifference(createdKeys.value, ["intros/station-1/2.m4a"])
+      #expect(model.uploadStatus == .completed)
     }
   }
 
