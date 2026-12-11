@@ -77,14 +77,14 @@ Failure modes the spec implies that bite a future re-fire; each gets a test in t
 ### Task 2: `DemoScene` + `DemoHarness` + app wiring
 
 **Files:**
-- Create: `PlayolaRadio/Harness/DemoScene.swift`, `PlayolaRadio/Harness/DemoHarness.swift` (register in pbxproj)
+- Create: `PlayolaRadio/Harness/DemoScene.swift`, `PlayolaRadio/Harness/DemoHarness.swift`, `PlayolaRadio/Harness/DemoSceneController.swift` (minimal shell; fleshed out in Task 3) (register in pbxproj)
 - Modify: `PlayolaRadio/PlayolaRadioApp.swift:31-38` (mode flag), `:273` (init), `:311-319` (body branch)
 - Test: `PlayolaRadioTests/DemoHarnessTests.swift` (register in pbxproj)
 
 **Interfaces:**
 - Produces:
   - `enum DemoScene: String, CaseIterable` — first case `case dashboard`; `static var requested: DemoScene?` reads `ProcessInfo.processInfo.environment["DEMO_SCENE"]`.
-  - `DemoScene.makeController() -> DemoSceneController` (Task 3 defines the controller; until then return a placeholder protocol value).
+  - `@MainActor class DemoSceneController` (minimal shell with `seedSharedState()` and `apiClient() -> APIClient`; Task 3 fleshes out fixture seeding, allowlist stubs, and `scheduleEvent`) and `DemoScene.makeController() -> DemoSceneController`.
   - `struct DemoHarness: View` rendering `MainContainer` for the scene (model cached like `ScreenshotHarness.cachedModel`).
   - `@MainActor var isHarnessMode: Bool` in `PlayolaRadioApp.swift` — true when `ScreenshotHarness.requestedPage != nil || DemoScene.requested != nil`; replaces every `isScreenshotMode` use (Sentry start, analytics init, connectivity probe).
 - Key decision (load-bearing, from spec): when `DemoScene.requested` is set, `PlayolaRadioApp.init` calls `prepareDependencies { … }` **before any `@Dependency` is touched** (it must precede the `nowPlayingUpdater` resolution at `:284`), installing: the scene controller's `apiClient()`, `analytics = .noop`, `appRating.shouldShowRatingPrompt = { _ in false }`, `pushNotifications.registerForRemoteNotifications = {}`, and (after Task 4) the fake audio clients. Seed `@Shared` scene state in the same init path.
@@ -119,18 +119,18 @@ Failure modes the spec implies that bite a future re-fire; each gets a test in t
 ### Task 3: `DemoSceneController` with strict API surface
 
 **Files:**
-- Create: `PlayolaRadio/Harness/DemoSceneController.swift` (register in pbxproj)
+- Modify: `PlayolaRadio/Harness/DemoSceneController.swift` (flesh out the Task 2 shell)
 - Test: `PlayolaRadioTests/DemoSceneControllerTests.swift` (register in pbxproj)
 
 **Interfaces:**
 - Produces:
   - `@MainActor class DemoSceneController` — owns mutable per-scene state; subclass (or closure-configured instance) per scene.
   - `func seedSharedState()` — seeds `@Shared(.auth)` (broadcaster "Brian" on the Reckless Radio fixture), `coordinator.appMode = .broadcasting(stationId: HarnessFixtures.recklessStationId)`, `activeTab`, station lists, and clears giveaway/congrats/banner state exactly as `ScreenshotHarness.seedSharedState` does.
-  - `func apiClient() -> APIClient` — starts from `APIClient()` (the `@DependencyClient` unimplemented/default surface — endpoints without declared defaults report an issue when called, which the demo-only `IssueReporter` from Task 2 prints as a `[DEMO_UNMOCKED]` stderr line that Task 8's console grep turns into a recording failure; the raw `reportIssue` runtime warning alone never appears in the captured console), then stubs the launch/background allowlist from fixtures: `getStations`, `fetchLiveStations`, `giveawayEventsFeed`, `getRewardsProfile`, `getPresets`, `getLikedSongs`, plus whatever the pilot scene's screens call (discovered by running — the loud failure is the discovery mechanism). Scene-specific stubs are added on top by each scene.
+  - `func apiClient() -> APIClient` — starts from a `#if DEBUG` `APIClient.demoStrict()` base (which overrides every `APIClient` endpoint that declares a silent default closure—such as `fetchUserStations`—with a `reportIssue("Unstubbed APIClient.<name>")` stub so no unstubbed call can return a silent fallback; the demo-only `IssueReporter` from Task 2 prints every reported issue as a `[DEMO_UNMOCKED]` stderr line that Task 8's console grep turns into a recording failure, since raw runtime warnings never reach the captured console), then stubs the launch/background allowlist from fixtures: `getStations`, `fetchUserStations`, `fetchLiveStations`, `giveawayEventsFeed`, `getRewardsProfile`, `getPresets`, `getLikedSongs`, plus whatever the pilot scene's screens call (discovered by running — the loud failure is the discovery mechanism). Scene-specific stubs are added on top by each scene.
   - `func scheduleEvent(after seconds: Double, _ event: @MainActor @escaping () -> Void)` — deterministic mid-scene moments (listener tick, question arrival), fired via `Task` + injected `continuousClock`.
 - Consumes: `HarnessFixtures` (Task 1).
 
-- [ ] **Step 1: Write the failing tests** — `seedsBroadcastingMode` (after `seedSharedState()`, `@Shared(.mainContainerNavigationCoordinator)` has `.broadcasting(stationId: HarnessFixtures.recklessStationId)` appMode) and `scheduledEventFires` (with `ImmediateClock`/test clock, a scheduled event mutates controller state; assert with `expectNoDifference`).
+- [ ] **Step 1: Write the failing tests** — `seedsBroadcastingMode` (after `seedSharedState()`, `@Shared(.mainContainerNavigationCoordinator)` has `.broadcasting(stationId: HarnessFixtures.recklessStationId)` appMode), `scheduledEventFires` (with `ImmediateClock`/test clock, a scheduled event mutates controller state; assert with `expectNoDifference`), and `unstubbedEndpointReportsDemoIssue` (install the Task 2 stderr `IssueReporter` in `withDependencies`, call an unstubbed endpoint on `controller.apiClient()` including one with a silent `APIClient()` default, and assert `[DEMO_UNMOCKED]` is emitted).
 - [ ] **Step 2: Run** — expect FAIL.
 - [ ] **Step 3: Implement; point `DemoScene.makeController()` at it.**
 - [ ] **Step 4: Run `DemoSceneControllerTests` + `DemoHarnessTests`** — expect PASS.
@@ -146,10 +146,10 @@ Failure modes the spec implies that bite a future re-fire; each gets a test in t
 - Produces (all `static func demo(...)` factories):
   - `AudioRecorderClient.demo(clock: any Clock<Duration>)` — `requestPermission { true }`, `usesExternalMicrophone { true }` (bypasses the flip-to-record accelerometer gate), `getAudioLevel` returns a speech-like envelope (deterministic function of elapsed time), `currentTime` advances with the clock, `stopRecording` returns the bundled wav's URL.
   - `AudioPlayerClient.demo(duration: TimeInterval)` — load/play/pause/seek against a simulated position so the record-review UI shows progress.
-  - `VoicetrackUploadService.demo(result: AudioBlock)` — `processVoicetrack` emits `onStatusChange` steps `.converting → .uploading(0.35) → .uploading(0.75) → .normalizing → .finalizing → .completed` paced by the injected clock (~1.5s real time in the app; immediate under a test clock), then returns `result`.
+  - `VoicetrackUploadService.demo(result: AudioBlock)` — `processVoicetrack` emits `onStatusChange` steps `.converting → .uploading(progress: 0.35) → .uploading(progress: 0.75) → .normalizing → .finalizing → .completed` paced by the injected clock (~1.5s real time in the app; immediate under a test clock), then returns `result`.
 - Consumed by: Task 2's `prepareDependencies` block (wire them in there in this task).
 
-- [ ] **Step 1: Write the failing test** — `uploadServiceEmitsStatusSequence`: with a test clock, collect statuses, `expectNoDifference(statuses, [.converting, .uploading(0.35), .uploading(0.75), .normalizing, .finalizing, .completed])`; `recorderGrantsPermissionAndReturnsWav`.
+- [ ] **Step 1: Write the failing test** — `uploadServiceEmitsStatusSequence`: with a test clock, collect statuses, `expectNoDifference(statuses, [.converting, .uploading(progress: 0.35), .uploading(progress: 0.75), .normalizing, .finalizing, .completed])`; `recorderGrantsPermissionAndReturnsWav`.
 - [ ] **Step 2: Run** — FAIL. **Step 3: Implement + wire into `prepareDependencies`.** **Step 4: Run** — PASS. **Step 5: Commit** `chore: add fake audio clients for demo harness`
 
 ### Task 5: Bundled demo artwork, preseeded image cache
@@ -207,7 +207,7 @@ Failure modes the spec implies that bite a future re-fire; each gets a test in t
 - [ ] **Step 1: Write `scene.yaml` + a minimal `flow.yaml`** for `01-dashboard` (wait on ready marker, 2–3 deliberate taps with 0.6–1.2s visual beats, identifiers from Task 7).
 - [ ] **Step 2: Implement the script.**
 - [ ] **Step 3: Verify end-to-end:** `./demo-video/scripts/record-scene.sh 01-dashboard` produces a playable H.264 clip in the cache with sane duration; a deliberately broken flow exits non-zero.
-- [ ] **Step 4: Verify the loud-failure path (Review Focus #2):** temporarily point the scene at an unstubbed endpoint (or add a `[DEMO_UNMOCKED]` log line), confirm the script fails, revert.
+- [ ] **Step 4: Verify the loud-failure path (Review Focus #2):** temporarily point the scene at an unstubbed endpoint, confirm the script fails via `[DEMO_UNMOCKED]`, revert.
 - [ ] **Step 5: Commit** `chore: add demo scene recording script`
 
 ### Task 9: `render-captions.swift`
@@ -232,13 +232,13 @@ Failure modes the spec implies that bite a future re-fire; each gets a test in t
 **Interfaces:**
 - Produces: `assemble.py [--video demo-video/video.yaml]`:
   1. For each scene in `video.yaml:scenes`, load clip + `meta.json` from the cache; **fail if missing or if `recording_hash` ≠ current recording hash** (`flow.yaml` + `scene.yaml`'s `env` and `ready_marker`; `captions`/`trim` edits do not invalidate) (Review Focus #1) with "re-record <id>". Warn if the clip's recorded `git_sha` differs from current `HEAD` (app-side fixture/view drift is caught by this warning and the contact-sheet eye check rather than Swift-input hashing).
-  2. Normalize pass, cached by clip hash + normalize-relevant `video.yaml` settings (`canvas` width/height/fps/background and phone framing): VFR→CFR 60fps `yuv420p`, phone scaled/rounded-rect-masked onto the dark branded 1080×1920 canvas.
-  3. Captions: validate every caption's `end` ≤ clip duration (**fail naming scene + caption otherwise** — Review Focus #3); render PNGs via Task 9; composite with `overlay` + alpha fades.
-  4. Final: ffprobe durations → computed `xfade` offsets; title/outro cards from `video.yaml`; music bed (optional path; silence if absent) with `afade` in/out; H.264/AAC `+faststart` → `demo-video/output/demo.mp4` (gitignored).
+  2. Normalize pass, cached by clip hash + optional `trim: {in, out}` (default `0`..raw duration; fail if `in >= out` or `out > raw duration`) + normalize-relevant `video.yaml` settings (`canvas` width/height/fps/background and phone framing): apply `trim`, convert VFR→CFR 60fps `yuv420p`, and scale/rounded-rect-mask the phone onto the dark branded 1080×1920 canvas without requiring re-recording.
+  3. Captions: validate every caption's `end` ≤ trimmed clip duration (caption `start`/`end` are relative to trimmed clip start; **fail naming scene + caption otherwise** — Review Focus #3); render PNGs via Task 9; composite with `overlay` + alpha fades.
+  4. Final: ffprobe trimmed durations (fail if any trimmed clip ≤ transition duration) → computed `xfade` offsets; title/outro cards from `video.yaml`; music bed (optional path; silence if absent) with `afade` in/out; H.264/AAC `+faststart` → `demo-video/output/demo.mp4` (gitignored).
   5. Contact sheet `demo-video/output/contact-sheet.png` (1 frame/2s, tiled).
 - `video.yaml` keys: `canvas {width, height, fps, background}`, `transition {type: fade, duration: 0.4}`, `title_card {text, duration}`, `outro_card {text, duration}`, `music {path, gain_db, fade_in, fade_out}` (path optional), `scenes: [<scene-id>, …]`.
 
-- [ ] **Step 1: Write failing unit tests** — `xfade_offsets_sum_durations_minus_transitions`, `stale_recording_hash_rejected`, `caption_edit_keeps_recording_hash`, `caption_past_clip_end_rejected`.
+- [ ] **Step 1: Write failing unit tests** — `xfade_offsets_sum_durations_minus_transitions`, `stale_recording_hash_rejected`, `caption_edit_keeps_recording_hash`, `caption_past_clip_end_rejected`, `trim_adjusts_duration_for_captions_and_xfade`.
 - [ ] **Step 2: Run `python3 -m unittest`** — FAIL. **Step 3: Implement.** **Step 4: Tests PASS.**
 - [ ] **Step 5: Verify end-to-end:** assemble a one-scene video from the Task 8 pilot clip with a title card and one caption; watch it; inspect the contact sheet.
 - [ ] **Step 6: Commit** `chore: add demo video assembly script`
