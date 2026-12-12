@@ -76,12 +76,20 @@ extension IntroUploadService: DependencyKey {
         }
 
         // Step 4: Wait for loudness normalization. A failed poll or the cap fails the upload.
+        // Racing the polls against the cap also cuts off a status request still in flight.
         await onStatusChange(.processing)
-        var waited: Duration = .zero
-        while !(try await api.getIntroStatus(jwtToken, presignedResponse.s3Key).ready) {
-          guard waited < maxProcessingWait else { throw IntroProcessingTimedOut() }
-          try await clock.sleep(for: processingPollInterval)
-          waited += processingPollInterval
+        try await withThrowingTaskGroup(of: Void.self) { group in
+          group.addTask { [clock] in
+            try await clock.sleep(for: maxProcessingWait)
+            throw IntroProcessingTimedOut()
+          }
+          group.addTask { [api, clock] in
+            while !(try await api.getIntroStatus(jwtToken, presignedResponse.s3Key).ready) {
+              try await clock.sleep(for: processingPollInterval)
+            }
+          }
+          defer { group.cancelAll() }
+          try await group.next()
         }
 
         // Step 5: Create the intro

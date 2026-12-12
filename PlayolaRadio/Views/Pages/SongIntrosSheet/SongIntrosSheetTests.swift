@@ -239,6 +239,29 @@ struct SongIntrosSheetTests {
   }
 
   @Test
+  func testPlayingAnIntroStopsTheStationBeforeThePreviewStarts() async {
+    let stationPlayer = StationPlayerMock()
+    let stopsWhenPreviewStarted = LockIsolated<Int?>(nil)
+    let first = intro("a", createdAt: noonUTC(2026, 12, 8))
+
+    await withDependencies {
+      $0.stationPlayer = stationPlayer
+      $0.audioPlayer.startPlayback = { _, _ in
+        let stops = await stationPlayer.stopCalledCount
+        stopsWhenPreviewStarted.setValue(stops)
+        return PlaybackSession(
+          play: {}, pause: {}, stop: {}, seek: { _ in }, cancel: {})
+      }
+    } operation: {
+      let model = SongIntrosSheetModel(stationId: "station-1", song: song)
+
+      await model.playButtonTapped(first)
+
+      expectNoDifference(stopsWhenPreviewStarted.value, 1)
+    }
+  }
+
+  @Test
   func testViewDisappearedStopsPreviewPlayback() async {
     let stopped = LockIsolated(0)
     let first = intro("a", createdAt: noonUTC(2026, 12, 8))

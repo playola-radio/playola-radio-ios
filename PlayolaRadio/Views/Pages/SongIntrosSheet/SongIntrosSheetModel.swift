@@ -18,6 +18,7 @@ class SongIntrosSheetModel: ViewModel {
 
   @ObservationIgnored @Dependency(\.api) var api
   @ObservationIgnored @Dependency(\.errorReporting) var errorReporting
+  @ObservationIgnored @Dependency(\.stationPlayer) var stationPlayer
 
   // MARK: - Shared State
 
@@ -78,6 +79,55 @@ class SongIntrosSheetModel: ViewModel {
     intros.count == 1 ? "1 INTRO" : "\(intros.count) INTROS"
   }
 
+  // MARK: - User Actions
+
+  func viewAppeared() async {
+    await loadIntros()
+  }
+
+  func retryButtonTapped() async {
+    await loadIntros()
+  }
+
+  func playButtonTapped(_ intro: AudioBlock) async {
+    stationPlayer.stop()
+    await preview.toggle(intro)
+  }
+
+  func scrubberDragged(_ intro: AudioBlock, locationX: CGFloat, trackWidth: CGFloat) async {
+    await preview.scrubberDragged(intro, locationX: locationX, trackWidth: trackWidth)
+  }
+
+  func scrubberAdjusted(_ intro: AudioBlock, increment: Bool) async {
+    await preview.scrubberAdjusted(intro, increment: increment)
+  }
+
+  func closeButtonTapped() {
+    mainContainerNavigationCoordinator.presentedSheet = nil
+  }
+
+  func recordNewIntroButtonTapped() async {
+    guard !isRecordNewIntroPending else { return }
+    isRecordNewIntroPending = true
+    await preview.stop()
+    guard mainContainerNavigationCoordinator.presentedSheet == .songIntrosSheet(self) else {
+      return
+    }
+    mainContainerNavigationCoordinator.presentedSheet = nil
+  }
+
+  func viewDisappeared() async {
+    await preview.stop()
+  }
+
+  /// Called by `MainContainerModel` once SwiftUI has finished dismissing this sheet, so the
+  /// full-screen recorder never swaps in while the sheet is still on screen.
+  func dismissed() {
+    guard isRecordNewIntroPending else { return }
+    isRecordNewIntroPending = false
+    onRecordNewIntro()
+  }
+
   // MARK: - View Helpers
 
   func introTitle(for intro: AudioBlock) -> String {
@@ -130,54 +180,6 @@ class SongIntrosSheetModel: ViewModel {
 
   func scrubberAccessibilityValue(for intro: AudioBlock) -> String {
     "\(elapsedText(for: intro)) of \(durationText(for: intro))"
-  }
-
-  // MARK: - User Actions
-
-  func viewAppeared() async {
-    await loadIntros()
-  }
-
-  func retryButtonTapped() async {
-    await loadIntros()
-  }
-
-  func playButtonTapped(_ intro: AudioBlock) async {
-    await preview.toggle(intro)
-  }
-
-  func scrubberDragged(_ intro: AudioBlock, locationX: CGFloat, trackWidth: CGFloat) async {
-    await preview.scrubberDragged(intro, locationX: locationX, trackWidth: trackWidth)
-  }
-
-  func scrubberAdjusted(_ intro: AudioBlock, increment: Bool) async {
-    await preview.scrubberAdjusted(intro, increment: increment)
-  }
-
-  func closeButtonTapped() {
-    mainContainerNavigationCoordinator.presentedSheet = nil
-  }
-
-  func recordNewIntroButtonTapped() async {
-    guard !isRecordNewIntroPending else { return }
-    isRecordNewIntroPending = true
-    await preview.stop()
-    guard mainContainerNavigationCoordinator.presentedSheet == .songIntrosSheet(self) else {
-      return
-    }
-    mainContainerNavigationCoordinator.presentedSheet = nil
-  }
-
-  func viewDisappeared() async {
-    await preview.stop()
-  }
-
-  /// Called by `MainContainerModel` once SwiftUI has finished dismissing this sheet, so the
-  /// full-screen recorder never swaps in while the sheet is still on screen.
-  func dismissed() {
-    guard isRecordNewIntroPending else { return }
-    isRecordNewIntroPending = false
-    onRecordNewIntro()
   }
 
   // MARK: - Private Helpers

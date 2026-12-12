@@ -71,7 +71,6 @@ struct IntroUploadServiceTests {
     let recordingURL = testURL
     let stationId = testStationId
     let songId = testSongId
-    let start = clock.now
     let result = LockIsolated<Result<Void, any Error>?>(nil)
     await withMainSerialExecutor {
       let upload = Task {
@@ -81,7 +80,7 @@ struct IntroUploadServiceTests {
           statusChanges.withValue { $0.append(status) }
         }
       }
-      await clock.run()
+      await clock.advance(by: .seconds(4))
       let uploadResult = await upload.result
       result.setValue(uploadResult)
     }
@@ -92,13 +91,11 @@ struct IntroUploadServiceTests {
       [.trimming, .uploading(progress: 0), .processing, .saving, .completed]
     )
     expectNoDifference(polls.value, 3)
-    expectNoDifference(start.duration(to: clock.now), .seconds(4))
   }
 
   @Test
   func testStillProcessingAtTheCapThrowsATimeoutAndNeverCreatesTheIntro() async throws {
     let clock = TestClock()
-    let polls = LockIsolated(0)
 
     let service = withDependencies {
       $0.continuousClock = clock
@@ -106,7 +103,46 @@ struct IntroUploadServiceTests {
       $0.api.getIntroPresignedURL = { _, _, _ in presignedResponse() }
       $0.api.uploadToS3 = { _, _, _, _ in }
       $0.api.getIntroStatus = { _, s3Key in
-        polls.withValue { $0 += 1 }
+        VoicetrackStatusResponse(ready: false, s3Key: s3Key)
+      }
+      $0.api.createIntro = { _, _, _, _, _ in
+        Issue.record("An intro that never finished processing must not be created")
+        return savedIntro
+      }
+    } operation: {
+      IntroUploadService.liveValue
+    }
+
+    let recordingURL = testURL
+    let stationId = testStationId
+    let songId = testSongId
+    let start = clock.now
+    await withMainSerialExecutor {
+      let upload = Task {
+        try await service.uploadIntro(
+          "test-jwt-token", recordingURL, 0, 5, stationId, songId
+        ) { _ in }
+      }
+      await clock.run()
+
+      await #expect(throws: IntroProcessingTimedOut.self) {
+        try await upload.value
+      }
+    }
+    expectNoDifference(start.duration(to: clock.now), .seconds(120))
+  }
+
+  @Test
+  func testTimeSpentWaitingOnPollsCountsTowardTheCap() async throws {
+    let clock = TestClock()
+
+    let service = withDependencies {
+      $0.continuousClock = clock
+      $0.audioConverter = .testValue
+      $0.api.getIntroPresignedURL = { _, _, _ in presignedResponse() }
+      $0.api.uploadToS3 = { _, _, _, _ in }
+      $0.api.getIntroStatus = { _, s3Key in
+        try await clock.sleep(for: .seconds(50))
         return VoicetrackStatusResponse(ready: false, s3Key: s3Key)
       }
       $0.api.createIntro = { _, _, _, _, _ in
@@ -134,7 +170,6 @@ struct IntroUploadServiceTests {
       }
     }
     expectNoDifference(start.duration(to: clock.now), .seconds(120))
-    expectNoDifference(polls.value, 61)
   }
 
   @Test
@@ -175,7 +210,7 @@ struct IntroUploadServiceTests {
     let capturedFilename = LockIsolated<String?>(nil)
 
     let service = withDependencies {
-      $0.continuousClock = ImmediateClock()
+      $0.continuousClock = TestClock()
       $0.audioConverter = .testValue
       $0.api.getIntroPresignedURL = { _, stationId, filename in
         capturedStationId.setValue(stationId)
@@ -203,7 +238,7 @@ struct IntroUploadServiceTests {
     let created = LockIsolated<[String]?>(nil)
 
     let service = withDependencies {
-      $0.continuousClock = ImmediateClock()
+      $0.continuousClock = TestClock()
       $0.audioConverter = .testValue
       $0.api.getIntroPresignedURL = { _, _, _ in presignedResponse(s3Key: "intros/s/key.m4a") }
       $0.api.uploadToS3 = { _, _, _, _ in }
@@ -238,7 +273,7 @@ struct IntroUploadServiceTests {
     let uploadedFile = LockIsolated<URL?>(nil)
 
     let service = withDependencies {
-      $0.continuousClock = ImmediateClock()
+      $0.continuousClock = TestClock()
       $0.audioConverter = .testValue
       $0.audioConverter.exportTrimmedM4A = { source, start, end in
         #expect(source == wavURL)
@@ -274,7 +309,7 @@ struct IntroUploadServiceTests {
     defer { try? FileManager.default.removeItem(at: wavURL) }
 
     let service = withDependencies {
-      $0.continuousClock = ImmediateClock()
+      $0.continuousClock = TestClock()
       $0.audioConverter = .testValue
       $0.audioConverter.exportTrimmedM4A = { _, _, _ in m4aURL }
       $0.api.getIntroPresignedURL = { _, _, _ in presignedResponse() }

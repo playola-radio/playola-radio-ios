@@ -716,7 +716,7 @@ struct RecordIntroPageTests {
 
     await withDependencies {
       $0.audioPlayer.stop = {}
-      $0.continuousClock = ImmediateClock()
+      $0.continuousClock = TestClock()
       $0.audioConverter = .testValue
       stubIntroAPIFailingFirstUpload(
         &$0.api,
