@@ -7,10 +7,13 @@ import ConcurrencyExtras
 import CustomDump
 import Dependencies
 import Foundation
+import PlayolaPlayer
 import Sharing
 import Testing
 
 @testable import PlayolaRadio
+
+private let uploadedIntro = AudioBlock.mockWith(id: "uploaded-intro")
 
 @Suite(.freshSharedState)
 @MainActor
@@ -37,7 +40,13 @@ struct RecordIntroPageTests {
     #expect(model.songArtist == "Queen")
     #expect(model.songImageUrl == URL(string: "https://example.com/image.jpg"))
     #expect(model.navigationTitle == "Record Intro")
-    #expect(model.instructionItems.count == 2)
+    expectNoDifference(
+      model.instructionItems,
+      [
+        "Please use a good external microphone for this.",
+        "What you record is what airs — re-record until you're happy with it.",
+      ]
+    )
     #expect(model.recordingPhase == .idle)
     #expect(model.uploadStatus == nil)
   }
@@ -64,7 +73,7 @@ struct RecordIntroPageTests {
   // MARK: - Done Button
 
   @Test
-  func testShouldShowDoneButtonTrueOnlyInIdlePhase() {
+  func testShouldShowDoneButtonOnlyInIdleAndOnSuccess() {
     let model = makeModel()
 
     model.recordingPhase = .idle
@@ -75,13 +84,21 @@ struct RecordIntroPageTests {
 
     model.recordingPhase = .review
     #expect(!model.shouldShowDoneButton)
+
+    model.uploadStatus = .completed
+    #expect(model.shouldShowDoneButton)
   }
 
-  @Test
-  func testShouldShowDoneButtonFalseWhenUploading() {
+  @Test(arguments: [
+    IntroUploadStatus.trimming, .uploading(progress: 0.3), .processing, .saving,
+  ])
+  func testShouldShowDoneButtonFalseWhenUploading(status: IntroUploadStatus) {
     let model = makeModel()
     model.recordingPhase = .idle
-    model.uploadStatus = .converting
+    model.uploadStatus = status
+    #expect(!model.shouldShowDoneButton)
+
+    model.recordingPhase = .review
     #expect(!model.shouldShowDoneButton)
   }
 
@@ -355,9 +372,9 @@ struct RecordIntroPageTests {
       await withDependencies {
         $0.audioPlayer.stop = {}
         $0.continuousClock = ImmediateClock()
-        $0.introUploadService.uploadIntro = { _, _, _, _, _, _, _, onStatus in
+        $0.introUploadService.uploadIntro = { _, _, _, _, _, _, onStatus in
           uploadCalled.setValue(true)
-          await onStatus(.registering)
+          await onStatus(.saving)
         }
       } operation: {
         let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
@@ -386,7 +403,7 @@ struct RecordIntroPageTests {
     @Shared(.auth) var auth = Auth()
 
     await withDependencies {
-      $0.introUploadService.uploadIntro = { _, _, _, _, _, _, _, _ in
+      $0.introUploadService.uploadIntro = { _, _, _, _, _, _, _ in
         Issue.record("Nothing should upload without a jwt")
       }
     } operation: {
@@ -408,9 +425,10 @@ struct RecordIntroPageTests {
     await withMainSerialExecutor {
       await withDependencies {
         $0.continuousClock = ImmediateClock()
-        $0.introUploadService.uploadIntro = { jwt, url, start, end, stationId, _, _, _ in
+        $0.introUploadService.uploadIntro = { jwt, url, start, end, stationId, songId, _ in
           #expect(jwt == "test-jwt")
           #expect(stationId == "station-1")
+          #expect(songId == "block-1")
           uploadedURL.setValue(url)
           uploaded.setValue([start, end])
         }
@@ -432,7 +450,7 @@ struct RecordIntroPageTests {
     @Shared(.auth) var auth = Auth(jwt: "test-jwt")
 
     await withDependencies {
-      $0.introUploadService.uploadIntro = { _, _, _, _, _, _, _, _ in
+      $0.introUploadService.uploadIntro = { _, _, _, _, _, _, _ in
         Issue.record("A selection under 600 ms must not upload")
       }
     } operation: {
@@ -452,7 +470,7 @@ struct RecordIntroPageTests {
     @Shared(.auth) var auth = Auth(jwt: "test-jwt")
 
     await withDependencies {
-      $0.introUploadService.uploadIntro = { _, _, _, _, _, _, _, _ in
+      $0.introUploadService.uploadIntro = { _, _, _, _, _, _, _ in
         Issue.record("A selection over 300 s must not upload")
       }
     } operation: {
@@ -476,7 +494,7 @@ struct RecordIntroPageTests {
         $0.audioPlayer.stop = { await Task.yield() }
         $0.audioRecorder.deleteRecording = { _ in }
         $0.continuousClock = ImmediateClock()
-        $0.introUploadService.uploadIntro = { _, _, _, _, _, _, _, _ in
+        $0.introUploadService.uploadIntro = { _, _, _, _, _, _, _ in
           uploadCount.withValue { $0 += 1 }
         }
       } operation: {
@@ -503,7 +521,7 @@ struct RecordIntroPageTests {
       await withDependencies {
         $0.audioPlayer.stop = {}
         $0.continuousClock = ImmediateClock()
-        $0.introUploadService.uploadIntro = { _, _, _, _, _, _, _, _ in
+        $0.introUploadService.uploadIntro = { _, _, _, _, _, _, _ in
           uploadCount.withValue { $0 += 1 }
           await Task.yield()
         }
@@ -521,7 +539,8 @@ struct RecordIntroPageTests {
   }
 
   @Test(arguments: [
-    IntroUploadStatus.converting, .uploading(progress: 0.4), .registering, .completed,
+    IntroUploadStatus.trimming, .uploading(progress: 0.4), .processing, .saving,
+    .completed,
   ])
   func testUploadingAndCompletedLockTheReview(status: IntroUploadStatus) async {
     let player = FakePlayer()
@@ -566,7 +585,7 @@ struct RecordIntroPageTests {
       await withDependencies {
         $0.audioPlayer.stop = {}
         $0.continuousClock = ImmediateClock()
-        $0.introUploadService.uploadIntro = { _, _, _, _, _, _, _, onStatus in
+        $0.introUploadService.uploadIntro = { _, _, _, _, _, _, onStatus in
           let attempt = attempts.withValue {
             $0 += 1
             return $0
@@ -595,33 +614,170 @@ struct RecordIntroPageTests {
   }
 
   @Test
+  func testLateUploadProgressNeverUndoesProcessingOrSaving() async {
+    @Shared(.auth) var auth = Auth(jwt: "test-jwt")
+    let statuses = LockIsolated<[IntroUploadStatus?]>([])
+    let modelBox = LockIsolated<RecordIntroPageModel?>(nil)
+
+    await withDependencies {
+      $0.audioPlayer.stop = {}
+      $0.introUploadService.uploadIntro = { _, _, _, _, _, _, onStatus in
+        for status: IntroUploadStatus in [
+          .uploading(progress: 0.5), .processing, .uploading(progress: 1),
+          .saving, .uploading(progress: 1),
+        ] {
+          await onStatus(status)
+          let current = await modelBox.value?.uploadStatus
+          statuses.withValue { $0.append(current) }
+        }
+      }
+    } operation: {
+      let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
+      modelBox.setValue(model)
+
+      await model.onAcceptRecordingTapped()
+
+      expectNoDifference(
+        statuses.value,
+        [.uploading(progress: 0.5), .processing, .processing, .saving, .saving])
+    }
+  }
+
+  @Test
   func testUploadStatusTransitionsReflectedInProperties() {
     let model = makeModel()
 
     #expect(!model.isUploading)
     #expect(model.uploadProgress == nil)
 
-    model.uploadStatus = .converting
+    model.uploadStatus = .trimming
     #expect(model.isUploading)
     #expect(model.shouldShowUploadSpinner)
-    #expect(model.uploadStatusLabel == "Converting...")
+    #expect(model.uploadStatusLabel == "Trimming…")
     #expect(model.uploadProgress == nil)
 
     model.uploadStatus = .uploading(progress: 0.5)
     #expect(model.isUploading)
     #expect(!model.shouldShowUploadSpinner)
-    #expect(model.uploadStatusLabel == "Uploading...")
+    #expect(model.uploadStatusLabel == "Uploading…")
     #expect(model.uploadProgress == 0.5)
 
-    model.uploadStatus = .registering
+    model.uploadStatus = .processing
     #expect(model.isUploading)
-    #expect(model.uploadStatusLabel == "Registering...")
+    #expect(model.shouldShowUploadSpinner)
+    #expect(model.uploadStatusLabel == "Processing…")
+    #expect(model.uploadProgress == nil)
+
+    model.uploadStatus = .saving
+    #expect(model.isUploading)
+    #expect(model.shouldShowUploadSpinner)
+    #expect(model.uploadStatusLabel == "Saving…")
     #expect(model.uploadProgress == nil)
 
     model.uploadStatus = .completed
     #expect(!model.isUploading)
+    #expect(!model.shouldShowUploadSpinner)
     #expect(model.isUploadComplete)
     #expect(model.uploadStatusLabel == "Upload Complete!")
+    #expect(model.uploadSuccessSubtitle == "Your intro will start airing soon.")
+  }
+
+  @Test
+  func testSuccessShowsDoneAndDoesNotAutoDismiss() async {
+    @Shared(.auth) var auth = Auth(jwt: "test-jwt")
+    @Shared(.mainContainerNavigationCoordinator) var coordinator =
+      MainContainerNavigationCoordinator()
+
+    await withDependencies {
+      $0.audioPlayer.stop = {}
+      $0.introUploadService.uploadIntro = { _, _, _, _, _, _, _ in }
+    } operation: {
+      let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
+      coordinator.presentedSheet = .recordIntroPage(model)
+
+      await model.onAcceptRecordingTapped()
+
+      #expect(model.isUploadComplete)
+      #expect(model.shouldShowDoneButton)
+      #expect(coordinator.presentedSheet == .recordIntroPage(model))
+
+      model.onDoneTapped()
+
+      #expect(coordinator.presentedSheet == nil)
+    }
+  }
+
+  @Test
+  func testFailedUploadThenUseRecordingAgainRequestsAFreshPresignedURL() async {
+    @Shared(.auth) var auth = Auth(jwt: "test-jwt")
+    let presignedRequests = LockIsolated(0)
+    let uploadedTo = LockIsolated<[URL]>([])
+    let createdKeys = LockIsolated<[String]>([])
+
+    await withDependencies {
+      $0.audioPlayer.stop = {}
+      $0.continuousClock = TestClock()
+      $0.audioConverter = .testValue
+      stubIntroAPIFailingFirstUpload(
+        &$0.api,
+        presignedRequests: presignedRequests,
+        uploadedTo: uploadedTo,
+        createdKeys: createdKeys
+      )
+      $0.introUploadService = .liveValue
+    } operation: {
+      let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)
+
+      await model.onAcceptRecordingTapped()
+
+      #expect(model.uploadStatus == nil)
+      #expect(model.isReviewActive)
+
+      model.presentedAlert = nil
+      await model.onAcceptRecordingTapped()
+
+      #expect(presignedRequests.value == 2)
+      expectNoDifference(
+        uploadedTo.value,
+        [
+          URL(string: "https://intake.example.com/1.m4a")!,
+          URL(string: "https://intake.example.com/2.m4a")!,
+        ]
+      )
+      expectNoDifference(createdKeys.value, ["intros/station-1/2.m4a"])
+      #expect(model.uploadStatus == .completed)
+    }
+  }
+
+  private func stubIntroAPIFailingFirstUpload(
+    _ api: inout APIClient,
+    presignedRequests: LockIsolated<Int>,
+    uploadedTo: LockIsolated<[URL]>,
+    createdKeys: LockIsolated<[String]>
+  ) {
+    struct UploadFailed: Error {}
+    api.getIntroPresignedURL = { _, _, _ in
+      let request = presignedRequests.withValue {
+        $0 += 1
+        return $0
+      }
+      return IntroPresignedURLResponse(
+        presignedUrl: URL(string: "https://intake.example.com/\(request).m4a")!,
+        s3Key: "intros/station-1/\(request).m4a"
+      )
+    }
+    api.uploadToS3 = { url, _, _, _ in
+      let isFirst = uploadedTo.withValue {
+        $0.append(url)
+        return $0.count == 1
+      }
+      if isFirst { throw UploadFailed() }
+    }
+    api.getIntroStatus = { _, s3Key in VoicetrackStatusResponse(ready: true, s3Key: s3Key) }
+    api.createIntro = { _, _, s3Key, _, _ in
+      createdKeys.withValue { $0.append(s3Key) }
+      return uploadedIntro
+    }
   }
 
   @Test
@@ -633,8 +789,8 @@ struct RecordIntroPageTests {
       await withDependencies {
         $0.audioPlayer.stop = {}
         $0.continuousClock = ImmediateClock()
-        $0.introUploadService.uploadIntro = { _, _, _, _, _, _, _, onStatus in
-          await onStatus(.registering)
+        $0.introUploadService.uploadIntro = { _, _, _, _, _, _, onStatus in
+          await onStatus(.saving)
         }
       } operation: {
         let model = makeReviewModel(duration: 10, trimStart: 2, trimEnd: 8)

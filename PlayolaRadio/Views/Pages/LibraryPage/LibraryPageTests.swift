@@ -4,6 +4,7 @@
 //
 
 import ConcurrencyExtras
+import CustomDump
 import Dependencies
 import Foundation
 import Sharing
@@ -42,7 +43,6 @@ struct LibraryPageTests {
       $0.date = .constant(Date())
       $0.api.getStationLibrary = { _, _ in .mockWith(songs: songs) }
       $0.api.getStationLibraryRequests = { _, _, _ in requests }
-      $0.api.getArtistRecordingAudioBlockIds = { _, _ in [] }
       configure?(&$0)
     } operation: {
       let model = LibraryPageModel(stationId: stationId)
@@ -744,60 +744,94 @@ struct LibraryPageTests {
   // MARK: - Song Intro Tests
 
   @Test
-  func testInitialStateSongIdsWithSongIntrosIsEmpty() {
+  func testInitialStateSongIntroCountsIsEmpty() {
     withModel { model in
-      #expect(model.songIdsWithSongIntros.isEmpty)
+      expectNoDifference(model.songIntroCounts, [:])
     }
   }
 
   @Test
-  func testViewAppearedPopulatesSongIdsWithSongIntros() async {
-    let mockSongs = [
-      LibrarySong.mockWith(id: "song-1"),
-      LibrarySong.mockWith(id: "song-2"),
-    ]
+  func testIntroCountsComeFromTheLibraryResponseAndIdOnlySongsShowOne() async {
+    let counted = LibrarySong.mockWith(id: "song-1")
+    let idOnly = LibrarySong.mockWith(id: "song-2")
+    let none = LibrarySong.mockWith(id: "song-3")
 
     await withLoadedModel(
       configure: {
         $0.api.getStationLibrary = { _, _ in
-          .mockWith(songs: mockSongs, songIdsWithSongIntros: ["song-1"])
+          .mockWith(
+            songs: [counted, idOnly, none],
+            songIdsWithSongIntros: ["song-1", "song-2"],
+            songIntroCounts: ["song-1": 3]
+          )
         }
       },
       perform: { model in
-        #expect(model.songIdsWithSongIntros == Set(["song-1"]))
+        expectNoDifference(model.songIntroCounts, ["song-1": 3, "song-2": 1])
+        expectNoDifference(model.introCount(for: counted), 3)
+        expectNoDifference(model.introCount(for: idOnly), 1)
+        expectNoDifference(model.introCount(for: none), 0)
+        #expect(model.shouldShowIntroBadge(for: counted))
+        #expect(!model.shouldShowIntroBadge(for: none))
+        expectNoDifference(model.introBadgeText(for: counted), "3")
       }
     )
   }
 
   @Test
-  func testHasSongIntroReturnsTrueForSongWithIntro() async {
-    let mockSong = LibrarySong.mockWith(id: "song-1")
+  func testIntroCountsFallBackToSongIdsWhenTheServerSendsNoCounts() async {
+    let song = LibrarySong.mockWith(id: "song-1")
 
     await withLoadedModel(
       configure: {
         $0.api.getStationLibrary = { _, _ in
-          .mockWith(songs: [mockSong], songIdsWithSongIntros: ["song-1"])
+          .mockWith(songs: [song], songIdsWithSongIntros: ["song-1"])
         }
       },
       perform: { model in
-        #expect(model.hasSongIntro(for: mockSong))
+        expectNoDifference(model.songIntroCounts, ["song-1": 1])
       }
     )
   }
 
   @Test
-  func testHasSongIntroReturnsFalseForSongWithoutIntro() async {
-    let mockSong = LibrarySong.mockWith(id: "song-1")
+  func testUploadCompletedBumpsTheCountAndAReloadOverwritesTheBump() async {
+    @Shared(.mainContainerNavigationCoordinator)
+    var mainContainerNavigationCoordinator = MainContainerNavigationCoordinator()
+    let song = LibrarySong.mockWith(id: "song-1")
 
-    await withLoadedModel(songs: [mockSong]) { model in
-      #expect(!model.hasSongIntro(for: mockSong))
-    }
+    await withLoadedModel(
+      configure: {
+        $0.api.getStationLibrary = { _, _ in
+          .mockWith(songs: [song], songIntroCounts: [:])
+        }
+      },
+      perform: { model in
+        model.recordIntroButtonTapped(song)
+        guard
+          case .recordIntroPage(let recorder) = mainContainerNavigationCoordinator.presentedSheet
+        else {
+          Issue.record("Expected recordIntroPage sheet")
+          return
+        }
+
+        await expectDifference(model.songIntroCounts) {
+          recorder.onUploadCompleted?()
+        } changes: {
+          $0["song-1"] = 1
+        }
+
+        await model.refreshPulledDown()
+
+        expectNoDifference(model.songIntroCounts, [:])
+      }
+    )
   }
 
   // MARK: - Intro Upload Tests
 
   @Test
-  func testRecordIntroButtonTappedPresentsRecordIntroSheet() {
+  func testMicWithNoIntrosPresentsTheRecorder() {
     @Shared(.mainContainerNavigationCoordinator)
     var mainContainerNavigationCoordinator = MainContainerNavigationCoordinator()
 
@@ -806,22 +840,75 @@ struct LibraryPageTests {
 
       model.recordIntroButtonTapped(song)
 
-      if case .recordIntroPage = mainContainerNavigationCoordinator.presentedSheet {
-        // Success
-      } else {
+      guard case .recordIntroPage(let recorder) = mainContainerNavigationCoordinator.presentedSheet
+      else {
         Issue.record("Expected recordIntroPage sheet")
+        return
       }
+      expectNoDifference(recorder.audioBlockId, "song-1")
+      expectNoDifference(recorder.songTitle, "Test Song")
     }
   }
 
   @Test
-  func testHasSongIntroReturnsTrueForLocallyUploadedIntro() async {
-    let mockSong = LibrarySong.mockWith(id: "song-1")
+  func testMicWithIntrosPresentsTheSongIntrosSheet() {
+    @Shared(.mainContainerNavigationCoordinator)
+    var mainContainerNavigationCoordinator = MainContainerNavigationCoordinator()
 
-    await withLoadedModel(songs: [mockSong]) { model in
-      #expect(!model.hasSongIntro(for: mockSong))
-      model.uploadedIntroSongIds.insert("song-1")
-      #expect(model.hasSongIntro(for: mockSong))
+    withModel { model in
+      let song = LibrarySong.mockWith(id: "song-1")
+      model.songIntroCounts = ["song-1": 2]
+
+      model.recordIntroButtonTapped(song)
+
+      guard case .songIntrosSheet(let sheet) = mainContainerNavigationCoordinator.presentedSheet
+      else {
+        Issue.record("Expected songIntrosSheet")
+        return
+      }
+      expectNoDifference(sheet.song, song)
+      expectNoDifference(sheet.stationId, "test-station")
     }
+  }
+
+  @Test
+  func testUploadFromRecorderOpenedThroughTheSheetBumpsTheCount() async {
+    @Shared(.mainContainerNavigationCoordinator)
+    var mainContainerNavigationCoordinator = MainContainerNavigationCoordinator()
+    let song = LibrarySong.mockWith(id: "song-1")
+
+    await withLoadedModel(
+      configure: {
+        $0.api.getStationLibrary = { _, _ in
+          .mockWith(
+            songs: [song], songIdsWithSongIntros: ["song-1"], songIntroCounts: ["song-1": 2])
+        }
+      },
+      perform: { model in
+        model.recordIntroButtonTapped(song)
+        guard case .songIntrosSheet(let sheet) = mainContainerNavigationCoordinator.presentedSheet
+        else {
+          Issue.record("Expected songIntrosSheet")
+          return
+        }
+
+        await sheet.recordNewIntroButtonTapped()
+        sheet.dismissed()
+
+        guard
+          case .recordIntroPage(let recorder) = mainContainerNavigationCoordinator.presentedSheet
+        else {
+          Issue.record("Expected recordIntroPage after the sheet handoff")
+          return
+        }
+        expectNoDifference(recorder.audioBlockId, "song-1")
+
+        await expectDifference(model.songIntroCounts) {
+          recorder.onUploadCompleted?()
+        } changes: {
+          $0["song-1"] = 3
+        }
+      }
+    )
   }
 }

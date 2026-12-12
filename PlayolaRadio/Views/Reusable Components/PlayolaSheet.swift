@@ -42,4 +42,5 @@ enum PlayolaSheet: Hashable, Identifiable, Equatable {
   case seriesPicker(SeriesPickerSheetModel)
   case seriesDetails(SeriesDetailsSheetModel)
   case addShowToSeries(AddShowToSeriesSheetModel)
+  case songIntrosSheet(SongIntrosSheetModel)
 }

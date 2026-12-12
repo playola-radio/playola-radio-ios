@@ -356,6 +356,7 @@ class MainContainerModel: ViewModel {
     case .seriesDetails(let details): details.onDismissed()
     case .addShowToSeries(let addShow): addShow.dismissed()
     case .scheduleShow(let schedule): schedule.dismissed()
+    case .songIntrosSheet(let songIntros): songIntros.dismissed()
     default: break
     }
   }

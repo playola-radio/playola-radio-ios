@@ -36,14 +36,14 @@ class LibraryPageModel: ViewModel {
   let navigationTitle = "Library"
 
   var librarySongs: [LibrarySong] = []
-  var songIdsWithSongIntros: Set<String> = []
+  /// Intros recorded per song id. Display-only: overwritten from the server on every load and
+  /// bumped locally when an upload completes.
+  var songIntroCounts: [String: Int] = [:]
   var libraryRequests: [StationLibraryRequest] = []
   var isLoading = false
   var searchText = ""
   var presentedAlert: PlayolaAlert?
   var processingRemovalSongIds: Set<String> = []
-  var uploadedIntroSongIds: Set<String> = []
-  var artistRecordingAudioBlockIds: Set<String> = []
   var songSearchPageModel: SongSearchPageModel?
 
   var filteredSongs: [LibrarySong] {
@@ -134,18 +134,15 @@ class LibraryPageModel: ViewModel {
   }
 
   func recordIntroButtonTapped(_ song: LibrarySong) {
-    let model = RecordIntroPageModel(
-      songTitle: song.title,
-      songArtist: song.artist,
-      songImageUrl: song.imageUrl,
-      stationId: stationId,
-      audioBlockId: song.id
-    )
-    model.onUploadCompleted = { [weak self] in
-      self?.uploadedIntroSongIds.insert(song.id)
-      self?.artistRecordingAudioBlockIds.insert(song.id)
+    guard introCount(for: song) > 0 else {
+      presentRecorder(for: song)
+      return
     }
-    mainContainerNavigationCoordinator.presentedSheet = .recordIntroPage(model)
+    let model = SongIntrosSheetModel(stationId: stationId, song: song)
+    model.onRecordNewIntro = { [weak self] in
+      self?.presentRecorder(for: song)
+    }
+    mainContainerNavigationCoordinator.presentedSheet = .songIntrosSheet(model)
   }
 
   func dismissRequestButtonTapped(_ request: StationLibraryRequest) async {
@@ -174,10 +171,16 @@ class LibraryPageModel: ViewModel {
 
   // MARK: - View Helpers
 
-  func hasSongIntro(for song: LibrarySong) -> Bool {
-    songIdsWithSongIntros.contains(song.id)
-      || uploadedIntroSongIds.contains(song.id)
-      || artistRecordingAudioBlockIds.contains(song.id)
+  func introCount(for song: LibrarySong) -> Int {
+    songIntroCounts[song.id] ?? 0
+  }
+
+  func shouldShowIntroBadge(for song: LibrarySong) -> Bool {
+    introCount(for: song) > 0
+  }
+
+  func introBadgeText(for song: LibrarySong) -> String {
+    "\(introCount(for: song))"
   }
 
   func hasPendingRequest(for song: LibrarySong) -> Bool {
@@ -218,6 +221,28 @@ class LibraryPageModel: ViewModel {
 
   // MARK: - Private Helpers
 
+  private func presentRecorder(for song: LibrarySong) {
+    let model = RecordIntroPageModel(
+      songTitle: song.title,
+      songArtist: song.artist,
+      songImageUrl: song.imageUrl,
+      stationId: stationId,
+      audioBlockId: song.id
+    )
+    model.onUploadCompleted = { [weak self] in
+      self?.songIntroCounts[song.id, default: 0] += 1
+    }
+    mainContainerNavigationCoordinator.presentedSheet = .recordIntroPage(model)
+  }
+
+  private func introCounts(from response: LibraryResponse) -> [String: Int] {
+    var counts = response.songIntroCounts ?? [:]
+    for songId in response.songIdsWithSongIntros where (counts[songId] ?? 0) == 0 {
+      counts[songId] = 1
+    }
+    return counts
+  }
+
   private func loadData() async {
     guard let jwt = auth.jwt else { return }
 
@@ -226,16 +251,11 @@ class LibraryPageModel: ViewModel {
     do {
       async let libraryTask = api.getStationLibrary(jwt, stationId)
       async let requestsTask = api.getStationLibraryRequests(jwt, stationId, nil)
-      async let artistRecordingsTask = api.getArtistRecordingAudioBlockIds(jwt, stationId)
 
       let (libraryResponse, requests) = try await (libraryTask, requestsTask)
       librarySongs = libraryResponse.songs
-      songIdsWithSongIntros = Set(libraryResponse.songIdsWithSongIntros)
+      songIntroCounts = introCounts(from: libraryResponse)
       libraryRequests = requests
-
-      if let ids = try? await artistRecordingsTask {
-        artistRecordingAudioBlockIds = Set(ids)
-      }
     } catch {
       presentedAlert = .libraryError(error.localizedDescription)
     }
