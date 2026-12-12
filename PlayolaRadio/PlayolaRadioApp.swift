@@ -41,6 +41,7 @@ private var isScreenshotMode: Bool {
 class AppDelegate: NSObject, UIApplicationDelegate, @preconcurrency UNUserNotificationCenterDelegate
 {
   @Dependency(\.pushNotifications) var pushNotifications
+  @Dependency(\.appleAdsAttribution) var appleAdsAttribution
   @Dependency(\.upsideDownKeyboard) var upsideDownKeyboard
   @Dependency(\.upsideDownNotificationBanner) var upsideDownNotificationBanner
 
@@ -48,8 +49,8 @@ class AppDelegate: NSObject, UIApplicationDelegate, @preconcurrency UNUserNotifi
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
   ) -> Bool {
+    let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     #if canImport(Sentry)
-      let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
       if !isRunningTests && !isScreenshotMode {
         SentrySDK.start { options in
           options.dsn =
@@ -93,6 +94,9 @@ class AppDelegate: NSObject, UIApplicationDelegate, @preconcurrency UNUserNotifi
 
     UNUserNotificationCenter.current().delegate = self
     upsideDownKeyboard.start()
+    if !isRunningTests && !isScreenshotMode {
+      Task { await appleAdsAttribution.sendIfNeeded() }
+    }
     return true
   }
 

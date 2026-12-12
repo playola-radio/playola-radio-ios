@@ -251,6 +251,20 @@ extension SharedKey where Self == FileStorageKey<[String: Date]>.Default {
   }
 }
 
+// MARK: - Apple Ads Attribution
+
+extension SharedKey where Self == FileStorageKey<Set<String>>.Default {
+  /// Users whose Apple Ads attribution token the server has accepted. Kept across sign-out so a
+  /// returning user is not sent again.
+  static var appleAdsAttributionSentUserIds: Self {
+    Self[
+      .fileStorage(
+        .documentsDirectory.appending(component: "apple-ads-attribution-sent-users.json")),
+      default: []
+    ]
+  }
+}
+
 // MARK: - Support
 
 extension SharedKey where Self == InMemoryKey<Int>.Default {
