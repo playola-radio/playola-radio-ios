@@ -49,8 +49,9 @@ func sendAppleAdsAttributionIfNeeded() async {
   @Dependency(\.api) var api
   @Dependency(\.errorReporting) var errorReporting
 
-  guard let jwt = auth.jwt,
-    let userId = auth.currentUser?.id, !userId.isEmpty,
+  let currentAuth = auth
+  guard let jwt = currentAuth.jwt,
+    let userId = currentAuth.currentUser?.id, !userId.isEmpty,
     !sentUserIds.contains(userId)
   else { return }
 
