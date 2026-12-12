@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Provision this machine to build this repo with the factory.
+#
+# Installs the skills declared in factory/config.json that come from the
+# Point-Free Way `pfw` CLI (https://github.com/pointfreeco/pfw, MIT).
+# Requires a Point-Free subscription. Idempotent: safe to re-run.
+#
+# This script reads this repo's own factory/config.json — it hardcodes no
+# skill list, so it stays correct as the config changes.
+
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# 1. Ensure the pfw CLI.
+if ! command -v pfw >/dev/null 2>&1; then
+  echo "Installing the pfw CLI via Homebrew…"
+  brew install pointfreeco/tap/pfw
+fi
+
+# 2. Require a logged-in Point-Free account (interactive + credentialed; not automatable here).
+if ! pfw status 2>/dev/null | grep -q "Logged in: yes"; then
+  echo "Not logged into Point-Free. Run:  pfw login" >&2
+  exit 1
+fi
+
+# 3. Install the skills for the AI tools the factory drives.
+pfw install --tool claude
+pfw install --tool codex || echo "note: 'pfw install --tool codex' failed; ~/.codex/skills not updated (not needed for the factory's skills gate)." >&2
+
+# 4. Verify every skill this repo declares now resolves under ~/.claude/skills,
+#    the path the factory's skills gate checks. (ux-evidence is a baseline skill
+#    from ai-skills, not pfw; if it is missing, run ai-skills/install.sh.)
+missing=()
+while IFS= read -r skill; do
+  [ -z "$skill" ] && continue
+  [ -r "$HOME/.claude/skills/$skill/SKILL.md" ] || missing+=("$skill")
+done < <(python3 -c "import json;[print(s) for s in json.load(open('factory/config.json')).get('skills',[])]")
+
+if [ "${#missing[@]}" -gt 0 ]; then
+  echo "Still missing after install: ${missing[*]}" >&2
+  exit 1
+fi
+echo "All skills declared in factory/config.json are installed."
