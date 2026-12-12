@@ -62,7 +62,7 @@ struct AppleAdsAttributionTests {
       await sendAppleAdsAttributionIfNeeded()
     }
 
-    #expect(postCount.value == 1)
+    expectNoDifference(postCount.value, 1)
   }
 
   @Test
@@ -79,7 +79,7 @@ struct AppleAdsAttributionTests {
       await sendAppleAdsAttributionIfNeeded()
     }
     expectNoDifference(sentUserIds, [])
-    #expect(reportedErrors.value == 1)
+    expectNoDifference(reportedErrors.value, 1)
 
     let postedTokens = LockIsolated<[String]>([])
     await withDependencies {
@@ -107,7 +107,7 @@ struct AppleAdsAttributionTests {
     }
 
     expectNoDifference(sentUserIds, [])
-    #expect(reportedErrors.value == 0)
+    expectNoDifference(reportedErrors.value, 0)
   }
 
   @Test
@@ -125,7 +125,7 @@ struct AppleAdsAttributionTests {
     }
 
     expectNoDifference(sentUserIds, [])
-    #expect(reportedErrors.value == 0)
+    expectNoDifference(reportedErrors.value, 0)
   }
 
   @Test

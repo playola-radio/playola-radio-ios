@@ -198,8 +198,8 @@ struct SignInPageTests {
 
     await model.signInSucceeded(jwt: signedInUser.jwt, method: method, userId: "provider-id")
 
-    #expect(auth.jwt == signedInUser.jwt)
-    #expect(sendCount.value == 1)
+    expectNoDifference(auth.jwt, signedInUser.jwt)
+    expectNoDifference(sendCount.value, 1)
   }
 
   @Test
@@ -231,7 +231,7 @@ struct SignInPageTests {
       return model
     }
 
-    #expect(auth.jwt == signedInUser.jwt)
+    expectNoDifference(auth.jwt, signedInUser.jwt)
     #expect(model.presentedAlert == nil)
     expectNoDifference(
       trackedEvents.value, [.signInCompleted(method: .apple, userId: "provider-id")])
