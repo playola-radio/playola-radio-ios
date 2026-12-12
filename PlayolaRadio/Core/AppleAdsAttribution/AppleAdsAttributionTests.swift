@@ -96,15 +96,18 @@ struct AppleAdsAttributionTests {
   func testNetworkFailureIsNotReported() async {
     @Shared(.auth) var auth = Auth(loggedInUser: user)
     @Shared(.appleAdsAttributionSentUserIds) var sentUserIds = []
+    let reportedErrors = LockIsolated(0)
 
     await withDependencies {
       $0.appleAdsAttribution.attributionToken = { "token" }
       $0.api.sendAppleAdsAttribution = { _, _ in throw URLError(.notConnectedToInternet) }
+      $0.errorReporting.reportError = { _, _ in reportedErrors.withValue { $0 += 1 } }
     } operation: {
       await sendAppleAdsAttributionIfNeeded()
     }
 
     expectNoDifference(sentUserIds, [])
+    #expect(reportedErrors.value == 0)
   }
 
   @Test
@@ -112,13 +115,17 @@ struct AppleAdsAttributionTests {
     @Shared(.auth) var auth = Auth(loggedInUser: user)
     @Shared(.appleAdsAttributionSentUserIds) var sentUserIds = []
 
+    let reportedErrors = LockIsolated(0)
+
     await withDependencies {
       $0.appleAdsAttribution.attributionToken = { throw NoTokenError() }
+      $0.errorReporting.reportError = { _, _ in reportedErrors.withValue { $0 += 1 } }
     } operation: {
       await sendAppleAdsAttributionIfNeeded()
     }
 
     expectNoDifference(sentUserIds, [])
+    #expect(reportedErrors.value == 0)
   }
 
   @Test

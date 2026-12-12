@@ -6,7 +6,6 @@
 import AdServices
 import Dependencies
 import DependenciesMacros
-import Foundation
 import Sharing
 
 @DependencyClient
