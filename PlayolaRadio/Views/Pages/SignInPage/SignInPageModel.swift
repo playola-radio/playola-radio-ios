@@ -19,6 +19,7 @@ class SignInPageModel: ViewModel {
   @ObservationIgnored @Dependency(\.api) var api
   @ObservationIgnored @Dependency(\.analytics) var analytics
   @ObservationIgnored @Dependency(\.appRating) var appRating
+  @ObservationIgnored @Dependency(\.appleAdsAttribution) var appleAdsAttribution
   @ObservationIgnored @Dependency(\.errorReporting) var errorReporting
 
   // MARK: - Shared State
@@ -81,9 +82,7 @@ class SignInPageModel: ViewModel {
           authCode,
           firstName,
           lastName)
-        $auth.withLock { $0 = Auth(jwtToken: token) }
-        appRating.recordInstallDateIfNeeded()
-        await analytics.track(.signInCompleted(method: .apple, userId: appleIDCredential.user))
+        await signInSucceeded(jwt: token, method: .apple, userId: appleIDCredential.user)
       } catch {
         print("Sign in failed: \(error)")
         await handleSignInAPIFailure(error, authMethod: .apple, step: "api_call")
@@ -118,9 +117,7 @@ class SignInPageModel: ViewModel {
       }
       let userId = signInResult.user.userID ?? "unknown"
       let token = try await api.signInViaGoogle(serverAuthCode)
-      $auth.withLock { $0 = Auth(jwtToken: token) }
-      appRating.recordInstallDateIfNeeded()
-      await analytics.track(.signInCompleted(method: .google, userId: userId))
+      await signInSucceeded(jwt: token, method: .google, userId: userId)
     } catch {
       print("Google sign in failed: \(error)")
       let nsError = error as NSError
@@ -135,6 +132,16 @@ class SignInPageModel: ViewModel {
   }
 
   // MARK: - Internal Helpers
+
+  // Internal (not private) so SignInPageTests can drive both success paths without a real
+  // ASAuthorization or Google sign-in.
+  func signInSucceeded(jwt: String, method: AuthMethod, userId: String) async {
+    $auth.withLock { $0 = Auth(jwtToken: jwt) }
+    appRating.recordInstallDateIfNeeded()
+    await analytics.track(.signInCompleted(method: method, userId: userId))
+    // Last, after the user is already signed in, so it can never delay sign-in.
+    await appleAdsAttribution.sendIfNeeded()
+  }
 
   // Internal (not private) so SignInPageTests can drive the alert/analytics/reporting routing
   // directly without needing to fabricate an ASAuthorization for the Apple .success branch.

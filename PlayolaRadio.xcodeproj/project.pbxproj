@@ -503,6 +503,9 @@
 		D35EFC502F1A9911000F64A4 /* ConversationListPageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D35EFC492F1A9911000F64A4 /* ConversationListPageModel.swift */; };
 		D35EFC522F1A9911000F64A4 /* ConversationListPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D35EFC4B2F1A9911000F64A4 /* ConversationListPageView.swift */; };
 		D35EFC532F1A99E6000F64A4 /* ConversationListPageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D35EFC4A2F1A9911000F64A4 /* ConversationListPageTests.swift */; };
+		ADA77A0100000000000000B1 /* AppleAdsAttribution.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADA77A0100000000000000A1 /* AppleAdsAttribution.swift */; };
+		ADA77A0100000000000000B2 /* AppleAdsAttribution.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADA77A0100000000000000A1 /* AppleAdsAttribution.swift */; };
+		ADA77A0100000000000000B3 /* AppleAdsAttributionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADA77A0100000000000000A2 /* AppleAdsAttributionTests.swift */; };
 		D35EFC562F1AFF76000F64A4 /* AppRatingClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = D35EFC542F1AFF76000F64A4 /* AppRatingClient.swift */; };
 		A1F0E0032F90000000C0FFEE /* WindowOrientationClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F0E0012F90000000C0FFEE /* WindowOrientationClient.swift */; };
 		CCB688D511EC2A1E2FDD88A1 /* RecordingOrientationClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B6234F3E8DCBBBC0DA7948B /* RecordingOrientationClient.swift */; };
@@ -1106,6 +1109,8 @@
 		D35EFC492F1A9911000F64A4 /* ConversationListPageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationListPageModel.swift; sourceTree = "<group>"; };
 		D35EFC4A2F1A9911000F64A4 /* ConversationListPageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationListPageTests.swift; sourceTree = "<group>"; };
 		D35EFC4B2F1A9911000F64A4 /* ConversationListPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationListPageView.swift; sourceTree = "<group>"; };
+		ADA77A0100000000000000A1 /* AppleAdsAttribution.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleAdsAttribution.swift; sourceTree = "<group>"; };
+		ADA77A0100000000000000A2 /* AppleAdsAttributionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleAdsAttributionTests.swift; sourceTree = "<group>"; };
 		D35EFC542F1AFF76000F64A4 /* AppRatingClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRatingClient.swift; sourceTree = "<group>"; };
 		9449946DEAE74B815E8F1917 /* DevicePoseClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevicePoseClient.swift; sourceTree = "<group>"; };
 		1B6234F3E8DCBBBC0DA7948B /* RecordingOrientationClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingOrientationClient.swift; sourceTree = "<group>"; };
@@ -2248,6 +2253,15 @@
 			path = WindowOrientation;
 			sourceTree = "<group>";
 		};
+		ADA77A0100000000000000A3 /* AppleAdsAttribution */ = {
+			isa = PBXGroup;
+			children = (
+				ADA77A0100000000000000A1 /* AppleAdsAttribution.swift */,
+				ADA77A0100000000000000A2 /* AppleAdsAttributionTests.swift */,
+			);
+			path = AppleAdsAttribution;
+			sourceTree = "<group>";
+		};
 		D35EFC552F1AFF76000F64A4 /* AppRating */ = {
 			isa = PBXGroup;
 			children = (
@@ -2388,6 +2402,7 @@
 			children = (
 				D378CCD22E58C38D00497A4A /* Analytics */,
 				D378CCD32E58C3B100497A4A /* API */,
+				ADA77A0100000000000000A3 /* AppleAdsAttribution */,
 				D35EFC552F1AFF76000F64A4 /* AppRating */,
 				A1F0E0022F90000000C0FFEE /* WindowOrientation */,
 				8954077185EFE3B8883B4134 /* DevicePose */,
@@ -3026,6 +3041,7 @@
 				A52E00032F2A000000C0FFEE /* AddShowToSeriesSheetModel.swift in Sources */,
 				A52E00062F2A000000C0FFEE /* AddShowToSeriesSheetView.swift in Sources */,
 				D35EFC022F157E59000F64A4 /* SeriesCard.swift in Sources */,
+				ADA77A0100000000000000B1 /* AppleAdsAttribution.swift in Sources */,
 				D35EFC562F1AFF76000F64A4 /* AppRatingClient.swift in Sources */,
 				A1F0E0032F90000000C0FFEE /* WindowOrientationClient.swift in Sources */,
 				CCB688D511EC2A1E2FDD88A1 /* RecordingOrientationClient.swift in Sources */,
@@ -3336,6 +3352,7 @@
 				A52E00042F2A000000C0FFEE /* AddShowToSeriesSheetModel.swift in Sources */,
 				A52E00072F2A000000C0FFEE /* AddShowToSeriesSheetView.swift in Sources */,
 				D35EFC062F157E59000F64A4 /* SeriesCard.swift in Sources */,
+				ADA77A0100000000000000B2 /* AppleAdsAttribution.swift in Sources */,
 				D35EFC572F1AFF76000F64A4 /* AppRatingClient.swift in Sources */,
 				A1F0E0042F90000000C0FFEE /* WindowOrientationClient.swift in Sources */,
 				B9FF1C31CD8D46DA8A24992A /* RecordingOrientationClient.swift in Sources */,
@@ -3680,6 +3697,7 @@
 				BEEF00000000000000000402 /* StationCategoryProgressTests.swift in Sources */,
 				D3FACE030000000000000021 /* Spin+ProgressTests.swift in Sources */,
 				D30257812E639FF200F4228B /* LikesManagerTests.swift in Sources */,
+				ADA77A0100000000000000B3 /* AppleAdsAttributionTests.swift in Sources */,
 				D35EFC592F1B0472000F64A4 /* AppRatingClientTests.swift in Sources */,
 				D3ABC1252F2F2F2F0A2F2F2F /* AnalyticsClientTests.swift in Sources */,
 				D35EFC092F159014000F64A4 /* EpisodeRowTests.swift in Sources */,

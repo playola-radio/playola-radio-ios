@@ -1001,6 +1001,12 @@ extension APIClient: DependencyKey {
           parameters: ["deviceToken": deviceToken, "platform": platform, "appVersion": appVersion]
         )
       },
+      sendAppleAdsAttribution: { jwtToken, token in
+        try await authenticatedPostVoid(
+          path: "/v1/users/me/apple-ads-attribution", token: jwtToken,
+          parameters: ["token": token]
+        )
+      },
       unregisterDevice: { jwtToken, deviceId in
         try await authenticatedDelete(path: "/v1/users/me/devices/\(deviceId)", token: jwtToken)
       },

@@ -512,6 +512,13 @@ struct APIClient: Sendable {
         RegisteredDevice(id: "", deviceToken: "", platform: "ios", isActive: true)
       }
 
+  /// Sends this device's Apple Ads (AdServices) attribution token for the signed-in user
+  /// - Parameters:
+  ///   - jwtToken: The JWT token for authentication
+  ///   - token: A fresh token from `AAAttribution.attributionToken()`
+  /// - Throws: APIError if the request fails
+  var sendAppleAdsAttribution: @Sendable (_ jwtToken: String, _ token: String) async throws -> Void
+
   /// Unregisters a device from push notifications
   /// - Parameters:
   ///   - jwtToken: The JWT token for authentication
