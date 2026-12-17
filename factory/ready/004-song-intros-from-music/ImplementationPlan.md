@@ -93,4 +93,4 @@ Every song row under Station → Music (All Songs and each category) gets an "In
 - 7. If the intro counts can't be loaded, the rows still show the Intros buttons (no badges, no
 - 8. The old Library page is gone from the app.
 
-<!-- factory: finished plan for design 8794f14a01f875fee72da738d170e6b1a49a84526bf41cc42a2963e2b66e6df9, plan ad7277af93feec3aef67ce3db14980babad2c9843686ee37bea5fe61f4c7841a. Any edit to this file or the design undoes it; run "factory finalize" again. -->
+<!-- factory: finished plan for design a47f938cc75189db8de22f123db5376a488445797a8c8366e2907d682d85f0d2, plan 12fc85d2cc1a0fcff5a23e7ecc9e7c8a9a2bc31f228dffefc0ed64c88a80544e. Any edit to this file or the design undoes it; run "factory finalize" again. -->
