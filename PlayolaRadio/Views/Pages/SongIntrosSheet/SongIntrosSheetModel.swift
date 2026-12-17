@@ -28,7 +28,7 @@ class SongIntrosSheetModel: ViewModel {
 
   // MARK: - Initialization
 
-  init(stationId: String, song: LibrarySong) {
+  init(stationId: String, song: AudioBlock) {
     self.stationId = stationId
     self.song = song
     let preview = SongPreviewPlayer()
@@ -48,7 +48,7 @@ class SongIntrosSheetModel: ViewModel {
   }
 
   let stationId: String
-  let song: LibrarySong
+  let song: AudioBlock
   let preview: SongPreviewPlayer
 
   var intros: IdentifiedArrayOf<AudioBlock> = []

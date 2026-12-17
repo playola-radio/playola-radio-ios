@@ -1965,12 +1965,13 @@ extension MainContainerTests {
   @Test func songIntrosSheetOpensTheRecorderOnlyAfterItHasDismissed() async {
     @Shared(.mainContainerNavigationCoordinator) var coordinator =
       MainContainerNavigationCoordinator()
-    let song = LibrarySong.mockWith(id: "song-1")
-    let library = LibraryPageModel(stationId: "station-1")
-    library.songIntroCounts = ["song-1": 2]
+    let song = AudioBlock.mockWith(id: "song-1")
+    let music = MusicCategoryDetailPageModel(
+      stationId: "station-1", title: "All Songs", songs: [song])
+    music.songIntroCounts = ["song-1": 2]
     let model = MainContainerModel()
 
-    library.recordIntroButtonTapped(song)
+    await music.introsButtonTapped(song)
     guard case .songIntrosSheet(let sheet) = coordinator.presentedSheet else {
       Issue.record("Expected songIntrosSheet")
       return

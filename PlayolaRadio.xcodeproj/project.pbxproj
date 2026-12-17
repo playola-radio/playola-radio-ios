@@ -255,6 +255,7 @@
 		CC0000000000000000000405 /* MusicCategoryDetailPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000404 /* MusicCategoryDetailPageView.swift */; };
 		CC0000000000000000000406 /* MusicCategoryDetailPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000404 /* MusicCategoryDetailPageView.swift */; };
 		CC0000000000000000000408 /* MusicCategoryDetailPageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000407 /* MusicCategoryDetailPageTests.swift */; };
+		CC000000000000000000040A /* MusicCategoryDetailPageIntrosTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000409 /* MusicCategoryDetailPageIntrosTests.swift */; };
 		CC0000000000000000001002 /* SongIntrosSheetModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000001001 /* SongIntrosSheetModel.swift */; };
 		CC0000000000000000001003 /* SongIntrosSheetModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000001001 /* SongIntrosSheetModel.swift */; };
 		CC0000000000000000001005 /* SongIntrosSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000001004 /* SongIntrosSheetView.swift */; };
@@ -563,11 +564,6 @@
 		D3776A3C2F2918DE00200ADF /* WaveformViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3776A3A2F2918DE00200ADF /* WaveformViews.swift */; };
 		D3776A442F2BE64F00200ADF /* StationLibraryRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3776A432F2BE64F00200ADF /* StationLibraryRequest.swift */; };
 		D3776A452F2BE64F00200ADF /* StationLibraryRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3776A432F2BE64F00200ADF /* StationLibraryRequest.swift */; };
-		D3776A4A2F2BE7ED00200ADF /* LibraryPageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3776A462F2BE7ED00200ADF /* LibraryPageModel.swift */; };
-		D3776A4C2F2BE7ED00200ADF /* LibraryPageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3776A462F2BE7ED00200ADF /* LibraryPageModel.swift */; };
-		D3776A4D2F2BE8F900200ADF /* LibraryPageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3776A472F2BE7ED00200ADF /* LibraryPageTests.swift */; };
-		D3776A4F2F2BE90800200ADF /* LibraryPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3776A4E2F2BE90800200ADF /* LibraryPageView.swift */; };
-		D3776A502F2BE90800200ADF /* LibraryPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3776A4E2F2BE90800200ADF /* LibraryPageView.swift */; };
 		D3776A522F2BEB6500200ADF /* LibrarySong.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3776A512F2BEB6500200ADF /* LibrarySong.swift */; };
 		D3776A532F2BEB6500200ADF /* LibrarySong.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3776A512F2BEB6500200ADF /* LibrarySong.swift */; };
 		D378CCCE2E56011A00497A4A /* SignInPageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D378CCCD2E56011500497A4A /* SignInPageModel.swift */; };
@@ -984,6 +980,7 @@
 		CC0000000000000000000401 /* MusicCategoryDetailPageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicCategoryDetailPageModel.swift; sourceTree = "<group>"; };
 		CC0000000000000000000404 /* MusicCategoryDetailPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicCategoryDetailPageView.swift; sourceTree = "<group>"; };
 		CC0000000000000000000407 /* MusicCategoryDetailPageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicCategoryDetailPageTests.swift; sourceTree = "<group>"; };
+		CC0000000000000000000409 /* MusicCategoryDetailPageIntrosTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicCategoryDetailPageIntrosTests.swift; sourceTree = "<group>"; };
 		CC0000000000000000001001 /* SongIntrosSheetModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongIntrosSheetModel.swift; sourceTree = "<group>"; };
 		CC0000000000000000001004 /* SongIntrosSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongIntrosSheetView.swift; sourceTree = "<group>"; };
 		CC0000000000000000001007 /* SongIntrosSheetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongIntrosSheetTests.swift; sourceTree = "<group>"; };
@@ -1150,9 +1147,6 @@
 		0490A6816A7687DB439DF173 /* CuratorEpisode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CuratorEpisode.swift; sourceTree = "<group>"; };
 		D3776A3A2F2918DE00200ADF /* WaveformViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaveformViews.swift; sourceTree = "<group>"; };
 		D3776A432F2BE64F00200ADF /* StationLibraryRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationLibraryRequest.swift; sourceTree = "<group>"; };
-		D3776A462F2BE7ED00200ADF /* LibraryPageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryPageModel.swift; sourceTree = "<group>"; };
-		D3776A472F2BE7ED00200ADF /* LibraryPageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryPageTests.swift; sourceTree = "<group>"; };
-		D3776A4E2F2BE90800200ADF /* LibraryPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryPageView.swift; sourceTree = "<group>"; };
 		D3776A512F2BEB6500200ADF /* LibrarySong.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibrarySong.swift; sourceTree = "<group>"; };
 		D378CCCD2E56011500497A4A /* SignInPageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInPageModel.swift; sourceTree = "<group>"; };
 		D378CCCF2E57947800497A4A /* ShareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareSheet.swift; sourceTree = "<group>"; };
@@ -1689,6 +1683,7 @@
 				CC0000000000000000000401 /* MusicCategoryDetailPageModel.swift */,
 				CC0000000000000000000404 /* MusicCategoryDetailPageView.swift */,
 				CC0000000000000000000407 /* MusicCategoryDetailPageTests.swift */,
+				CC0000000000000000000409 /* MusicCategoryDetailPageIntrosTests.swift */,
 			);
 			path = MusicCategoryDetailPage;
 			sourceTree = "<group>";
@@ -1934,7 +1929,6 @@
 				D39591242E3BB6F400720CF8 /* EditProfilePage */,
 				D35EFC422F1930C8000F64A4 /* FeedbackSheet */,
 				D37257AC2DF88B89001BC6F9 /* HomePage */,
-				D3776A482F2BE7ED00200ADF /* LibraryPage */,
 				D30257852E63B6AD00F4228B /* LikedSongsPage */,
 				A6BFA2000000000000000001 /* ListeningHistoryPage */,
 				D3776A2C2F2695B800200ADF /* ListenerQuestionDetailPage */,
@@ -2376,16 +2370,6 @@
 				D3776A2B2F2695B800200ADF /* ListenerQuestionDetailPageView.swift */,
 			);
 			path = ListenerQuestionDetailPage;
-			sourceTree = "<group>";
-		};
-		D3776A482F2BE7ED00200ADF /* LibraryPage */ = {
-			isa = PBXGroup;
-			children = (
-				D3776A4E2F2BE90800200ADF /* LibraryPageView.swift */,
-				D3776A462F2BE7ED00200ADF /* LibraryPageModel.swift */,
-				D3776A472F2BE7ED00200ADF /* LibraryPageTests.swift */,
-			);
-			path = LibraryPage;
 			sourceTree = "<group>";
 		};
 		8954077185EFE3B8883B4134 /* DevicePose */ = {
@@ -2996,7 +2980,6 @@
 				D30F00BA2E87194D007BCC73 /* StationListStationRowModel.swift in Sources */,
 				D30F00B82E871945007BCC73 /* StationListStationRowView.swift in Sources */,
 				D30F004C2E8592F0007BCC73 /* MainSceneDelegate.swift in Sources */,
-				D3776A4F2F2BE90800200ADF /* LibraryPageView.swift in Sources */,
 				D39728532F5F03F9008591E3 /* Version+Comparison.swift in Sources */,
 				D35EFC202F17D47F000F64A4 /* LiveStationsPoller.swift in Sources */,
 				D3776A122F242E1500200ADF /* Color+Palette.swift in Sources */,
@@ -3168,7 +3151,6 @@
 				D30F00802E8592F0007BCC73 /* EnumTypeEquatableProtocol.swift in Sources */,
 				D3C7E5F82EF0D12A00EDD3ED /* SongSeed.swift in Sources */,
 				D3F493CA2EEE4136008ED463 /* LocalVoicetrack.swift in Sources */,
-				D3776A4C2F2BE7ED00200ADF /* LibraryPageModel.swift in Sources */,
 				D3B9C7A22F52891F002D75C2 /* RecordIntroPageModel.swift in Sources */,
 				D3B9C7A32F52891F002D75C2 /* RecordIntroPageView.swift in Sources */,
 				D3776A532F2BEB6500200ADF /* LibrarySong.swift in Sources */,
@@ -3307,7 +3289,6 @@
 				D30F00BB2E87194D007BCC73 /* StationListStationRowModel.swift in Sources */,
 				D30F00B72E871945007BCC73 /* StationListStationRowView.swift in Sources */,
 				D35673C62D3E91BD00E4E926 /* MainSceneDelegate.swift in Sources */,
-				D3776A502F2BE90800200ADF /* LibraryPageView.swift in Sources */,
 				D39728552F5F03F9008591E3 /* Version+Comparison.swift in Sources */,
 				D35EFC212F17D47F000F64A4 /* LiveStationsPoller.swift in Sources */,
 				D3776A112F242E1500200ADF /* Color+Palette.swift in Sources */,
@@ -3479,7 +3460,6 @@
 				D3137DD42D3AC9BE0070033A /* EnumTypeEquatableProtocol.swift in Sources */,
 				D3C7E5F62EF0D12A00EDD3ED /* SongSeed.swift in Sources */,
 				D3F493CB2EEE4136008ED463 /* LocalVoicetrack.swift in Sources */,
-				D3776A4A2F2BE7ED00200ADF /* LibraryPageModel.swift in Sources */,
 				D3B9C79F2F52891F002D75C2 /* RecordIntroPageModel.swift in Sources */,
 				D3B9C7A02F52891F002D75C2 /* RecordIntroPageView.swift in Sources */,
 				D3776A522F2BEB6500200ADF /* LibrarySong.swift in Sources */,
@@ -3643,6 +3623,7 @@
 				DDA0000000000000000B0092 /* AskMeAnythingLiveAirQuestionTests.swift in Sources */,
 				CC0000000000000000000908 /* RecordWithMultiStepPromptTests.swift in Sources */,
 				CC0000000000000000000408 /* MusicCategoryDetailPageTests.swift in Sources */,
+				CC000000000000000000040A /* MusicCategoryDetailPageIntrosTests.swift in Sources */,
 				CC0000000000000000001008 /* SongIntrosSheetTests.swift in Sources */,
 				CURA700000000000000011 /* CuratorSongPickerPageTests.swift in Sources */,
 				D3FACE020000000000000021 /* SongPreviewPlayerTests.swift in Sources */,
@@ -3666,7 +3647,6 @@
 				D31C43AA2D3C39110021AAE4 /* StationPlayerMock.swift in Sources */,
 				FE01A0C72DFCB368002BAC30 /* SharedStateTestTrait.swift in Sources */,
 				DE70C0F1A0000000000000A1 /* ConfigTests.swift in Sources */,
-				D3776A4D2F2BE8F900200ADF /* LibraryPageTests.swift in Sources */,
 				D35EFBD72F0EC6F7000F64A4 /* APIClientTests.swift in Sources */,
 				E7A1C0DE5AB0000000000001 /* APIClientTestStubs.swift in Sources */,
 				003B2E877478D395DBEB710A /* APIClientLiveShowTests.swift in Sources */,

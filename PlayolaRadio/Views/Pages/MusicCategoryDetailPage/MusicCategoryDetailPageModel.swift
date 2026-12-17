@@ -7,6 +7,7 @@ import Dependencies
 import Foundation
 import IdentifiedCollections
 import PlayolaPlayer
+import Sharing
 import SwiftUI
 
 @MainActor
@@ -16,6 +17,14 @@ class MusicCategoryDetailPageModel: ViewModel {
   // MARK: - Dependencies
 
   @ObservationIgnored @Dependency(\.analytics) var analytics
+  @ObservationIgnored @Dependency(\.api) var api
+  @ObservationIgnored @Dependency(\.errorReporting) var errorReporting
+
+  // MARK: - Shared State
+
+  @ObservationIgnored @Shared(.auth) var auth
+  @ObservationIgnored @Shared(.mainContainerNavigationCoordinator)
+  var mainContainerNavigationCoordinator
 
   // MARK: - Initialization
 
@@ -48,6 +57,8 @@ class MusicCategoryDetailPageModel: ViewModel {
   var sortMode: SortMode = .title
   var searchText: String = ""
   var presentedAlert: PlayolaAlert?
+  /// Intros recorded per song (`AudioBlock.id`). Empty means unknown: still loading, or failed.
+  var songIntroCounts: [String: Int] = [:]
 
   var navigationTitle: String { title }
   var sortLabel: String { "SORT BY" }
@@ -93,6 +104,8 @@ class MusicCategoryDetailPageModel: ViewModel {
   var emptyStateSystemImage: String {
     isSearching ? "magnifyingglass" : "music.note"
   }
+
+  var introsButtonLabel: String { "Intros" }
 
   // MARK: - View Helpers
 
@@ -221,10 +234,29 @@ class MusicCategoryDetailPageModel: ViewModel {
     "\(elapsedText(for: block)) of \(durationText(for: block))"
   }
 
+  func introCount(for block: AudioBlock) -> Int {
+    songIntroCounts[block.id] ?? 0
+  }
+
+  func introCountBadgeText(for block: AudioBlock) -> String {
+    "\(introCount(for: block))"
+  }
+
+  func introCountBadgeOpacity(for block: AudioBlock) -> Double {
+    introCount(for: block) > 0 ? 1 : 0
+  }
+
+  func introsButtonAccessibilityLabel(for block: AudioBlock) -> String {
+    let count = introCount(for: block)
+    let base = "Intros for \(songTitle(for: block))"
+    return count > 0 ? "\(base), \(count) recorded" : base
+  }
+
   // MARK: - User Actions
 
   func viewAppeared() async {
     await analytics.track(.viewedScreen(screen: .musicCategoryDetail, stationId: stationId))
+    await loadIntroCounts()
   }
 
   func sortModeTapped(_ mode: SortMode) {
@@ -247,6 +279,19 @@ class MusicCategoryDetailPageModel: ViewModel {
     await preview.scrubberAdjusted(block, increment: increment)
   }
 
+  func introsButtonTapped(_ block: AudioBlock) async {
+    await preview.stop()
+    guard introCount(for: block) > 0 else {
+      presentRecorder(for: block)
+      return
+    }
+    let model = SongIntrosSheetModel(stationId: stationId, song: block)
+    model.onRecordNewIntro = { [weak self] in
+      self?.presentRecorder(for: block)
+    }
+    mainContainerNavigationCoordinator.presentedSheet = .songIntrosSheet(model)
+  }
+
   func viewDisappeared() async {
     await preview.stop()
   }
@@ -261,6 +306,50 @@ class MusicCategoryDetailPageModel: ViewModel {
         $0.title.localizedCaseInsensitiveContains(query)
           || $0.artist.localizedCaseInsensitiveContains(query)
       })
+  }
+
+  private func presentRecorder(for block: AudioBlock) {
+    let model = RecordIntroPageModel(
+      songTitle: block.title,
+      songArtist: block.artist,
+      songImageUrl: block.imageUrl,
+      stationId: stationId,
+      audioBlockId: block.id
+    )
+    model.onUploadCompleted = { [weak self] in
+      self?.songIntroCounts[block.id, default: 0] += 1
+    }
+    mainContainerNavigationCoordinator.presentedSheet = .recordIntroPage(model)
+  }
+
+  private func loadIntroCounts() async {
+    guard let jwt = auth.jwt else { return }
+    do {
+      let response = try await api.getStationLibrary(jwt, stationId)
+      songIntroCounts = introCounts(from: response)
+    } catch {
+      guard !isCancellation(error) else { return }
+      songIntroCounts = [:]
+      guard !NetworkErrorClassifier.isNetworkError(error) else { return }
+      var tags = NetworkErrorClassifier.errorTags(for: error)
+      tags["operation"] = "getStationLibrary"
+      await errorReporting.reportError(error, tags)
+    }
+  }
+
+  /// A song listed in `songIdsWithSongIntros` with no positive count still has at least one.
+  private func introCounts(from response: LibraryResponse) -> [String: Int] {
+    var counts = response.songIntroCounts ?? [:]
+    for songId in response.songIdsWithSongIntros where (counts[songId] ?? 0) == 0 {
+      counts[songId] = 1
+    }
+    return counts
+  }
+
+  /// Alamofire surfaces a cancelled `.task` as `AFError.explicitlyCancelled`, which only
+  /// `Task.isCancelled` catches.
+  private func isCancellation(_ error: Error) -> Bool {
+    Task.isCancelled || error is CancellationError || (error as? URLError)?.code == .cancelled
   }
 
   private func sortKey(for block: AudioBlock) -> String {
