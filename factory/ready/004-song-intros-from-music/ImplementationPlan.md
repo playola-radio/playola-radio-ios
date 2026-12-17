@@ -21,7 +21,7 @@ Every song row under Station → Music (All Songs and each category) gets an "In
 - Same model, `private func loadIntroCounts()`:
 - - Without `auth.jwt`, return.
 - - Call `api.getStationLibrary(jwt, stationId)` and set `songIntroCounts` from the ported `introCounts(from:)`. Use `songIntroCounts` when present; otherwise each id in `songIdsWithSongIntros` with no positive count becomes 1.
-- - On error: if it's a cancellation (the `Task.isCancelled || CancellationError || URLError.cancelled` check `SongIntrosSheetModel` uses), return. Otherwise leave `songIntroCounts` unchanged, show no alert, and report it with `errorReporting.reportError` (tags from `NetworkErrorClassifier.errorTags(for:)` plus `operation: "getStationLibrary"`), unless `NetworkErrorClassifier.isNetworkError(error)`.
+- - On error: if it's a cancellation (the `Task.isCancelled || CancellationError || URLError.cancelled` check `SongIntrosSheetModel` uses), return. Otherwise reset `songIntroCounts = [:]` (so a failed refresh enters the unavailable state: no badge, tap opens recorder directly), show no alert, and report it with `errorReporting.reportError` (tags from `NetworkErrorClassifier.errorTags(for:)` plus `operation: "getStationLibrary"`), unless `NetworkErrorClassifier.isNetworkError(error)`.
 - Same model, view helpers:
 - - `introCount(for block: AudioBlock) -> Int` returns `songIntroCounts[block.id] ?? 0`.
 - - `introsButtonLabel: String` returns `"Intros"`.
@@ -64,6 +64,7 @@ Every song row under Station → Music (All Songs and each category) gets an "In
 - `MusicCategoryDetailPageIntrosTests`: `viewAppeared` with `songIntroCounts: nil` and `songIdsWithSongIntros: ["a"]` gives `introCount(for: a) == 1`.
 - `MusicCategoryDetailPageIntrosTests`: a mixed response, `songIntroCounts: ["a": 3, "c": 0]` and `songIdsWithSongIntros: ["a", "b", "c"]`, gives counts a = 3, b = 1, c = 1.
 - `MusicCategoryDetailPageIntrosTests`: when `getStationLibrary` throws a non-network error, `songIntroCounts` stays empty, `presentedAlert` stays nil, and `errorReporting.reportError` is called once with `tags["operation"] == "getStationLibrary"`.
+- `MusicCategoryDetailPageIntrosTests`: after a successful `viewAppeared` load, a failed refresh resets `songIntroCounts` to `[:]` (no badge, `introsButtonTapped` opens `.recordIntroPage`), and a subsequent successful refresh restores the counts.
 - `MusicCategoryDetailPageIntrosTests`: a cancelled `getStationLibrary` leaves `songIntroCounts` unchanged and reports nothing. Mirror `SongIntrosSheetTests.testCancelledLoadNeitherShowsTheErrorNorReports`: the stub runs `withUnsafeCurrentTask { $0?.cancel() }` and throws a plain non-cancellation error, `viewAppeared()` runs inside `Task { … }.value`, and `reportError` records an `Issue` if called, so the `Task.isCancelled` branch is what's exercised.
 - `MusicCategoryDetailPageIntrosTests`: when `getStationLibrary` throws a `URLError(.notConnectedToInternet)`, nothing is reported.
 - `MusicCategoryDetailPageIntrosTests`: `introCountBadgeOpacity` is 0 for a song with no count and 1 for a song with count 2, and `introCountBadgeText` is `"2"`.

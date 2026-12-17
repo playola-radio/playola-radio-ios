@@ -44,7 +44,7 @@ we need to tackle?" (or run the `whats-due` skill) to see what's due.
 | Siri "Play on Playola" (App Intents media schema) | 🟢 planning | Approach B decided (2026-06-14); not started | n/a | 2026-10-01 | — |
 | View/Model pattern cleanup | 🔵 in progress (opportunistic) | ongoing, fix-on-touch | none | — | `TODO_VIEW_MODEL_VIOLATIONS.md` |
 | Prettify iPad screens | 🔵 in progress | Profile (screen 4 of N) | none (standard release) | 2026-09-10 | specs in `docs/superpowers/specs/2026-08-0*-ipad-*-design.md` |
-| Artist 3-tab IA (broadcast redesign) | 🔵 in progress | Steps 1–2 are on `develop`. Step 3 (re-homing): schedule ✅ (Station tab broadcast card + Dashboard); song intros → design 004 (`factory/ready/004-song-intros-from-music/`); library add/remove → future design; Listeners inbox → split off (reached today only from a Dashboard health item) | none (standard release) | 2026-09-10 | designs `design/exports/in-progress/3-tab-ia` · `design/exports/breakers-library` · `design/DESIGN_STATUS.md` |
+| Artist 3-tab IA (broadcast redesign) | 🔵 in progress | Steps 1–2 are on `develop`. Step 3 (re-homing): schedule ✅ (Station tab broadcast card + Dashboard); song intros → design 004 (`factory/ready/004-song-intros-from-music/`); library add/remove → future design; Listeners inbox → split off (reached today only from a Dashboard health item) | none (standard release) | 2026-12-31 | designs `design/exports/in-progress/3-tab-ia` · `design/exports/breakers-library` · `design/DESIGN_STATUS.md` |
 | Artist Dashboard API Repair | 🟡 soaking | iOS repoint merged to `develop`; **shipping to prod in 7.7.0** | **prod gate cleared**: server `main` (merged 2026-10-16, playola PR #1065) serves `programming-health`, station-scoped `listener-counts`, and `stationId`-filtered `listening-sessions/active`. Watch Sentry for dashboard request errors after 7.7.0 goes live | 2026-11-05 | see "Artist Dashboard API Repair" section below |
 
 ---
@@ -311,8 +311,9 @@ broadcast schedule screen will hang off the new Station tab).
        design.
 - **Merge gate:** none any more. Steps 1–2 are already on `develop`, which removed
   the Broadcast/Library/Listeners tabs before their screens were re-homed. That is
-  why song intros (3b), library add/remove (3c) and the Listeners inbox (3d) are
-  unreachable today. Each remaining sub-step ships as its own PR to `develop`.
+  why song intros (3b) and library add/remove (3c) are unreachable today, and the
+  Listeners inbox (3d) has no permanent entry (reachable only via a Dashboard health
+  item). Each remaining sub-step ships as its own PR to `develop`.
 - **Soak:** none (standard release). Before an App Store release, list the features
   3b–3d still strand in the release notes or the release PR, so nobody is surprised.
 - **Notes:** design status per frame lives in `design/DESIGN_STATUS.md`

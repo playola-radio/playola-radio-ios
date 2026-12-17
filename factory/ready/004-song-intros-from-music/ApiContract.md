@@ -38,9 +38,10 @@ in the station's categories. So it equals `AudioBlock.id` on the Music page's ro
 onto rows directly.
 
 Not on the server yet (003 addition 4): `"songIntroCounts": { "<songId>": 3 }`. The client
-already decodes it as optional. Until it ships, each id in `songIdsWithSongIntros` counts as 1;
-once it ships, real counts appear with no client change. A count of 0 or a missing key means no
-badge.
+already decodes it as optional. `introCounts(from:)` normalizes the response for badges: any id
+in `songIdsWithSongIntros` whose response count is missing or 0 gets a normalized badge count of
+1; once `songIntroCounts` ships with positive counts, those appear with no client change. A song
+not in `songIdsWithSongIntros` with a response count of 0 or a missing key gets no badge.
 
 Errors: 401, 403 (not an editor of this station), 404 (station). Any failure leaves the rows
 without badges (Design decision 5).
