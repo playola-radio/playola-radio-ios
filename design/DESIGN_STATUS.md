@@ -236,8 +236,8 @@ Personal song history reached from a compact Your Library entry, with channel, s
 Multiple curator-recorded intros per song, uploaded to the main API's intros pipeline with
 on-device silence trim and adjustable cut points. Zone sits to the right of the rest of the app
 (x≈16200). Design folder: `factory/done/003-song-intro-uploads/` (Design.md, ApiContract.md,
-screenshots). All frames visually approved 2026-12-10. Built in #545 + #546, but unreachable
-until `factory/ready/004-song-intros-from-music/` adds the Music-row entry point.
+screenshots). All frames visually approved 2026-12-10. Built in #545 + #546, reached from the
+Music-row entry point added by `factory/ready/004-song-intros-from-music/`.
 
 | Frame | Node ID | Status | Notes |
 |---|---|---|---|
@@ -263,8 +263,8 @@ Layout C2 chosen 2026-12-17; the other explorations are kept on the canvas as Dr
 
 | Frame | Node ID | Status | Notes |
 |---|---|---|---|
-| Music · All Songs · Intros · With Counts | `oLVFi` | Proposed | "🎙 Intros" pill after the duration; red badge when the song has intros |
-| Music · All Songs · Intros · Counts Unavailable | `W6TLjP` | Proposed | Counts loading or failed: pills, no badges, no message |
+| Music · All Songs · Intros · With Counts | `oLVFi` | Implementing | "🎙 Intros" pill after the duration; red badge when the song has intros |
+| Music · All Songs · Intros · Counts Unavailable | `W6TLjP` | Implementing | Counts loading or failed: pills, no badges, no message |
 | A · Mic Circle | `hKalm` | Dropped | Bare mic didn't read as "record an intro" |
 | B · Inline Mic | `Hct4Y` | Dropped | Too easy to miss |
 | C · Intro Button | `ZtEFS` | Dropped | Singular "Intro" didn't match the count or the list it opens |

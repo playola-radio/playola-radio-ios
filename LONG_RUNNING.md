@@ -19,7 +19,7 @@ not ✅ done until its soak clears.
 > Entries marked `⟨owner: …⟩` are placeholders the task owner should fill in —
 > I scaffolded them from open PRs/branches but don't know the internal plan.
 
-_Last updated: 2026-12-17_
+_Last updated: 2026-12-17 (design 004 song intros from Music)_
 
 ---
 
@@ -38,13 +38,13 @@ we need to tackle?" (or run the `whats-due` skill) to see what's due.
 | Clip share | 🔵 in progress | ⟨owner: current step⟩ | none (standard release) | 2026-09-10 | PR #219 |
 | Rewards → Your Library | 🔵 in progress | Rewards→Profile, Library tab, Presets move | none | 2026-09-10 | PR #372 · `fix-library-requests-ui` |
 | Recorded shows (curator scheduling) | 🔵 in progress | B1 (playola #1141) and B2 (#1142) merged on playola `develop`; S1–S5 merged into `feature/recorded-shows`; S6 Series list and the S7 Series page (with Edit Series) in 002 PR 1; S7 Add a show in 002 PR 2; `feature/recorded-shows` merged into `develop`; B1 + B2 live in production (server v4.42.0, 2026-11-17); **shipping in 7.9.0** | none; **release gate cleared** (B1 + B2 on server `main` since v4.42.0) | — | `design/features/recorded-shows/` · see section below |
-| Song intro uploads (trim + upload to Playola) | 🔵 in progress | PR 1 (#545) and PR 2 (#546) merged to `develop`. **Not reachable yet:** the only entry point was the retired Library page. Design 004 (`factory/ready/004-song-intros-from-music/`) puts an "Intros" button on Station → Music song rows. Server `songIntroCounts` + per-song intros list are still not shipped (badges read "1", the intros sheet shows its load error) | none (standard release) | 2026-12-31 | `factory/done/003-song-intro-uploads/` · `factory/ready/004-song-intros-from-music/` · see section below |
+| Song intro uploads (trim + upload to Playola) | 🔵 in progress | PR 1 (#545) and PR 2 (#546) merged to `develop`. Reachable from the "Intros" button on Station → Music song rows (004). Server `songIntroCounts` + per-song intros list are still not shipped (badges read "1", the intros sheet shows its load error) | none (standard release) | 2026-12-31 | `factory/done/003-song-intro-uploads/` · `factory/ready/004-song-intros-from-music/` · see section below |
 | Apple Ads install attribution | 🔵 in progress | iOS sends the AdServices token after Apple/Google sign-in and on launch (once per user, retried each launch until the server accepts it); built on `briankeane/apple-adservices-attribution-token-integration`, **must not merge until the server gate clears** | none (standard release); **merge gate:** `POST /v1/users/me/apple-ads-attribution` live in **production** (not on server `develop` or `main` as of 2026-12-12), and it must answer success with 204 or a 2xx JSON body (an empty 200/201/202 reads as a failure and is retried every launch). Before merge, also update the App Store privacy answers (see PR) | 2026-12-31 | `PlayolaRadio/Core/AppleAdsAttribution/` |
 | Listener song history | ✅ done | Shipping in 7.8.0; design PR #472 and iOS implementation PR #473 merged to develop | none (standard release) | — | PR #472 · PR #473 · `design/features/listen-history/` |
 | Siri "Play on Playola" (App Intents media schema) | 🟢 planning | Approach B decided (2026-06-14); not started | n/a | 2026-10-01 | — |
 | View/Model pattern cleanup | 🔵 in progress (opportunistic) | ongoing, fix-on-touch | none | — | `TODO_VIEW_MODEL_VIOLATIONS.md` |
 | Prettify iPad screens | 🔵 in progress | Profile (screen 4 of N) | none (standard release) | 2026-09-10 | specs in `docs/superpowers/specs/2026-08-0*-ipad-*-design.md` |
-| Artist 3-tab IA (broadcast redesign) | 🔵 in progress | Step 1 on `develop`; Step 2 in progress (Dashboard wired; Station tab data wiring + weekly-report trend remaining). Step 3 (re-homing): schedule ✅ (Station tab broadcast card + Dashboard); song intros → design 004 (`factory/ready/004-song-intros-from-music/`); library add/remove → future design; Listeners inbox → split off (reached today only from a Dashboard health item) | none (standard release) | 2026-12-31 | designs `design/exports/in-progress/3-tab-ia` · `design/exports/breakers-library` · `design/DESIGN_STATUS.md` |
+| Artist 3-tab IA (broadcast redesign) | 🔵 in progress | Step 1 on `develop`; Step 2 in progress (Dashboard wired; Station tab data wiring + weekly-report trend remaining). Step 3 (re-homing): schedule ✅ (Station tab broadcast card + Dashboard); song intros ✅ (design 004, Station → Music rows); library add/remove → future design; Listeners inbox → split off (reached today only from a Dashboard health item) | none (standard release) | 2026-12-31 | designs `design/exports/in-progress/3-tab-ia` · `design/exports/breakers-library` · `design/DESIGN_STATUS.md` |
 | Artist Dashboard API Repair | 🟡 soaking | iOS repoint merged to `develop`; **shipping to prod in 7.7.0** | **prod gate cleared**: server `main` (merged 2026-10-16, playola PR #1065) serves `programming-health`, station-scoped `listener-counts`, and `stationId`-filtered `listening-sessions/active`. Watch Sentry for dashboard request errors after 7.7.0 goes live | 2026-11-05 | see "Artist Dashboard API Repair" section below |
 
 ---
@@ -227,12 +227,12 @@ the top of Your Library.
 
 **Goal:** curators record a song intro, the app trims the silence at either end on the device, they adjust the cut points on a review & trim screen, and the intro uploads straight to Playola and starts airing with no editor in the loop. Library songs show how many intros they have, and a sheet lists them.
 
-- **Status:** 🔵 in progress (both 003 PRs merged; waiting on reachability and the two server additions).
+- **Status:** 🔵 in progress (both 003 PRs merged and reachable; waiting only on the two server additions).
 - **Steps (see `factory/done/003-song-intro-uploads/ImplementationPlan.md`):**
   1. ✅ **PR 1 (iOS → `develop`, merged in PR #545):** `RecordingAnalyzer` silence trim, review & trim screen with draggable handles and range-bounded playback, trimmed-range export, upload failures become an alert that keeps the take. Still uploads through today's playola-production source-tape endpoints with today's copy, so `develop` stays deployable.
   2. ✅ **PR 2 (iOS → `develop`, merged in PR #546, 2026-12-12):** repoint uploads at the main API's 004 intros pipeline, new copy and statuses, Library mic count badge, Song Intros sheet. It merged before the server additions below shipped. The client tolerates their absence: a missing `songIntroCounts` counts each id in `songIdsWithSongIntros` as 1, and a missing per-song list shows the sheet's inline "Couldn't load intros" + Retry.
-  3. ⬜ **Reachability — design 004 (`factory/ready/004-song-intros-from-music/`):** one iOS PR → `develop` adds an "Intros" pill with a count badge to every Station → Music song row (All Songs and each category), opening the 003 recorder or Song Intros sheet, and deletes the unreachable `LibraryPage`. Doesn't depend on the server additions. This PR carries the effort's UX evidence.
-- **Reachability:** the record-intro page's only entry point was `LibraryPageView`'s mic button, and nothing has presented `LibraryPageView` since the 3-tab redesign. So the feature is merged but unreachable on `develop` until step 3 (design 004) merges.
+  3. ✅ **Reachability — design 004 (`factory/ready/004-song-intros-from-music/`):** one iOS PR → `develop` adds an "Intros" pill with a count badge to every Station → Music song row (All Songs and each category), opening the 003 recorder or Song Intros sheet, and deletes the unreachable `LibraryPage`. Doesn't depend on the server additions. This PR carries the effort's UX evidence.
+- **Reachability:** restored: Station → Music rows (004). Every song row's "Intros" pill opens the recorder (0 intros) or the Song Intros sheet; the old `LibraryPage` is deleted.
 - **Server additions (not a merge gate any more):** `songIntroCounts` on the library response and `GET /v1/stations/:stationId/intros?songAudioBlockId=`. **Not on the server's `main` or `develop` as of 2026-12-17 (`develop` @ `3830bd43d`).** The upload, status and create endpoints are live. When both additions reach production, real counts and the intros list start working with no client change. No environment gating in the client.
 - **Soak:** none (standard release).
 - **Advance when:** design 004's PR merges (mark step 3 ✅); when both server additions reach production, note it here and mark the effort ✅.
@@ -297,7 +297,7 @@ broadcast schedule screen will hang off the new Station tab).
      - a. ✅ **Schedule (Broadcast):** `BroadcastPage` is pushed from the Station tab's
        broadcast card (`ArtistStationPageModel.broadcastCardTapped`) and from the
        Dashboard's "appearances" health item.
-     - b. ⬜ **Library → song intros:** design 004
+     - b. ✅ **Library → song intros (design 004):** design 004
        (`factory/ready/004-song-intros-from-music/`, one PR → `develop`). Adds an "Intros"
        button with a count badge to Station → Music song rows and deletes the
        unreachable `LibraryPage`. Browsing the library is already re-homed: the Station
@@ -311,11 +311,11 @@ broadcast schedule screen will hang off the new Station tab).
        design.
 - **Merge gate:** none any more. Steps 1–2 are already on `develop`, which removed
   the Broadcast/Library/Listeners tabs before their screens were re-homed. That is
-  why song intros (3b) and library add/remove (3c) are unreachable today, and the
+  why library add/remove (3c) is unreachable today, and the
   Listeners inbox (3d) has no permanent entry (reachable only via a Dashboard health
   item). Each remaining sub-step ships as its own PR to `develop`.
 - **Soak:** none (standard release). Before an App Store release, list the features
-  3b–3d still strand in the release notes or the release PR, so nobody is surprised.
+  3c–3d still strand in the release notes or the release PR, so nobody is surprised.
 - **Notes:** design status per frame lives in `design/DESIGN_STATUS.md`
   (3-Tab IA rows `tscZI` / `NLnb0` / `LeACy` → Implementing). Home v2 2-tab
   alternative (`ccNgg`) pending an explicit Dropped decision.
