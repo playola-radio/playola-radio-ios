@@ -38,7 +38,7 @@ we need to tackle?" (or run the `whats-due` skill) to see what's due.
 | Clip share | 🔵 in progress | ⟨owner: current step⟩ | none (standard release) | 2026-09-10 | PR #219 |
 | Rewards → Your Library | 🔵 in progress | Rewards→Profile, Library tab, Presets move | none | 2026-09-10 | PR #372 · `fix-library-requests-ui` |
 | Recorded shows (curator scheduling) | 🔵 in progress | B1 (playola #1141) and B2 (#1142) merged on playola `develop`; S1–S5 merged into `feature/recorded-shows`; S6 Series list and the S7 Series page (with Edit Series) in 002 PR 1; S7 Add a show in 002 PR 2; `feature/recorded-shows` merged into `develop`; B1 + B2 live in production (server v4.42.0, 2026-11-17); **shipping in 7.9.0** | none; **release gate cleared** (B1 + B2 on server `main` since v4.42.0) | — | `design/features/recorded-shows/` · see section below |
-| Song intro uploads (trim + upload to Playola) | 🔵 in progress | PR 1 (#545) and PR 2 (#546) merged to `develop`. Reachable from the "Intros" button on Station → Music song rows (004). Server `songIntroCounts` + per-song intros list are still not shipped (badges read "1", the intros sheet shows its load error) | none (standard release) | 2026-12-31 | `factory/done/003-song-intro-uploads/` · `factory/ready/004-song-intros-from-music/` · see section below |
+| Song intro uploads (trim + upload to Playola) | 🔵 in progress | PR 1 (#545) and PR 2 (#546) merged to `develop`. Reachable from the "Intros" button on Station → Music song rows (004). Server `songIntroCounts` + per-song intros list are still not shipped (badges read "1", the intros sheet shows its load error) | none (standard release) | 2026-12-31 | `factory/done/003-song-intro-uploads/` · `factory/done/004-song-intros-from-music/` · see section below |
 | Apple Ads install attribution | 🔵 in progress | iOS sends the AdServices token after Apple/Google sign-in and on launch (once per user, retried each launch until the server accepts it); built on `briankeane/apple-adservices-attribution-token-integration`, **must not merge until the server gate clears** | none (standard release); **merge gate:** `POST /v1/users/me/apple-ads-attribution` live in **production** (not on server `develop` or `main` as of 2026-12-12), and it must answer success with 204 or a 2xx JSON body (an empty 200/201/202 reads as a failure and is retried every launch). Before merge, also update the App Store privacy answers (see PR) | 2026-12-31 | `PlayolaRadio/Core/AppleAdsAttribution/` |
 | Listener song history | ✅ done | Shipping in 7.8.0; design PR #472 and iOS implementation PR #473 merged to develop | none (standard release) | — | PR #472 · PR #473 · `design/features/listen-history/` |
 | Siri "Play on Playola" (App Intents media schema) | 🟢 planning | Approach B decided (2026-06-14); not started | n/a | 2026-10-01 | — |
@@ -231,12 +231,12 @@ the top of Your Library.
 - **Steps (see `factory/done/003-song-intro-uploads/ImplementationPlan.md`):**
   1. ✅ **PR 1 (iOS → `develop`, merged in PR #545):** `RecordingAnalyzer` silence trim, review & trim screen with draggable handles and range-bounded playback, trimmed-range export, upload failures become an alert that keeps the take. Still uploads through today's playola-production source-tape endpoints with today's copy, so `develop` stays deployable.
   2. ✅ **PR 2 (iOS → `develop`, merged in PR #546, 2026-12-12):** repoint uploads at the main API's 004 intros pipeline, new copy and statuses, Library mic count badge, Song Intros sheet. It merged before the server additions below shipped. The client tolerates their absence: a missing `songIntroCounts` counts each id in `songIdsWithSongIntros` as 1, and a missing per-song list shows the sheet's inline "Couldn't load intros" + Retry.
-  3. ✅ **Reachability — design 004 (`factory/ready/004-song-intros-from-music/`):** one iOS PR → `develop` adds an "Intros" pill with a count badge to every Station → Music song row (All Songs and each category), opening the 003 recorder or Song Intros sheet, and deletes the unreachable `LibraryPage`. Doesn't depend on the server additions. This PR carries the effort's UX evidence.
+  3. ✅ **Reachability — design 004 (`factory/done/004-song-intros-from-music/`):** one iOS PR → `develop` adds an "Intros" pill with a count badge to every Station → Music song row (All Songs and each category), opening the 003 recorder or Song Intros sheet, and deletes the unreachable `LibraryPage`. Doesn't depend on the server additions. This PR carries the effort's UX evidence.
 - **Reachability:** restored: Station → Music rows (004). Every song row's "Intros" pill opens the recorder (0 intros) or the Song Intros sheet; the old `LibraryPage` is deleted.
 - **Server additions (not a merge gate any more):** `songIntroCounts` on the library response and `GET /v1/stations/:stationId/intros?songAudioBlockId=`. **Not on the server's `main` or `develop` as of 2026-12-17 (`develop` @ `3830bd43d`).** The upload, status and create endpoints are live. When both additions reach production, real counts and the intros list start working with no client change. No environment gating in the client.
 - **Soak:** none (standard release).
 - **Advance when:** design 004's PR merges (mark step 3 ✅); when both server additions reach production, note it here and mark the effort ✅.
-- **Links:** `factory/done/003-song-intro-uploads/` (Design, ApiContract, plan, mockups) · `factory/ready/004-song-intros-from-music/`.
+- **Links:** `factory/done/003-song-intro-uploads/` (Design, ApiContract, plan, mockups) · `factory/done/004-song-intros-from-music/`.
 
 ---
 
@@ -298,7 +298,7 @@ broadcast schedule screen will hang off the new Station tab).
        broadcast card (`ArtistStationPageModel.broadcastCardTapped`) and from the
        Dashboard's "appearances" health item.
      - b. ✅ **Library → song intros (design 004):** design 004
-       (`factory/ready/004-song-intros-from-music/`, one PR → `develop`). Adds an "Intros"
+       (`factory/done/004-song-intros-from-music/`, one PR → `develop`). Adds an "Intros"
        button with a count badge to Station → Music song rows and deletes the
        unreachable `LibraryPage`. Browsing the library is already re-homed: the Station
        tab's Music row (`MusicLibraryPage` → `MusicCategoryDetailPage`).

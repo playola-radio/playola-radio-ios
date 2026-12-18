@@ -279,19 +279,35 @@ struct MusicCategoryDetailPageIntrosTests {
     expectNoDifference(model.introCount(for: songB), 3)
   }
 
-  @Test func introsButtonStopsThePlayingPreview() async {
-    let block = AudioBlock.mockWith(
-      id: "a", title: "Whiskey Sunset", durationMS: 18_000,
-      downloadUrl: URL(string: "https://example.com/a.mp3"))
-    let model = MusicCategoryDetailPageModel(
-      stationId: "station-1", title: "All Songs", songs: [block])
+  @Test func introsButtonStopsThePlayingPreviewBeforeOpeningTheRecorder() async {
+    @Shared(.mainContainerNavigationCoordinator) var coordinator =
+      MainContainerNavigationCoordinator()
+    let stopStarted = AsyncStream<Void>.makeStream()
+    let stopAllowed = AsyncStream<Void>.makeStream()
 
-    await model.playButtonTapped(block)
-    #expect(model.isActive(block))
+    await withDependencies {
+      $0.audioPlayer = slowStoppingPlayer(
+        stopStarted: stopStarted.continuation, stopAllowed: stopAllowed.stream)
+    } operation: {
+      let model = MusicCategoryDetailPageModel(
+        stationId: "station-1", title: "All Songs", songs: [streamedSong])
+      await model.playButtonTapped(streamedSong)
+      #expect(model.isActive(streamedSong))
 
-    await model.introsButtonTapped(block)
+      let tap = Task { await model.introsButtonTapped(streamedSong) }
+      for await _ in stopStarted.stream { break }
+      #expect(coordinator.presentedSheet == nil)
 
-    #expect(!model.isActive(block))
+      stopAllowed.continuation.yield()
+      await tap.value
+
+      #expect(!model.isActive(streamedSong))
+      guard case .recordIntroPage(let recorder) = coordinator.presentedSheet else {
+        Issue.record("Expected recordIntroPage")
+        return
+      }
+      expectNoDifference(recorder.audioBlockId, "a")
+    }
   }
 
   private let streamedSong = AudioBlock.mockWith(
