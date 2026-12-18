@@ -105,13 +105,16 @@ Never open the profile tab or any screen with the account's name or email in a r
     1. An audio input device. A headless Mac mini has only speakers; a virtual loopback driver
        such as BlackHole 2ch works. Play speech into it with `say -a "BlackHole 2ch" "..."`
        while recording.
-    2. macOS microphone permission for **CoreSimulatorService**
-       (`com.apple.CoreSimulator.CoreSimulatorService`). macOS asks for it in a dialog someone
-       has to click at the Mac's screen. An agent's shell can't grant it, and this Xcode
-       install has no Simulator.app to ask on its behalf. Until it's allowed, every take is
-       empty, "Use Recording" says "That's too short to use", and nothing uploads. To check:
-       `log show --last 5m --info --predicate 'process == "tccd"' | grep CoreSimulatorService`
-       shows `authValue=1` (never decided) rather than `2` (allowed).
+    2. macOS microphone permission for the simulator. It is asked for on behalf of
+       **SimulatorTrampoline** (`com.apple.CoreSimulator.SimulatorTrampoline`), and someone has
+       to allow it at the Mac (System Settings → Privacy & Security → Microphone → Simulator);
+       an agent's shell can't grant it. On the demo Mac it is allowed. Without it every take is
+       empty, "Use Recording" says "That's too short to use", and nothing uploads. To check,
+       look at the microphone requests during a recording:
+       `/usr/bin/log show --last 5m --info --predicate 'process == "tccd"' | grep -A4 kTCCServiceMicrophone | grep AUTHREQ_RESULT`
+       should show `authValue=2`.
+    With both in place, a take records the speech, uploads to the S3 stand-in, and the song's
+    Intros badge goes up by one.
     The upload routes themselves answer (the bring-up checks them).
   - The Song Intros sheet shows "Couldn't load intros" + Retry: `GET /v1/stations/:id/intros`
     is not on the server yet (404). "Record New Intro" still opens the recorder.
