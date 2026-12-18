@@ -293,4 +293,87 @@ struct MusicCategoryDetailPageIntrosTests {
 
     #expect(!model.isActive(block))
   }
+
+  private let streamedSong = AudioBlock.mockWith(
+    id: "a", title: "Whiskey Sunset", durationMS: 18_000,
+    downloadUrl: URL(string: "https://example.com/a.mp3"))
+
+  /// A player whose preview stop suspends until `stopAllowed` yields, like a remote stream's seek.
+  private func slowStoppingPlayer(
+    stopStarted: AsyncStream<Void>.Continuation, stopAllowed: AsyncStream<Void>
+  ) -> AudioPlayerClient {
+    AudioPlayerClient(
+      loadFile: { _ in }, play: {}, pause: {}, stop: {}, seek: { _ in },
+      currentTime: { 0 }, duration: { 18 }, isPlaying: { true },
+      startPlayback: { _, onStateChange in
+        await onStateChange(PlaybackState(currentTime: 0, duration: 18, isPlaying: true))
+        return PlaybackSession(
+          play: {}, pause: {},
+          stop: {
+            stopStarted.yield()
+            for await _ in stopAllowed { break }
+          },
+          seek: { _ in }, cancel: {})
+      }
+    )
+  }
+
+  @Test func introsTappedAgainWhileThePreviewStopsOpensOnlyTheFirstSheet() async {
+    @Shared(.mainContainerNavigationCoordinator) var coordinator =
+      MainContainerNavigationCoordinator()
+    let stopStarted = AsyncStream<Void>.makeStream()
+    let stopAllowed = AsyncStream<Void>.makeStream()
+
+    await withDependencies {
+      $0.audioPlayer = slowStoppingPlayer(
+        stopStarted: stopStarted.continuation, stopAllowed: stopAllowed.stream)
+    } operation: {
+      let model = MusicCategoryDetailPageModel(
+        stationId: "station-1", title: "All Songs", songs: [streamedSong, songB])
+      await model.playButtonTapped(streamedSong)
+
+      let firstTap = Task { await model.introsButtonTapped(streamedSong) }
+      for await _ in stopStarted.stream { break }
+      await model.introsButtonTapped(songB)
+      stopAllowed.continuation.yield()
+      await firstTap.value
+
+      guard case .recordIntroPage(let recorder) = coordinator.presentedSheet else {
+        Issue.record("Expected recordIntroPage")
+        return
+      }
+      expectNoDifference(recorder.audioBlockId, "a")
+
+      await model.introsButtonTapped(songB)
+      guard case .recordIntroPage(let still) = coordinator.presentedSheet else {
+        Issue.record("Expected recordIntroPage")
+        return
+      }
+      #expect(still === recorder)
+    }
+  }
+
+  @Test func leavingThePageWhileThePreviewStopsOpensNothing() async {
+    @Shared(.mainContainerNavigationCoordinator) var coordinator =
+      MainContainerNavigationCoordinator()
+    let stopStarted = AsyncStream<Void>.makeStream()
+    let stopAllowed = AsyncStream<Void>.makeStream()
+
+    await withDependencies {
+      $0.audioPlayer = slowStoppingPlayer(
+        stopStarted: stopStarted.continuation, stopAllowed: stopAllowed.stream)
+    } operation: {
+      let model = MusicCategoryDetailPageModel(
+        stationId: "station-1", title: "All Songs", songs: [streamedSong])
+      await model.playButtonTapped(streamedSong)
+
+      let tap = Task { await model.introsButtonTapped(streamedSong) }
+      for await _ in stopStarted.stream { break }
+      await model.viewDisappeared()
+      stopAllowed.continuation.yield()
+      await tap.value
+
+      #expect(coordinator.presentedSheet == nil)
+    }
+  }
 }

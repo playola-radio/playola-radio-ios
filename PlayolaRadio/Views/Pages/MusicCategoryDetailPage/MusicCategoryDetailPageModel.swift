@@ -59,6 +59,9 @@ class MusicCategoryDetailPageModel: ViewModel {
   var presentedAlert: PlayolaAlert?
   /// Intros recorded per song (`AudioBlock.id`). Empty means unknown: still loading, or failed.
   var songIntroCounts: [String: Int] = [:]
+  /// True while an Intros tap waits for the preview to stop. Leaving the page clears it, which
+  /// cancels the pending presentation.
+  @ObservationIgnored private var isIntrosPresentationPending = false
 
   var navigationTitle: String { title }
   var sortLabel: String { "SORT BY" }
@@ -280,7 +283,12 @@ class MusicCategoryDetailPageModel: ViewModel {
   }
 
   func introsButtonTapped(_ block: AudioBlock) async {
+    guard !isIntrosPresentationPending else { return }
+    isIntrosPresentationPending = true
+    defer { isIntrosPresentationPending = false }
     await preview.stop()
+    guard isIntrosPresentationPending, mainContainerNavigationCoordinator.presentedSheet == nil
+    else { return }
     guard introCount(for: block) > 0 else {
       presentRecorder(for: block)
       return
@@ -293,6 +301,7 @@ class MusicCategoryDetailPageModel: ViewModel {
   }
 
   func viewDisappeared() async {
+    isIntrosPresentationPending = false
     await preview.stop()
   }
 
