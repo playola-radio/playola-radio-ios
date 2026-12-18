@@ -1,0 +1,37 @@
+appId: fm.playola.playolaradio.staging
+---
+# All Songs rows. After this change each row has an Intros pill (with a red count badge when the song
+# has intros); before it, the rows have none, so the steps below only run when the pills exist.
+- extendedWaitUntil:
+    visible: "Search songs"
+    timeout: 30000
+# A song that has intros opens the Song Intros sheet for that song.
+- runFlow:
+    when:
+      visible: "Intros for .+, [0-9]+ recorded"
+    commands:
+      - tapOn:
+          text: "Intros for .+, [0-9]+ recorded"
+          index: 0
+      - extendedWaitUntil:
+          visible: "Record New Intro"
+          timeout: 30000
+      - tapOn: "Close"
+      - extendedWaitUntil:
+          visible: "Search songs"
+          timeout: 30000
+# A song with no intros opens the Record Intro page for that song.
+- runFlow:
+    when:
+      visible: "Intros for [^,]+"
+    commands:
+      - tapOn:
+          text: "Intros for [^,]+"
+          index: 0
+      - extendedWaitUntil:
+          visible: "Tap to Record"
+          timeout: 30000
+      - tapOn: "Done"
+      - extendedWaitUntil:
+          visible: "Search songs"
+          timeout: 30000
