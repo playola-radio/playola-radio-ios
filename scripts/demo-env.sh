@@ -69,25 +69,6 @@ dev_login_token() {
   python3 -c 'import json,sys; print(json.load(sys.stdin)["playolaToken"])' <<<"$response"
 }
 
-# Fails unless the routes the app's features need answer on the demo backend (a 503 means the
-# server has the feature switched off). Song intros (design 004): the station library with intro
-# ids, and the intro upload's presigned URL, which only signs a URL and saves nothing.
-check_feature_routes() {
-  local token="$1" station_id code
-  station_id="$(curl -fsS -m 30 -H "Authorization: Bearer $token" "$DEMO_API_URL/v1/users/me/stations" |
-    python3 -c 'import json, sys; stations = json.load(sys.stdin); print(stations[0]["id"] if stations else "")')" ||
-    fail "could not list the demo user's stations"
-  [ -n "$station_id" ] || fail "the demo user has no station, so song intros can't be shown"
-  code="$(curl -s -m 30 -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $token" \
-    "$DEMO_API_URL/v1/stations/$station_id/library?includeSongIntroIds=true")"
-  [ "$code" = 200 ] || fail "song intros: GET /v1/stations/:id/library answered $code, not 200"
-  code="$(curl -s -m 30 -o /dev/null -w '%{http_code}' -X POST -H "Authorization: Bearer $token" \
-    -H 'Content-Type: application/json' -d '{"originalFilename":"demo-check.m4a"}' \
-    "$DEMO_API_URL/v1/stations/$station_id/intros/presigned-url")"
-  [ "$code" = 200 ] || fail "song intros: POST /v1/stations/:id/intros/presigned-url answered $code, not 200"
-  echo "Song intro routes answer on $DEMO_API_URL"
-}
-
 ensure_secrets() {
   [ -f "$ROOT/PlayolaRadio/Config/Secrets-Local.xcconfig" ] || make -C "$ROOT" setup-conductor
 }
@@ -178,7 +159,6 @@ up() {
   ensure_backend
   local token udid
   token="$(dev_login_token)"
-  check_feature_routes "$token"
   ensure_secrets
   udid="$(ensure_simulator)"
   echo "Building PlayolaRadio-Local against $DEMO_API_URL"

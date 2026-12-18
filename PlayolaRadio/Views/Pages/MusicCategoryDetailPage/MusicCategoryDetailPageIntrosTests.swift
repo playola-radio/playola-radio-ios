@@ -30,17 +30,6 @@ struct MusicCategoryDetailPageIntrosTests {
       stationId: "station-1", title: "All Songs", songs: [songA, songB, songC])
   }
 
-  private func makePlayingAudioPlayer() -> AudioPlayerClient {
-    AudioPlayerClient(
-      loadFile: { _ in }, play: {}, pause: {}, stop: {}, seek: { _ in },
-      currentTime: { 0 }, duration: { 18 }, isPlaying: { true },
-      startPlayback: { _, onStateChange in
-        await onStateChange(PlaybackState(currentTime: 0, duration: 18, isPlaying: true))
-        return PlaybackSession(play: {}, pause: {}, stop: {}, seek: { _ in }, cancel: {})
-      }
-    )
-  }
-
   // MARK: - Loading counts
 
   @Test func viewAppearedLoadsIntroCountsFromTheLibrary() async {
@@ -125,7 +114,6 @@ struct MusicCategoryDetailPageIntrosTests {
         if shouldFail.value { throw ServerError() }
         return .mockWith(songIdsWithSongIntros: ["a"], songIntroCounts: ["a": 2])
       }
-      $0.errorReporting.reportError = { _, _ in }
     } operation: {
       let model = makeModel()
 
@@ -292,24 +280,17 @@ struct MusicCategoryDetailPageIntrosTests {
   }
 
   @Test func introsButtonStopsThePlayingPreview() async {
-    @Shared(.mainContainerNavigationCoordinator) var coordinator =
-      MainContainerNavigationCoordinator()
     let block = AudioBlock.mockWith(
       id: "a", title: "Whiskey Sunset", durationMS: 18_000,
       downloadUrl: URL(string: "https://example.com/a.mp3"))
+    let model = MusicCategoryDetailPageModel(
+      stationId: "station-1", title: "All Songs", songs: [block])
 
-    await withDependencies {
-      $0.audioPlayer = makePlayingAudioPlayer()
-    } operation: {
-      let model = MusicCategoryDetailPageModel(
-        stationId: "station-1", title: "All Songs", songs: [block])
+    await model.playButtonTapped(block)
+    #expect(model.isActive(block))
 
-      await model.playButtonTapped(block)
-      #expect(model.isActive(block))
+    await model.introsButtonTapped(block)
 
-      await model.introsButtonTapped(block)
-
-      #expect(!model.isActive(block))
-    }
+    #expect(!model.isActive(block))
   }
 }

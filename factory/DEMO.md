@@ -52,11 +52,7 @@ It:
 1. Uses the demo backend if it already answers at `http://localhost:10070/v1/health-check`;
    otherwise runs `make -C $PLAYOLA_SERVER_DIR demo-env` (downloads and restores production
    data the first time, starts the server) and waits for it.
-2. Gets a token from the backend's dev-login (the development admin user), and checks that the
-   routes the app's features need answer on the backend (not 503): for song intros, the station
-   library (`GET /v1/stations/:id/library`) and the intro upload's presigned URL
-   (`POST /v1/stations/:id/intros/presigned-url`, which only signs a URL and saves nothing). It
-   stops if either doesn't answer 200.
+2. Gets a token from the backend's dev-login (the development admin user).
 3. Creates (once) and boots the **Playola Demo** simulator (iPhone 17 Pro) and opens Simulator.
 4. Builds `PlayolaRadio-Local` into `/tmp/playola-ios-demo-derived-data`, installs it, writes the
    signed-in session into the app, grants it the microphone (so recording a song intro shows no
@@ -115,7 +111,6 @@ Never open the profile tab or any screen with the account's name or email in a r
        should show `authValue=2`.
     With both in place, a take records the speech, uploads to the S3 stand-in, and the song's
     Intros badge goes up by one.
-    The upload routes themselves answer (the bring-up checks them).
   - The Song Intros sheet shows "Couldn't load intros" + Retry: `GET /v1/stations/:id/intros`
     is not on the server yet (404). "Record New Intro" still opens the recorder.
   - Song previews (the play buttons on Music rows) fail with "The requested URL was not found

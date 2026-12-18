@@ -5,7 +5,45 @@ appId: fm.playola.playolaradio.staging
 - extendedWaitUntil:
     visible: "Search songs"
     timeout: 30000
-# A song that has intros opens the Song Intros sheet for that song.
+# The intro counts load after the list shows; wait for them so the Song Intros sheet step isn't
+# skipped. Optional because the rows have no Intros pills before this change.
+- extendedWaitUntil:
+    visible: "Intros for .+, [0-9]+ recorded"
+    timeout: 15000
+  optional: true
+# Tapping Intros while a song preview plays stops the preview.
+- runFlow:
+    when:
+      visible: "Intros for .+"
+    commands:
+      - tapOn:
+          text: "Play .+"
+          index: 0
+      - extendedWaitUntil:
+          visible: "Pause .+"
+          timeout: 30000
+      - tapOn:
+          text: "Intros for .+"
+          index: 0
+      - extendedWaitUntil:
+          visible: "Record New Intro|Tap to Record"
+          timeout: 30000
+      - runFlow:
+          when:
+            visible: "Record New Intro"
+          commands:
+            - tapOn: "Close"
+      - runFlow:
+          when:
+            visible: "Tap to Record"
+          commands:
+            - tapOn: "Done"
+      - extendedWaitUntil:
+          visible: "Search songs"
+          timeout: 30000
+      - assertNotVisible: "Pause .+"
+# A song that has intros opens the Song Intros sheet for that song, and "Record New Intro" there
+# opens the recorder.
 - runFlow:
     when:
       visible: "Intros for .+, [0-9]+ recorded"
@@ -16,7 +54,11 @@ appId: fm.playola.playolaradio.staging
       - extendedWaitUntil:
           visible: "Record New Intro"
           timeout: 30000
-      - tapOn: "Close"
+      - tapOn: "Record New Intro"
+      - extendedWaitUntil:
+          visible: "Tap to Record"
+          timeout: 30000
+      - tapOn: "Done"
       - extendedWaitUntil:
           visible: "Search songs"
           timeout: 30000
