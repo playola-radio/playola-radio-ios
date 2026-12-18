@@ -100,10 +100,18 @@ Never open the profile tab or any screen with the account's name or email in a r
 - **Known limits:**
   - Crash and error reports still go to Sentry, as they do from any local build. A demo that
     hits an error shows up there.
-  - The simulator's microphone records the Mac's default input. A Mac with no audio input
-    device (a headless Mac mini has only speakers) records an empty take, so "Use Recording"
-    says "That's too short to use" and nothing uploads; the badge bump after an upload can't be
-    shown there. Add an input device (a virtual loopback driver works) to record a real save.
+  - The simulator's microphone records the Mac's default input, and recording a real save
+    needs two things on the Mac:
+    1. An audio input device. A headless Mac mini has only speakers; a virtual loopback driver
+       such as BlackHole 2ch works. Play speech into it with `say -a "BlackHole 2ch" "..."`
+       while recording.
+    2. macOS microphone permission for **CoreSimulatorService**
+       (`com.apple.CoreSimulator.CoreSimulatorService`). macOS asks for it in a dialog someone
+       has to click at the Mac's screen. An agent's shell can't grant it, and this Xcode
+       install has no Simulator.app to ask on its behalf. Until it's allowed, every take is
+       empty, "Use Recording" says "That's too short to use", and nothing uploads. To check:
+       `log show --last 5m --info --predicate 'process == "tccd"' | grep CoreSimulatorService`
+       shows `authValue=1` (never decided) rather than `2` (allowed).
     The upload routes themselves answer (the bring-up checks them).
   - The Song Intros sheet shows "Couldn't load intros" + Retry: `GET /v1/stations/:id/intros`
     is not on the server yet (404). "Record New Intro" still opens the recorder.
