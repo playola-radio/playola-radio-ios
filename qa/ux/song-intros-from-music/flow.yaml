@@ -10,7 +10,7 @@ appId: fm.playola.playolaradio.staging
 - extendedWaitUntil:
     visible: "Intros for .+, [0-9]+ recorded"
     timeout: 15000
-  optional: true
+    optional: true
 # Tapping Intros while a song preview plays stops the preview.
 - runFlow:
     when:
