@@ -100,8 +100,15 @@ Never open the profile tab or any screen with the account's name or email in a r
 - **Known limits:**
   - Crash and error reports still go to Sentry, as they do from any local build. A demo that
     hits an error shows up there.
-  - The simulator's microphone records the Mac's default input (often silence), so a recorded
-    intro may be quiet. The upload, the badge and the intros list still work.
+  - The simulator's microphone records the Mac's default input. A Mac with no audio input
+    device (a headless Mac mini has only speakers) records an empty take, so "Use Recording"
+    says "That's too short to use" and nothing uploads; the badge bump after an upload can't be
+    shown there. Add an input device (a virtual loopback driver works) to record a real save.
+    The upload routes themselves answer (the bring-up checks them).
+  - The Song Intros sheet shows "Couldn't load intros" + Retry: `GET /v1/stations/:id/intros`
+    is not on the server yet (404). "Record New Intro" still opens the recorder.
+  - Song previews (the play buttons on Music rows) fail with "The requested URL was not found
+    on this server": the demo data's song audio files aren't in the S3 stand-in.
 
 ## Reset / tear down
 
