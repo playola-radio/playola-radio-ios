@@ -312,9 +312,8 @@ struct SongIntrosSheetView: View {
       SongIntrosSheetView(
         model: SongIntrosSheetModel(
           stationId: "preview-station",
-          song: LibrarySong.mockWith(
-            id: "preview-song", title: "Cheat On Your Man", artist: "Bri Bagwell",
-            imageUrl: nil)
+          song: AudioBlock.mockWith(
+            id: "preview-song", title: "Cheat On Your Man", artist: "Bri Bagwell")
         )
       )
     }

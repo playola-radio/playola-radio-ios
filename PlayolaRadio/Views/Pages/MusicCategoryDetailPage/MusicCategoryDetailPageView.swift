@@ -114,6 +114,7 @@ struct MusicCategoryDetailPageView: View {
           .background(Color.white.opacity(0.07))
       }
     }
+    .padding(.trailing, 28)
   }
 
   private func songRow(_ block: AudioBlock) -> some View {
@@ -137,6 +138,8 @@ struct MusicCategoryDetailPageView: View {
           .foregroundColor(Color(hex: "#999999"))
           .monospacedDigit()
           .opacity(model.trailingDurationOpacity(for: block))
+
+        introsButton(block)
       }
 
       scrubber(block)
@@ -171,6 +174,31 @@ struct MusicCategoryDetailPageView: View {
     }
     .disabled(!model.isPlayButtonEnabled(for: block))
     .accessibilityLabel(model.playButtonAccessibilityLabel(for: block))
+  }
+
+  private func introsButton(_ block: AudioBlock) -> some View {
+    Button {
+      Task { await model.introsButtonTapped(block) }
+    } label: {
+      HStack(spacing: 5) {
+        Image(systemName: "mic")
+          .font(.system(size: 13))
+        Text(model.introsButtonLabel)
+          .font(.custom(FontNames.Inter_600_SemiBold, size: 12))
+      }
+      .foregroundColor(.white)
+      .frame(width: 78, height: 32)
+      .background(Capsule().fill(Color(hex: "#444444")))
+      .overlay(alignment: .topTrailing) {
+        IntroCountBadge(text: model.introCountBadgeText(for: block))
+          .offset(x: 4, y: -4)
+          .opacity(model.introCountBadgeOpacity(for: block))
+          .accessibilityHidden(true)
+      }
+      .padding(.trailing, 4)
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(model.introsButtonAccessibilityLabel(for: block))
   }
 
   private func scrubber(_ block: AudioBlock) -> some View {
@@ -240,6 +268,21 @@ struct MusicCategoryDetailPageView: View {
     .padding(.top, 60)
     .opacity(model.emptyStateOpacity)
     .accessibilityHidden(model.emptyStateAccessibilityHidden)
+  }
+}
+
+private struct IntroCountBadge: View {
+  let text: String
+
+  var body: some View {
+    Text(text)
+      .font(.custom(FontNames.Inter_700_Bold, size: 10))
+      .foregroundColor(.white)
+      .lineLimit(1)
+      .padding(.horizontal, 4)
+      .frame(minWidth: 16, minHeight: 16)
+      .background(Capsule().fill(Color.playolaRed))
+      .fixedSize()
   }
 }
 

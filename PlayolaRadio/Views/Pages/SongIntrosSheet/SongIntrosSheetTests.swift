@@ -17,7 +17,7 @@ import Testing
 @MainActor
 struct SongIntrosSheetTests {
 
-  private let song = LibrarySong.mockWith(
+  private let song = AudioBlock.mockWith(
     id: "song-1", title: "Cheat On Your Man", artist: "Bri Bagwell")
 
   private func noonUTC(_ year: Int, _ month: Int, _ day: Int) -> Date {

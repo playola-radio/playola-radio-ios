@@ -58,7 +58,7 @@ move its frames into the green Current App zone.
 | Frame | Node ID | Status |
 |---|---|---|
 | Broadcast | `f3K4Q0` | Shipped |
-| Library (Broadcast) | `FA8hb` | Retired: no entry point since the 3-tab IA; the page is deleted by `factory/ready/004-song-intros-from-music/` (song intros move to Music rows; add/remove awaits its own design) |
+| Library (Broadcast) | `FA8hb` | Retired: no entry point since the 3-tab IA; the page is deleted by `factory/done/004-song-intros-from-music/` (song intros move to Music rows; add/remove awaits its own design) |
 | Listeners (Broadcast) | `OQtHt` | Shipped (no permanent entry since the 3-tab IA; reached only from a Dashboard health item; its new home is split off for a later design) |
 | Profile (Broadcast) | `ZtByB` | Shipped |
 
@@ -236,8 +236,8 @@ Personal song history reached from a compact Your Library entry, with channel, s
 Multiple curator-recorded intros per song, uploaded to the main API's intros pipeline with
 on-device silence trim and adjustable cut points. Zone sits to the right of the rest of the app
 (x≈16200). Design folder: `factory/done/003-song-intro-uploads/` (Design.md, ApiContract.md,
-screenshots). All frames visually approved 2026-12-10. Built in #545 + #546, but unreachable
-until `factory/ready/004-song-intros-from-music/` adds the Music-row entry point.
+screenshots). All frames visually approved 2026-12-10. Built in #545 + #546, reached from the
+Music-row entry point added by `factory/done/004-song-intros-from-music/`.
 
 | Frame | Node ID | Status | Notes |
 |---|---|---|---|
@@ -258,13 +258,13 @@ until `factory/ready/004-song-intros-from-music/` adds the Music-row entry point
 Brings song intros back into reach after the 3-tab IA retired the Library page: every Station →
 Music song row (All Songs and each category) gets an "Intros" pill with a red count badge, which
 opens the 003 recorder (0 intros) or the Song Intros sheet (1+). Zone sits below the Song Intro
-Uploads zone (x≈16200, y≈1500). Design folder: `factory/ready/004-song-intros-from-music/`.
+Uploads zone (x≈16200, y≈1500). Design folder: `factory/done/004-song-intros-from-music/`.
 Layout C2 chosen 2026-12-17; the other explorations are kept on the canvas as Dropped.
 
 | Frame | Node ID | Status | Notes |
 |---|---|---|---|
-| Music · All Songs · Intros · With Counts | `oLVFi` | Proposed | "🎙 Intros" pill after the duration; red badge when the song has intros |
-| Music · All Songs · Intros · Counts Unavailable | `W6TLjP` | Proposed | Counts loading or failed: pills, no badges, no message |
+| Music · All Songs · Intros · With Counts | `oLVFi` | Implementing | "🎙 Intros" pill after the duration; red badge when the song has intros |
+| Music · All Songs · Intros · Counts Unavailable | `W6TLjP` | Implementing | Counts loading or failed: pills, no badges, no message |
 | A · Mic Circle | `hKalm` | Dropped | Bare mic didn't read as "record an intro" |
 | B · Inline Mic | `Hct4Y` | Dropped | Too easy to miss |
 | C · Intro Button | `ZtEFS` | Dropped | Singular "Intro" didn't match the count or the list it opens |

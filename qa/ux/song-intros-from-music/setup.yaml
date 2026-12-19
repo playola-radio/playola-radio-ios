@@ -1,0 +1,39 @@
+appId: fm.playola.playolaradio.staging
+---
+# Switch to broadcasting mode from the profile tab (forgotten on relaunch, so it is done here), then
+# open Station → Music → All Songs, the flow's first screen.
+- extendedWaitUntil:
+    visible: "Your Profile"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "Stay in the Loop?"
+    commands:
+      - tapOn: "No Thanks"
+- tapOn: "Your Profile"
+- extendedWaitUntil:
+    visible: "Switch to Broadcasting Mode"
+    timeout: 30000
+- tapOn: "Switch to Broadcasting Mode"
+- runFlow:
+    when:
+      visible: "Choose Station"
+    commands:
+      - tapOn:
+          text: ".+ - .+"
+          index: 0
+- extendedWaitUntil:
+    visible: "Station"
+    timeout: 30000
+- tapOn: "Station"
+- extendedWaitUntil:
+    visible: "Music"
+    timeout: 30000
+- tapOn: "Music"
+- extendedWaitUntil:
+    visible: "All Songs"
+    timeout: 30000
+- tapOn: "All Songs"
+- extendedWaitUntil:
+    visible: "Search songs"
+    timeout: 30000
