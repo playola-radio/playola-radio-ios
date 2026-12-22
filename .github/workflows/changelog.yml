@@ -6,9 +6,20 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Every workflow job has a timeout
+        run: |
+          ruby -ryaml -e '
+            missing = Dir[".github/workflows/*.{yml,yaml}"].flat_map do |file|
+              jobs = YAML.load_file(file, aliases: true)["jobs"] || {}
+              jobs.reject { |_, job| job["uses"] || job["timeout-minutes"] }.keys.map { |name| "#{file}: #{name}" }
+            end
+            abort("Add timeout-minutes to these jobs:\n" + missing.join("\n")) unless missing.empty?
+          '
 
       - name: Test the changelog script
         run: make test-scripts
