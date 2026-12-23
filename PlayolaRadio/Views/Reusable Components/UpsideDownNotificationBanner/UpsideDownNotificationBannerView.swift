@@ -3,6 +3,7 @@
 //  PlayolaRadio
 //
 
+import PostHog
 import SwiftUI
 
 struct UpsideDownNotificationBannerView: View {
@@ -11,7 +12,7 @@ struct UpsideDownNotificationBannerView: View {
   var body: some View {
     VStack(spacing: 0) {
       ForEach(model.visibleBanners) { banner in
-        bannerCard(banner)
+        bannerCard(banner).postHogMask()
           .transition(.move(edge: .top).combined(with: .opacity))
           .onAppear {
             AccessibilityNotification.Announcement(banner.accessibilityAnnouncement).post()

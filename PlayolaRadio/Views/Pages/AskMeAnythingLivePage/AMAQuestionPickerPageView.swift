@@ -3,6 +3,7 @@
 //  PlayolaRadio
 //
 
+import PostHog
 import SwiftUI
 
 struct AMAQuestionPickerPageView: View {
@@ -134,6 +135,10 @@ private struct AMAQuestionRow: View {
   let question: ListenerQuestion
 
   var body: some View {
+    unmaskedBody.postHogMask()
+  }
+
+  @ViewBuilder private var unmaskedBody: some View {
     VStack(alignment: .leading, spacing: 0) {
       header
       transcriptSection

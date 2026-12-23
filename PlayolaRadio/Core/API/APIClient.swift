@@ -54,6 +54,13 @@ struct APIClient: Sendable {
     RewardsProfile(totalTimeListenedMS: 0, totalMSAvailableForRewards: 0, accurateAsOfTime: Date())
   }
 
+  /// Fetches when the signed-in user's account was created
+  /// - Parameter jwtToken: The JWT token for authentication
+  /// - Returns: The account's creation date
+  var getAccountCreatedAt: @Sendable (_ jwtToken: String) async throws -> Date = { _ in
+    .distantPast
+  }
+
   /// Fetches the per-user client configuration (server-driven flags).
   /// - Parameter jwtToken: The JWT token for authentication
   /// - Returns: ClientConfig; absent fields fall back to conservative defaults

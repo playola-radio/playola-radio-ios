@@ -31,6 +31,9 @@ struct AnalyticsClient: Sendable {
   var setUserProperties:
     @Sendable (_ properties: [String: any MixpanelType & Sendable]) async -> Void
 
+  /// Start recording a PostHog session replay; it keeps recording until `reset`
+  var startSessionRecording: @Sendable () async -> Void
+
   // MARK: Session Management
 
   /// Start a new listening session for a station
@@ -144,12 +147,16 @@ extension AnalyticsClient: DependencyKey {
 
           // An undecodable token yields an empty id, which PostHog can't identify.
           guard !userId.isEmpty else { return }
-          PostHogSDK.shared.identify(userId)
+          @Shared(.auth) var auth: Auth
+          PostHogSDK.shared.identify(
+            userId,
+            userProperties: postHogPersonProperties(for: auth.currentUser, identifiedAs: userId))
         }
       },
       reset: {
         await MainActor.run {
           MixpanelHolder.shared().reset()
+          PostHogSDK.shared.stopSessionRecording()
           PostHogSDK.shared.reset()
         }
       },
@@ -159,6 +166,11 @@ extension AnalyticsClient: DependencyKey {
           MixpanelHolder.shared().people.set(properties: mixpanelProps)
           PostHogSDK.shared.setPersonProperties(
             userPropertiesToSet: properties.mapValues { $0 as Any })
+        }
+      },
+      startSessionRecording: {
+        await MainActor.run {
+          PostHogSDK.shared.startSessionRecording()
         }
       },
       startListeningSession: { station in
@@ -231,6 +243,18 @@ extension AnalyticsClient: DependencyKey {
   }
 }
 
+// MARK: - PostHog Person Properties
+
+extension AnalyticsClient {
+  /// PostHog stays pseudonymous: no name or email, only the account's role.
+  static func postHogPersonProperties(
+    for user: LoggedInUser?, identifiedAs userId: String
+  ) -> [String: String] {
+    guard let user, user.id == userId else { return [:] }
+    return ["role": user.role]
+  }
+}
+
 // MARK: - Test Implementation
 
 extension AnalyticsClient {
@@ -239,6 +263,7 @@ extension AnalyticsClient {
     identify: { _ in },
     reset: {},
     setUserProperties: { _ in },
+    startSessionRecording: {},
     startListeningSession: { _ in },
     endListeningSession: { _, _ in },
     pauseListeningSession: {},

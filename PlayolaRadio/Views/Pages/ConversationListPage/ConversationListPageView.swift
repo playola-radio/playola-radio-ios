@@ -3,6 +3,7 @@
 //  PlayolaRadio
 //
 
+import PostHog
 import SwiftUI
 
 struct ConversationListPageView: View {
@@ -83,6 +84,10 @@ struct ConversationRow: View {
   }
 
   var body: some View {
+    unmaskedBody.postHogMask()
+  }
+
+  @ViewBuilder private var unmaskedBody: some View {
     Button(action: onTap) {
       HStack(spacing: 12) {
         // Avatar with badge

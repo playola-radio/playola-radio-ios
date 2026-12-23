@@ -4,6 +4,7 @@
 //
 
 import Foundation
+import PostHog
 import SDWebImageSwiftUI
 import SwiftUI
 
@@ -28,6 +29,10 @@ struct AMAOpeningRowView: View {
   let data: AMAOpeningRowData
 
   var body: some View {
+    unmaskedBody.postHogMask()
+  }
+
+  @ViewBuilder private var unmaskedBody: some View {
     HStack(spacing: 12) {
       leading
       VStack(alignment: .leading, spacing: 2) {

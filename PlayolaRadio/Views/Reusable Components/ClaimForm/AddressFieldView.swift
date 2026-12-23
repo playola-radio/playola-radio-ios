@@ -3,6 +3,7 @@
 //  PlayolaRadio
 //
 
+import PostHog
 import SwiftUI
 
 struct AddressFieldView: View {
@@ -45,6 +46,7 @@ struct AddressFieldView: View {
     } label: {
       HStack(spacing: 8) {
         Text(address.stateValueText)
+          .postHogMask()
           .font(.custom(FontNames.Inter_400_Regular, size: 16))
           .foregroundColor(address.isStatePlaceholder ? .playolaTextTertiary : .playolaTextPrimary)
           .frame(maxWidth: .infinity, alignment: .leading)

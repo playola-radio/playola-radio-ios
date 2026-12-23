@@ -5,6 +5,7 @@
 //  Created by Claude on 1/15/26.
 //
 
+import PostHog
 import SwiftUI
 
 struct SupportPageView: View {
@@ -125,6 +126,10 @@ struct MessageBubble: View {
   let isFromCurrentUser: Bool
 
   var body: some View {
+    unmaskedBody.postHogMask()
+  }
+
+  @ViewBuilder private var unmaskedBody: some View {
     HStack {
       if isFromCurrentUser {
         Spacer(minLength: 60)

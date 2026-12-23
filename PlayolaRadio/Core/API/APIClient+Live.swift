@@ -145,6 +145,10 @@ private struct CreateShowResponse: Decodable, Sendable {
 
 private let sharedIsoDecoder = JSONDecoderWithIsoFull()
 
+private struct AccountCreation: Decodable, Sendable {
+  let createdAt: Date
+}
+
 func decodeRewardRedemptionResponse(_ data: Data) throws -> FulfillmentRequest {
   do {
     return try sharedIsoDecoder.decode(FulfillmentRequest.self, from: data)
@@ -464,6 +468,11 @@ extension APIClient: DependencyKey {
       },
       getRewardsProfile: { jwtToken in
         try await authenticatedGet(path: "/v1/rewards/users/me/profile", token: jwtToken)
+      },
+      getAccountCreatedAt: { jwtToken in
+        let account: AccountCreation = try await authenticatedGet(
+          path: "/v1/users/me", token: jwtToken)
+        return account.createdAt
       },
       getClientConfig: { jwtToken in
         try await authenticatedGet(path: "/v1/users/me/client-config", token: jwtToken)

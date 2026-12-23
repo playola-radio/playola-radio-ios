@@ -7,6 +7,7 @@
 
 import Dependencies
 import PlayolaPlayer
+import PostHog
 import SDWebImageSwiftUI
 import SwiftUI
 
@@ -204,6 +205,10 @@ struct StagingRowView: View {
   let item: any StagingItem
 
   var body: some View {
+    unmaskedBody.postHogMask()
+  }
+
+  @ViewBuilder private var unmaskedBody: some View {
     HStack(spacing: 12) {
       // Icon or album image
       if let imageUrl = item.albumImageUrl {

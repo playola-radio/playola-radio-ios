@@ -221,6 +221,7 @@ struct MainContainerTests {
 
     let mainContainerModel = withDependencies {
       $0.api.stubMainContainerRefreshes()
+      $0.date.now = Date(timeIntervalSince1970: 1_800_000_000)
       $0.api.getStations = { StationList.mocks }
       $0.api.getAirings = { _, _ in
         getAiringsCallCount.withValue { $0 += 1 }
@@ -1723,6 +1724,7 @@ extension MainContainerTests {
 
     let mainContainerModel = withDependencies {
       $0.api.stubMainContainerRefreshes()
+      $0.date.now = Date(timeIntervalSince1970: 1_800_000_000)
       $0.api.getStations = { StationList.mocks }
       $0.pushNotifications.registerForRemoteNotifications = {}
       $0.analytics.identify = { userId in identifiedIds.withValue { $0.append(userId) } }
@@ -1733,6 +1735,82 @@ extension MainContainerTests {
     await mainContainerModel.viewAppeared()
 
     expectNoDifference(identifiedIds.value, ["user-42"])
+  }
+
+  // MARK: - Session Replay Tests
+
+  @Test
+  func startSessionReplayIfNewAccountStartsRecordingInFirstWeek() async {
+    @Shared(.auth) var auth = Auth(jwt: "test-jwt")
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let recordingStarts = LockIsolated(0)
+
+    let mainContainerModel = withDependencies {
+      $0.date.now = now
+      $0.api.getAccountCreatedAt = { _ in now.addingTimeInterval(-6 * 24 * 60 * 60) }
+      $0.analytics.startSessionRecording = { recordingStarts.withValue { $0 += 1 } }
+    } operation: {
+      MainContainerModel()
+    }
+
+    await mainContainerModel.startSessionReplayIfNewAccount()
+
+    expectNoDifference(recordingStarts.value, 1)
+  }
+
+  @Test
+  func startSessionReplayIfNewAccountSkipsAccountsOlderThanAWeek() async {
+    @Shared(.auth) var auth = Auth(jwt: "test-jwt")
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let recordingStarts = LockIsolated(0)
+
+    let mainContainerModel = withDependencies {
+      $0.date.now = now
+      $0.api.getAccountCreatedAt = { _ in now.addingTimeInterval(-8 * 24 * 60 * 60) }
+      $0.analytics.startSessionRecording = { recordingStarts.withValue { $0 += 1 } }
+    } operation: {
+      MainContainerModel()
+    }
+
+    await mainContainerModel.startSessionReplayIfNewAccount()
+
+    expectNoDifference(recordingStarts.value, 0)
+  }
+
+  @Test
+  func startSessionReplayIfNewAccountSkipsSignedOutUsers() async {
+    @Shared(.auth) var auth = Auth()
+    let recordingStarts = LockIsolated(0)
+
+    let mainContainerModel = withDependencies {
+      $0.analytics.startSessionRecording = { recordingStarts.withValue { $0 += 1 } }
+    } operation: {
+      MainContainerModel()
+    }
+
+    await mainContainerModel.startSessionReplayIfNewAccount()
+
+    expectNoDifference(recordingStarts.value, 0)
+  }
+
+  @Test
+  func startSessionReplayIfNewAccountReportsFetchFailureWithoutRecording() async {
+    @Shared(.auth) var auth = Auth(jwt: "test-jwt")
+    let recordingStarts = LockIsolated(0)
+    let reportedTags = LockIsolated<[[String: String]]>([])
+
+    let mainContainerModel = withDependencies {
+      $0.api.getAccountCreatedAt = { _ in throw APIError.dataNotValid }
+      $0.analytics.startSessionRecording = { recordingStarts.withValue { $0 += 1 } }
+      $0.errorReporting.reportError = { _, tags in reportedTags.withValue { $0.append(tags) } }
+    } operation: {
+      MainContainerModel()
+    }
+
+    await mainContainerModel.startSessionReplayIfNewAccount()
+
+    expectNoDifference(recordingStarts.value, 0)
+    expectNoDifference(reportedTags.value.map { $0["endpoint"] }, ["getAccountCreatedAt"])
   }
 
   @Test

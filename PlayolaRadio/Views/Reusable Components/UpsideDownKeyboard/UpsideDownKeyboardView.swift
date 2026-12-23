@@ -3,6 +3,7 @@
 //  PlayolaRadio
 //
 
+import PostHog
 import SwiftUI
 import UIKit
 
@@ -12,6 +13,10 @@ struct UpsideDownKeyboardView: View {
   let model: UpsideDownKeyboardModel
 
   var body: some View {
+    unmaskedBody.postHogMask()
+  }
+
+  @ViewBuilder private var unmaskedBody: some View {
     GeometryReader { proxy in
       let width = proxy.size.width
       ZStack(alignment: .topLeading) {

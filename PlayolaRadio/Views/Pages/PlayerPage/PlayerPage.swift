@@ -6,6 +6,7 @@
 //
 
 import PlayolaPlayer
+import PostHog
 import SDWebImageSwiftUI
 import SwiftUI
 
@@ -259,6 +260,10 @@ private struct RelatedTextCard: View {
   let relatedText: RelatedText?
 
   var body: some View {
+    unmaskedBody.postHogMask()
+  }
+
+  @ViewBuilder private var unmaskedBody: some View {
     if let relatedText {
       VStack(alignment: .leading, spacing: 16) {
         Text(relatedText.title)

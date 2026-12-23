@@ -3,6 +3,7 @@
 //  PlayolaRadio
 //
 
+import PostHog
 import SDWebImageSwiftUI
 import SwiftUI
 
@@ -39,6 +40,7 @@ struct AMAAnswerQuestionPageView: View {
   private var header: some View {
     ZStack {
       Text(model.navigationTitle)
+        .postHogMask()
         .font(.custom(FontNames.Inter_600_SemiBold, size: 17))
 
       HStack {
@@ -67,7 +69,7 @@ struct AMAAnswerQuestionPageView: View {
       Text(model.questionSectionTitle)
         .font(.custom(FontNames.Inter_600_SemiBold, size: 12))
         .foregroundStyle(Color.playolaTextSecondary)
-      questionCard
+      questionCard.postHogMask()
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(.horizontal, 16)

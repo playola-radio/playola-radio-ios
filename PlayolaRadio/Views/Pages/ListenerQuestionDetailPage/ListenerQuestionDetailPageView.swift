@@ -3,6 +3,7 @@
 //  PlayolaRadio
 //
 
+import PostHog
 import SDWebImageSwiftUI
 import SwiftUI
 
@@ -17,7 +18,7 @@ struct ListenerQuestionDetailPageView: View {
 
       ScrollView {
         VStack(spacing: 24) {
-          questionSection
+          questionSection.postHogMask()
           responseSection
         }
         .padding(.horizontal, 16)
