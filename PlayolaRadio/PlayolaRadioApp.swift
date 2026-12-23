@@ -125,8 +125,12 @@ class AppDelegate: NSObject, UIApplicationDelegate, @preconcurrency UNUserNotifi
     config.logs.serviceName = "playola-radio-ios"
     config.logs.environment = Config.shared.environment.rawValue
     PostHogSDK.shared.setup(config)
-    // Staging and production share one PostHog project; this keeps them apart in reports.
-    PostHogSDK.shared.register(["environment": Config.shared.environment.rawValue])
+    // Staging and production share one PostHog project; `environment` keeps them apart in
+    // reports. `$geoip_disable` stops PostHog guessing a location from the IP address.
+    PostHogSDK.shared.register([
+      "environment": Config.shared.environment.rawValue,
+      "$geoip_disable": true,
+    ])
     PostHogSDK.shared.logger?.info("app launched")
   }
 
