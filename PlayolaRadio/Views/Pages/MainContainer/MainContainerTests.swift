@@ -1814,6 +1814,33 @@ extension MainContainerTests {
   }
 
   @Test
+  func startSessionReplayIfNewAccountDoesNotStartAfterSignOut() async {
+    @Shared(.auth) var auth = Auth(jwt: "test-jwt")
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let recordingStarts = LockIsolated(0)
+    let player = StationPlayer(
+      playolaStationPlayer: SpyPlayolaStationPlayer(),
+      audioSessionCoordinator: AudioSessionCoordinator(session: SpyAudioSession()))
+
+    let mainContainerModel = withDependencies {
+      $0.date.now = now
+      $0.stationPlayer = player
+      $0.nowPlayingUpdater = NowPlayingUpdater(stationPlayer: player)
+      $0.api.getAccountCreatedAt = { _ in
+        await AuthService.shared.signOut()
+        return now.addingTimeInterval(-6 * 24 * 60 * 60)
+      }
+      $0.analytics.startSessionRecording = { recordingStarts.withValue { $0 += 1 } }
+    } operation: {
+      MainContainerModel()
+    }
+
+    await mainContainerModel.startSessionReplayIfNewAccount()
+
+    expectNoDifference(recordingStarts.value, 0)
+  }
+
+  @Test
   func fetchBroadcasterStatusSetsIsBroadcasterUserProperty() async {
     @Shared(.auth) var auth = Auth(jwt: "test-jwt")
     let isBroadcasterValues = LockIsolated<[Bool?]>([])

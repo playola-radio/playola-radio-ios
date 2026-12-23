@@ -32,6 +32,29 @@ struct AuthServiceTests {
     expectNoDifference(calls, ["reset"])
   }
 
+  @Test
+  func signOutClearsAuthBeforeResettingAnalytics() async {
+    @Shared(.auth) var auth = Auth(jwt: "test-jwt")
+    let authLoggedInAtReset = LockIsolated<Bool?>(nil)
+    let player = StationPlayer(
+      playolaStationPlayer: SpyPlayolaStationPlayer(),
+      audioSessionCoordinator: AudioSessionCoordinator(session: SpyAudioSession()))
+
+    await withDependencies {
+      $0.analytics.reset = {
+        @Shared(.auth) var currentAuth: Auth
+        let isLoggedIn = currentAuth.isLoggedIn
+        authLoggedInAtReset.withValue { $0 = isLoggedIn }
+      }
+      $0.stationPlayer = player
+      $0.nowPlayingUpdater = NowPlayingUpdater(stationPlayer: player)
+    } operation: {
+      await AuthService.shared.signOut()
+    }
+
+    expectNoDifference(authLoggedInAtReset.value, false)
+  }
+
   private func analyticsCallsDuringSignOut() async -> [String] {
     let calls = LockIsolated<[String]>([])
     let player = StationPlayer(

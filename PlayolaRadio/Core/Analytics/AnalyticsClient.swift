@@ -170,6 +170,8 @@ extension AnalyticsClient: DependencyKey {
       },
       startSessionRecording: {
         await MainActor.run {
+          @Shared(.auth) var auth: Auth
+          guard auth.isLoggedIn else { return }
           PostHogSDK.shared.startSessionRecording()
         }
       },
