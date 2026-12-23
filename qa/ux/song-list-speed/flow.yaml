@@ -11,15 +11,6 @@ appId: fm.playola.playolaradio.staging
     timeout: 4000
     optional: true
 - assertNotVisible: "Pause .+"
-- swipe:
-    direction: UP
-    duration: 300
-- swipe:
-    direction: UP
-    duration: 300
-- swipe:
-    direction: UP
-    duration: 300
-- swipe:
-    direction: DOWN
-    duration: 300
+- scroll
+- scroll
+- scroll
