@@ -85,7 +85,6 @@ private enum MixpanelHolder {
       token: Config.shared.mixpanelToken,
       trackAutomaticEvents: false
     )
-    created.useIPAddressForGeoLocation = false
     instance = created
     return created
   }
