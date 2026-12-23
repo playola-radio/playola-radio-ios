@@ -67,6 +67,24 @@ struct MusicLibraryPageTests {
     expectNoDifference(model.categories.map(\.id), ["3", "1"])
   }
 
+  @Test func viewReappearingDoesNotRefetchLoadedCategories() async {
+    @Shared(.auth) var auth = Auth(jwt: "test-jwt")
+    let fetchCount = LockIsolated(0)
+
+    let model = await makeModel {
+      $0.api.getStationCategories = { _, _ in
+        fetchCount.withValue { $0 += 1 }
+        return [
+          .mockWith(
+            id: "1", name: "Americana", audioBlockType: .song, audioBlocks: [.mockWith(id: "a")])
+        ]
+      }
+    }
+    await model.viewAppeared()
+
+    expectNoDifference(fetchCount.value, 1)
+  }
+
   @Test func filtersOutEmptyCategories() async {
     @Shared(.auth) var auth = Auth(jwt: "test-jwt")
 

@@ -1,0 +1,25 @@
+appId: fm.playola.playolaradio.staging
+---
+# One tap opens All Songs. No preview should start on its own, and the list should open and scroll
+# without stalling.
+- tapOn: "All Songs"
+- extendedWaitUntil:
+    visible: "Search songs"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "Pause .+"
+    timeout: 4000
+    optional: true
+- assertNotVisible: "Pause .+"
+- swipe:
+    direction: UP
+    duration: 300
+- swipe:
+    direction: UP
+    duration: 300
+- swipe:
+    direction: UP
+    duration: 300
+- swipe:
+    direction: DOWN
+    duration: 300

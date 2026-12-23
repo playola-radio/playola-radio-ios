@@ -35,6 +35,7 @@ class MusicCategoryDetailPageModel: ViewModel {
     let preview = SongPreviewPlayer()
     self.preview = preview
     super.init()
+    refreshDisplayedSongs()
     preview.onPlaybackError = { [weak self] message in
       self?.presentedAlert = .audioPlaybackError(message)
     }
@@ -54,8 +55,14 @@ class MusicCategoryDetailPageModel: ViewModel {
   let songs: IdentifiedArrayOf<AudioBlock>
   let preview: SongPreviewPlayer
 
-  var sortMode: SortMode = .title
-  var searchText: String = ""
+  var sortMode: SortMode = .title {
+    didSet { refreshDisplayedSongs() }
+  }
+  var searchText: String = "" {
+    didSet { refreshDisplayedSongs() }
+  }
+  private(set) var displayedSongs: IdentifiedArrayOf<AudioBlock> = []
+  private(set) var availableSectionLetters: [String] = []
   var presentedAlert: PlayolaAlert?
   /// Intros recorded per song (`AudioBlock.id`). Empty means unknown: still loading, or failed.
   var songIntroCounts: [String: Int] = [:]
@@ -73,29 +80,6 @@ class MusicCategoryDetailPageModel: ViewModel {
   }
 
   var clearButtonOpacity: Double { isSearching ? 1 : 0 }
-
-  var displayedSongs: IdentifiedArrayOf<AudioBlock> {
-    switch sortMode {
-    case .title:
-      return IdentifiedArray(
-        uniqueElements: filteredSongs.sorted {
-          $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending
-        })
-    case .artist:
-      return IdentifiedArray(
-        uniqueElements: filteredSongs.sorted {
-          let byArtist = $0.artist.localizedCaseInsensitiveCompare($1.artist)
-          if byArtist == .orderedSame {
-            return $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending
-          }
-          return byArtist == .orderedAscending
-        })
-    }
-  }
-
-  var availableSectionLetters: [String] {
-    Set(displayedSongs.compactMap { sortKey(for: $0).first?.uppercased() }).sorted()
-  }
 
   var showsEmptyState: Bool { displayedSongs.isEmpty }
   var emptyStateOpacity: Double { showsEmptyState ? 1 : 0 }
@@ -307,14 +291,33 @@ class MusicCategoryDetailPageModel: ViewModel {
 
   // MARK: - Private Helpers
 
-  private var filteredSongs: IdentifiedArrayOf<AudioBlock> {
+  private func refreshDisplayedSongs() {
+    let sorted = filteredSongs().sorted(by: sortsBefore)
+    displayedSongs = IdentifiedArray(uniqueElements: sorted)
+    availableSectionLetters = Set(sorted.compactMap { sortKey(for: $0).first?.uppercased() })
+      .sorted()
+  }
+
+  private func filteredSongs() -> [AudioBlock] {
     let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !query.isEmpty else { return songs }
-    return IdentifiedArray(
-      uniqueElements: songs.filter {
-        $0.title.localizedCaseInsensitiveContains(query)
-          || $0.artist.localizedCaseInsensitiveContains(query)
-      })
+    guard !query.isEmpty else { return Array(songs) }
+    return songs.filter {
+      $0.title.localizedCaseInsensitiveContains(query)
+        || $0.artist.localizedCaseInsensitiveContains(query)
+    }
+  }
+
+  private func sortsBefore(_ lhs: AudioBlock, _ rhs: AudioBlock) -> Bool {
+    switch sortMode {
+    case .title:
+      return lhs.title.localizedCaseInsensitiveCompare(rhs.title) == .orderedAscending
+    case .artist:
+      let byArtist = lhs.artist.localizedCaseInsensitiveCompare(rhs.artist)
+      if byArtist == .orderedSame {
+        return lhs.title.localizedCaseInsensitiveCompare(rhs.title) == .orderedAscending
+      }
+      return byArtist == .orderedAscending
+    }
   }
 
   private func presentRecorder(for block: AudioBlock) {
