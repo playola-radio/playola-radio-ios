@@ -355,7 +355,8 @@ private func authenticatedPostVoid(
     headers: headers
   )
   .validate(statusCode: 200..<300)
-  .serializingData()
+  // The body is ignored, so any 2xx counts as success even when empty (e.g. 202 Accepted).
+  .serializingData(emptyResponseCodes: Set(200..<300))
   .value
 }
 
