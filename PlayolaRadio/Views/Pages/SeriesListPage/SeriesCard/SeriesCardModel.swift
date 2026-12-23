@@ -13,6 +13,7 @@ import SwiftUI
 class SeriesCardModel: ViewModel {
   @ObservationIgnored @Shared(.auth) var auth
   @ObservationIgnored @Dependency(\.api) var api
+  @ObservationIgnored @Dependency(\.analytics) var analytics
 
   let showWithAirings: ShowWithAirings
   var subscriptionStatus: SubscriptionStatus
@@ -36,6 +37,8 @@ class SeriesCardModel: ViewModel {
     do {
       _ = try await api.subscribeToStationNotifications(jwt, stationId)
       subscriptionStatus = .subscribed
+      await analytics.track(
+        .stationNotificationsSubscribed(stationId: stationId, source: "series_card"))
     } catch {
       presentedAlert = .subscribeErrorAlert
     }

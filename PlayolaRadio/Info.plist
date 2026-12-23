@@ -35,6 +35,10 @@
 	<string>$(LOCAL_API_URL)</string>
 	<key>MIXPANEL_TOKEN</key>
 	<string>$(MIXPANEL_TOKEN)</string>
+	<key>POSTHOG_HOST</key>
+	<string>https://us.i.posthog.com</string>
+	<key>POSTHOG_PROJECT_TOKEN</key>
+	<string>phc_roCsFaduPqvMx6LHEV7UFb7eg9caVqZUT7dudLwMcek3</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>

@@ -1026,4 +1026,24 @@ struct SupportPageTests {
 
     expectNoDifference(model.sendButtonAccessibilityLabel, "Send message")
   }
+
+  @Test
+  func sendMessageTracksSupportMessageSent() async {
+    @Shared(.auth) var auth = Auth(jwt: "test-jwt")
+    let capturedEvents = LockIsolated<[AnalyticsEvent]>([])
+    let sentMessage = makeMessage(
+      id: "msg-1", conversationId: "conv-1", senderId: "user-1", text: "Hi")
+    let model = withDependencies {
+      $0.api.sendConversationMessage = { _, _, _ in sentMessage }
+      $0.analytics.track = { event in capturedEvents.withValue { $0.append(event) } }
+    } operation: {
+      SupportPageModel()
+    }
+    model.conversation = makeConversation(id: "conv-1")
+    model.newMessage = "Hi"
+
+    await model.sendMessage()
+
+    expectNoDifference(capturedEvents.value, [.supportMessageSent(source: "support_page")])
+  }
 }

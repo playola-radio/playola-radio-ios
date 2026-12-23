@@ -98,6 +98,12 @@ enum AnalyticsEvent: Equatable {
   case ratingPromptNotEnjoying
   case ratingPromptDismissed
   case feedbackSheetPresented
+
+  // MARK: Listener Engagement
+  case listenerQuestionSubmitted(stationId: String)
+  case supportMessageSent(source: String)
+  case stationNotificationsSubscribed(stationId: String, source: String)
+  case stationNotificationsUnsubscribed(stationId: String, source: String)
 }
 
 // MARK: - Event Properties
@@ -157,6 +163,10 @@ extension AnalyticsEvent {
     case .presetRemoved: return "Preset Removed"
     case .presetMoved: return "Preset Moved"
     case .presetTileTapped: return "Preset Tile Tapped"
+    case .listenerQuestionSubmitted: return "Listener Question Submitted"
+    case .supportMessageSent: return "Support Message Sent"
+    case .stationNotificationsSubscribed: return "Station Notifications Subscribed"
+    case .stationNotificationsUnsubscribed: return "Station Notifications Unsubscribed"
     }
   }
 
@@ -394,6 +404,16 @@ extension AnalyticsEvent {
     case .ratingPromptEnjoying, .ratingPromptNotEnjoying, .ratingPromptDismissed,
       .feedbackSheetPresented:
       return [:]
+
+    case .listenerQuestionSubmitted(let stationId):
+      return ["station_id": stationId]
+
+    case .supportMessageSent(let source):
+      return ["source": source]
+
+    case .stationNotificationsSubscribed(let stationId, let source),
+      .stationNotificationsUnsubscribed(let stationId, let source):
+      return ["station_id": stationId, "source": source]
     }
   }
 }

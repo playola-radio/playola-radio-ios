@@ -12,6 +12,7 @@ import SwiftUI
 class SupportPageModel: ViewModel {
   @ObservationIgnored @Shared(.auth) var auth
   @ObservationIgnored @Dependency(\.api) var api
+  @ObservationIgnored @Dependency(\.analytics) var analytics
   @ObservationIgnored @Dependency(\.pushNotifications) var pushNotifications
   @ObservationIgnored @Dependency(\.toast) var toast
   @ObservationIgnored @Dependency(\.errorReporting) var errorReporting
@@ -114,6 +115,7 @@ class SupportPageModel: ViewModel {
       if !messages.contains(where: { $0.id == message.id }) {
         messages.append(message)
       }
+      await analytics.track(.supportMessageSent(source: "support_page"))
     } catch {
       if newMessage.isEmpty {
         newMessage = messageText

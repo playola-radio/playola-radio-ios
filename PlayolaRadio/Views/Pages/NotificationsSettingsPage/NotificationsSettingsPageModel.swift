@@ -55,6 +55,7 @@ class NotificationsSettingsPageModel: ViewModel {
   @ObservationIgnored @Shared(.mainContainerNavigationCoordinator)
   var mainContainerNavigationCoordinator
   @ObservationIgnored @Dependency(\.api) var api
+  @ObservationIgnored @Dependency(\.analytics) var analytics
   @ObservationIgnored @Dependency(\.errorReporting) var errorReporting
 
   var presentedAlert: PlayolaAlert?
@@ -164,8 +165,12 @@ class NotificationsSettingsPageModel: ViewModel {
     do {
       if currentlySubscribed {
         _ = try await api.unsubscribeFromStationNotifications(jwt, stationId)
+        await analytics.track(
+          .stationNotificationsUnsubscribed(stationId: stationId, source: "settings"))
       } else {
         _ = try await api.subscribeToStationNotifications(jwt, stationId)
+        await analytics.track(
+          .stationNotificationsSubscribed(stationId: stationId, source: "settings"))
       }
       await loadSubscriptions()
     } catch {
@@ -191,8 +196,12 @@ class NotificationsSettingsPageModel: ViewModel {
       for item in items where item.isSubscribed != shouldSubscribe {
         if shouldSubscribe {
           _ = try await api.subscribeToStationNotifications(jwt, item.station.id)
+          await analytics.track(
+            .stationNotificationsSubscribed(stationId: item.station.id, source: "settings_all"))
         } else {
           _ = try await api.unsubscribeFromStationNotifications(jwt, item.station.id)
+          await analytics.track(
+            .stationNotificationsUnsubscribed(stationId: item.station.id, source: "settings_all"))
         }
       }
       await loadSubscriptions()
