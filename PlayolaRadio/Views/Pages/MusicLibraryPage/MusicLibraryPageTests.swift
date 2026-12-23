@@ -85,6 +85,25 @@ struct MusicLibraryPageTests {
     expectNoDifference(fetchCount.value, 1)
   }
 
+  @Test func viewReappearingRetriesAfterFailedLoad() async {
+    @Shared(.auth) var auth = Auth(jwt: "test-jwt")
+    let shouldFail = LockIsolated(true)
+
+    let model = await makeModel {
+      $0.api.getStationCategories = { _, _ in
+        if shouldFail.value { throw URLError(.notConnectedToInternet) }
+        return [
+          .mockWith(
+            id: "1", name: "Americana", audioBlockType: .song, audioBlocks: [.mockWith(id: "a")])
+        ]
+      }
+    }
+    shouldFail.setValue(false)
+    await model.viewAppeared()
+
+    expectNoDifference(model.categories.map(\.id), ["1"])
+  }
+
   @Test func filtersOutEmptyCategories() async {
     @Shared(.auth) var auth = Auth(jwt: "test-jwt")
 

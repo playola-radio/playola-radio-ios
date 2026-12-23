@@ -56,10 +56,16 @@ class MusicCategoryDetailPageModel: ViewModel {
   let preview: SongPreviewPlayer
 
   var sortMode: SortMode = .title {
-    didSet { refreshDisplayedSongs() }
+    didSet {
+      guard sortMode != oldValue else { return }
+      refreshDisplayedSongs()
+    }
   }
   var searchText: String = "" {
-    didSet { refreshDisplayedSongs() }
+    didSet {
+      guard searchText != oldValue else { return }
+      refreshDisplayedSongs()
+    }
   }
   private(set) var displayedSongs: IdentifiedArrayOf<AudioBlock> = []
   private(set) var availableSectionLetters: [String] = []
@@ -292,32 +298,23 @@ class MusicCategoryDetailPageModel: ViewModel {
   // MARK: - Private Helpers
 
   private func refreshDisplayedSongs() {
-    let sorted = filteredSongs().sorted(by: sortsBefore)
+    let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+    let matches =
+      query.isEmpty
+      ? Array(songs)
+      : songs.filter {
+        $0.title.localizedCaseInsensitiveContains(query)
+          || $0.artist.localizedCaseInsensitiveContains(query)
+      }
+    let sorted = matches.sorted { lhs, rhs in
+      let primary = sortKey(for: lhs).localizedCaseInsensitiveCompare(sortKey(for: rhs))
+      if primary != .orderedSame { return primary == .orderedAscending }
+      return sortMode == .artist
+        && lhs.title.localizedCaseInsensitiveCompare(rhs.title) == .orderedAscending
+    }
     displayedSongs = IdentifiedArray(uniqueElements: sorted)
     availableSectionLetters = Set(sorted.compactMap { sortKey(for: $0).first?.uppercased() })
       .sorted()
-  }
-
-  private func filteredSongs() -> [AudioBlock] {
-    let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !query.isEmpty else { return Array(songs) }
-    return songs.filter {
-      $0.title.localizedCaseInsensitiveContains(query)
-        || $0.artist.localizedCaseInsensitiveContains(query)
-    }
-  }
-
-  private func sortsBefore(_ lhs: AudioBlock, _ rhs: AudioBlock) -> Bool {
-    switch sortMode {
-    case .title:
-      return lhs.title.localizedCaseInsensitiveCompare(rhs.title) == .orderedAscending
-    case .artist:
-      let byArtist = lhs.artist.localizedCaseInsensitiveCompare(rhs.artist)
-      if byArtist == .orderedSame {
-        return lhs.title.localizedCaseInsensitiveCompare(rhs.title) == .orderedAscending
-      }
-      return byArtist == .orderedAscending
-    }
   }
 
   private func presentRecorder(for block: AudioBlock) {
