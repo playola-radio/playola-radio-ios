@@ -8,6 +8,7 @@
 import Dependencies
 import GoogleSignIn
 import GoogleSignInSwift
+import PostHog
 import SDWebImage
 import SDWebImageSVGCoder
 import Sharing
@@ -92,12 +93,41 @@ class AppDelegate: NSObject, UIApplicationDelegate, @preconcurrency UNUserNotifi
       }
     #endif
 
+    if !isRunningTests && !isScreenshotMode {
+      setUpPostHog()
+    }
+
     UNUserNotificationCenter.current().delegate = self
     upsideDownKeyboard.start()
     if !isRunningTests && !isScreenshotMode {
       Task { await appleAdsAttribution.sendIfNeeded() }
     }
     return true
+  }
+
+  private func setUpPostHog() {
+    guard let projectToken = Config.shared.postHogProjectToken else {
+      assertionFailure(
+        "POSTHOG_PROJECT_TOKEN variable required by PostHog is missing or un-configured, "
+          + "this causes events to be silently missed. "
+          + "This error stops appearing once POSTHOG_PROJECT_TOKEN is configured")
+      return
+    }
+    guard let host = Config.shared.postHogHost else {
+      assertionFailure(
+        "POSTHOG_HOST variable required by PostHog is missing or un-configured, "
+          + "this causes events to be silently missed. "
+          + "This error stops appearing once POSTHOG_HOST is configured")
+      return
+    }
+    let config = PostHogConfig(projectToken: projectToken, host: host)
+    // Crashes and uncaught NSExceptions are sent as `$exception` events on the next launch.
+    config.errorTrackingConfig.autoCapture = true
+    // Logs carry only the lines written with `PostHogSDK.shared.logger`.
+    config.logs.serviceName = "playola-radio-ios"
+    config.logs.environment = Config.shared.environment.rawValue
+    PostHogSDK.shared.setup(config)
+    PostHogSDK.shared.logger?.info("app launched")
   }
 
   func application(

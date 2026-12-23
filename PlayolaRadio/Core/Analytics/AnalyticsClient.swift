@@ -9,6 +9,7 @@ import Dependencies
 import DependenciesMacros
 import Foundation
 @preconcurrency import Mixpanel
+@preconcurrency import PostHog
 import Sharing
 
 // MARK: - Analytics Client Dependency
@@ -90,6 +91,24 @@ private enum MixpanelHolder {
   }
 }
 
+// MARK: - PostHog Logs
+
+/// Writes a PostHog log line for the failures worth searching. Error text stays out: it can
+/// carry PII.
+@MainActor
+private func writePostHogLog(for event: AnalyticsEvent) {
+  switch event {
+  case .playbackError(let station, _, let renderBackend):
+    PostHogSDK.shared.logger?.error(
+      "playback failed",
+      attributes: ["station_id": station.id, "render_backend": renderBackend ?? "url_stream"])
+  case .signInFailed(let method, _):
+    PostHogSDK.shared.logger?.warn("sign in failed", attributes: ["method": method.rawValue])
+  default:
+    break
+  }
+}
+
 // MARK: - Live Implementation
 
 extension AnalyticsClient: DependencyKey {
@@ -109,22 +128,41 @@ extension AnalyticsClient: DependencyKey {
             event: event.name,
             properties: properties
           )
+
+          // PostHog attributes events itself, and `error` is free text that can carry PII.
+          var postHogProperties: [String: Any] = event.properties.mapValues { $0 as Any }
+          postHogProperties["user_id"] = nil
+          postHogProperties["error"] = nil
+          PostHogSDK.shared.capture(event.name, properties: postHogProperties)
+          writePostHogLog(for: event)
         }
       },
       identify: { userId in
         await MainActor.run {
           MixpanelHolder.shared().identify(distinctId: userId)
+
+          // An undecodable token yields an empty id, which PostHog can't identify.
+          guard !userId.isEmpty else { return }
+          @Shared(.auth) var auth: Auth
+          var personProperties: [String: Any] = [:]
+          if let user = auth.currentUser, user.id == userId {
+            personProperties = ["email": user.email, "name": user.fullName, "role": user.role]
+          }
+          PostHogSDK.shared.identify(userId, userProperties: personProperties)
         }
       },
       reset: {
         await MainActor.run {
           MixpanelHolder.shared().reset()
+          PostHogSDK.shared.reset()
         }
       },
       setUserProperties: { properties in
         await MainActor.run {
           let mixpanelProps: [String: any MixpanelType] = properties.mapValues { $0 }
           MixpanelHolder.shared().people.set(properties: mixpanelProps)
+          PostHogSDK.shared.setPersonProperties(
+            userPropertiesToSet: properties.mapValues { $0 as Any })
         }
       },
       startListeningSession: { station in

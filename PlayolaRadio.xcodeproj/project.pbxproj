@@ -91,6 +91,8 @@
 		37BCC67C3543B124A9EDB4C8 /* GiveawayWinnerPendingPushTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3809555E7296131D612667B9 /* GiveawayWinnerPendingPushTests.swift */; };
 		45C15A64DBFAC157AF8EBA65 /* GiveawayCongratsSheetModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2261DEC52F41A8CC973B73FF /* GiveawayCongratsSheetModelTests.swift */; };
 		4F0799748F9B6F6C03B34E06 /* FRadioPlayer in Frameworks */ = {isa = PBXBuildFile; productRef = 8A2626DA6E1408E57A38509F /* FRadioPlayer */; };
+		A7C10F0B2E9D4C6A81F3B001 /* PostHog in Frameworks */ = {isa = PBXBuildFile; productRef = A7C10F0B2E9D4C6A81F3B003 /* PostHog */; };
+		A7C10F0B2E9D4C6A81F3B002 /* PostHog in Frameworks */ = {isa = PBXBuildFile; productRef = A7C10F0B2E9D4C6A81F3B004 /* PostHog */; };
 		51CBBA46B5E06C646C37BD3A /* GiveawayWinnerPendingPush.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70C547ECE1FDB131CE832D3D /* GiveawayWinnerPendingPush.swift */; };
 		5713A17100000000000000A1 /* ProgrammingHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5713A17100000000000000A3 /* ProgrammingHealth.swift */; };
 		5713A17100000000000000A2 /* ProgrammingHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5713A17100000000000000A3 /* ProgrammingHealth.swift */; };
@@ -1334,6 +1336,7 @@
 				D334827A2F9B1A83002CAC52 /* Sentry in Frameworks */,
 				FFC4AC782A480E2C45DFBA9C /* FRadioPlayer in Frameworks */,
 				D062C26394998D3920B68588 /* CasePaths in Frameworks */,
+				A7C10F0B2E9D4C6A81F3B002 /* PostHog in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1356,6 +1359,7 @@
 				F35D444BFD44486391C161D6 /* Sentry in Frameworks */,
 				4F0799748F9B6F6C03B34E06 /* FRadioPlayer in Frameworks */,
 				6225CB344818620AF58D5319 /* CasePaths in Frameworks */,
+				A7C10F0B2E9D4C6A81F3B001 /* PostHog in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2787,6 +2791,7 @@
 				D3916A6D2ECD231E00CAAD50 /* Sharing */,
 				33C7DB3D3801D1C1C337B26D /* FRadioPlayer */,
 				E244AC3209AB45939EA1379B /* CasePaths */,
+				A7C10F0B2E9D4C6A81F3B004 /* PostHog */,
 			);
 			productName = PlayolaRadio;
 			productReference = D30F00B32E8592F0007BCC73 /* PlayolaRadio Staging.app */;
@@ -2822,6 +2827,7 @@
 				0B6E1320AC744E9FAEC2F50F /* Sentry */,
 				8A2626DA6E1408E57A38509F /* FRadioPlayer */,
 				8FD787399FBA22CAEDB712C4 /* CasePaths */,
+				A7C10F0B2E9D4C6A81F3B003 /* PostHog */,
 			);
 			productName = PlayolaRadio;
 			productReference = D3536A012BFA4F49006942D6 /* PlayolaRadio.app */;
@@ -2888,6 +2894,7 @@
 				D3FF74D32FA7CA760052D500 /* XCRemoteSwiftPackageReference "swift-custom-dump" */,
 				8B03CEBE291D349145DDF2E4 /* XCRemoteSwiftPackageReference "swift-case-paths" */,
 				7B24CB53D9EC3E684596F625 /* XCLocalSwiftPackageReference "LocalPackages/FRadioPlayer" */,
+				A7C10F0B2E9D4C6A81F3B005 /* XCRemoteSwiftPackageReference "posthog-ios" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = D3536A022BFA4F49006942D6 /* Products */;
@@ -4485,6 +4492,14 @@
 				minimumVersion = 1.10.0;
 			};
 		};
+		A7C10F0B2E9D4C6A81F3B005 /* XCRemoteSwiftPackageReference "posthog-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/PostHog/posthog-ios.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 4.0.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -4645,6 +4660,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 8B03CEBE291D349145DDF2E4 /* XCRemoteSwiftPackageReference "swift-case-paths" */;
 			productName = CasePaths;
+		};
+		A7C10F0B2E9D4C6A81F3B003 /* PostHog */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A7C10F0B2E9D4C6A81F3B005 /* XCRemoteSwiftPackageReference "posthog-ios" */;
+			productName = PostHog;
+		};
+		A7C10F0B2E9D4C6A81F3B004 /* PostHog */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A7C10F0B2E9D4C6A81F3B005 /* XCRemoteSwiftPackageReference "posthog-ios" */;
+			productName = PostHog;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

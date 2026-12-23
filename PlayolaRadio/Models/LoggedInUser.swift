@@ -225,6 +225,10 @@ class AuthService: @unchecked Sendable {
       try? await api.unregisterDevice(jwt, deviceId)
     }
 
+    // Before reset, so the event still belongs to the user who is leaving.
+    if auth.isLoggedIn {
+      await analytics.track(.signedOut)
+    }
     await analytics.reset()
 
     $auth.withLock { $0 = Auth() }
