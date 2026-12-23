@@ -66,7 +66,7 @@ class BreakersLibraryPageModel: ViewModel {
   // MARK: - Private Helpers
 
   private func loadCategories() async {
-    guard let token = auth.jwt else { return }
+    guard categories.isEmpty, let token = auth.jwt else { return }
     isLoading = true
     defer { isLoading = false }
     do {
