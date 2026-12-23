@@ -245,10 +245,6 @@ struct ListenerQuestionRow: View {
   }
 
   var body: some View {
-    unmaskedBody.postHogMask()
-  }
-
-  @ViewBuilder private var unmaskedBody: some View {
     VStack(alignment: .leading, spacing: 0) {
       // Header with listener info
       HStack(spacing: 12) {
@@ -320,6 +316,7 @@ struct ListenerQuestionRow: View {
     .onTapGesture {
       onRowTapped()
     }
+    .postHogMask()
   }
 
   // MARK: - Subviews

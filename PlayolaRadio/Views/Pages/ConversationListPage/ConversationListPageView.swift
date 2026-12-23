@@ -84,10 +84,6 @@ struct ConversationRow: View {
   }
 
   var body: some View {
-    unmaskedBody.postHogMask()
-  }
-
-  @ViewBuilder private var unmaskedBody: some View {
     Button(action: onTap) {
       HStack(spacing: 12) {
         // Avatar with badge
@@ -149,6 +145,7 @@ struct ConversationRow: View {
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
+    .postHogMask()
   }
 
   private func formatTime(_ date: Date) -> String {

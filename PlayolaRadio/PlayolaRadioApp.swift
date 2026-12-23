@@ -126,7 +126,6 @@ class AppDelegate: NSObject, UIApplicationDelegate, @preconcurrency UNUserNotifi
     config.logs.environment = Config.shared.environment.rawValue
     // Replay stays off until MainContainerModel starts it for an account in its first week.
     // Network telemetry is off because request URLs can carry search text.
-    config.sessionReplay = false
     config.sessionReplayConfig.captureNetworkTelemetry = false
     PostHogSDK.shared.setup(config)
     // Staging and production share one PostHog project; `environment` keeps them apart in

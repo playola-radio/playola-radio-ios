@@ -135,10 +135,6 @@ private struct AMAQuestionRow: View {
   let question: ListenerQuestion
 
   var body: some View {
-    unmaskedBody.postHogMask()
-  }
-
-  @ViewBuilder private var unmaskedBody: some View {
     VStack(alignment: .leading, spacing: 0) {
       header
       transcriptSection
@@ -151,6 +147,7 @@ private struct AMAQuestionRow: View {
     .onTapGesture {
       Task { await model.questionRowTapped(question) }
     }
+    .postHogMask()
   }
 
   private var header: some View {

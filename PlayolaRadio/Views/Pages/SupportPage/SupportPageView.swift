@@ -126,10 +126,6 @@ struct MessageBubble: View {
   let isFromCurrentUser: Bool
 
   var body: some View {
-    unmaskedBody.postHogMask()
-  }
-
-  @ViewBuilder private var unmaskedBody: some View {
     HStack {
       if isFromCurrentUser {
         Spacer(minLength: 60)
@@ -160,6 +156,7 @@ struct MessageBubble: View {
         Spacer(minLength: 60)
       }
     }
+    .postHogMask()
   }
 
   private func formatTime(_ date: Date) -> String {

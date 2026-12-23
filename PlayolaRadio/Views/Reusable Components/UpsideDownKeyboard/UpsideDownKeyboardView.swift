@@ -13,10 +13,6 @@ struct UpsideDownKeyboardView: View {
   let model: UpsideDownKeyboardModel
 
   var body: some View {
-    unmaskedBody.postHogMask()
-  }
-
-  @ViewBuilder private var unmaskedBody: some View {
     GeometryReader { proxy in
       let width = proxy.size.width
       ZStack(alignment: .topLeading) {
@@ -34,6 +30,7 @@ struct UpsideDownKeyboardView: View {
       }
     }
     .background(Color.playolaSurfaceSection)
+    .postHogMask()
   }
 
   private func key(_ placed: UpsideDownKeyboardModel.PlacedKey) -> some View {

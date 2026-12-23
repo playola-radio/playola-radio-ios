@@ -1759,14 +1759,14 @@ extension MainContainerTests {
   }
 
   @Test
-  func startSessionReplayIfNewAccountSkipsAccountsOlderThanAWeek() async {
+  func startSessionReplayIfNewAccountSkipsAccountsAWeekOld() async {
     @Shared(.auth) var auth = Auth(jwt: "test-jwt")
     let now = Date(timeIntervalSince1970: 1_800_000_000)
     let recordingStarts = LockIsolated(0)
 
     let mainContainerModel = withDependencies {
       $0.date.now = now
-      $0.api.getAccountCreatedAt = { _ in now.addingTimeInterval(-8 * 24 * 60 * 60) }
+      $0.api.getAccountCreatedAt = { _ in now.addingTimeInterval(-7 * 24 * 60 * 60) }
       $0.analytics.startSessionRecording = { recordingStarts.withValue { $0 += 1 } }
     } operation: {
       MainContainerModel()

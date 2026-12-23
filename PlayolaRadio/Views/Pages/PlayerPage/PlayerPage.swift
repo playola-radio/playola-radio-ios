@@ -260,10 +260,6 @@ private struct RelatedTextCard: View {
   let relatedText: RelatedText?
 
   var body: some View {
-    unmaskedBody.postHogMask()
-  }
-
-  @ViewBuilder private var unmaskedBody: some View {
     if let relatedText {
       VStack(alignment: .leading, spacing: 16) {
         Text(relatedText.title)
@@ -281,6 +277,7 @@ private struct RelatedTextCard: View {
       .background(Color(hex: "#333333"))
       .padding(.horizontal, 24)
       .padding(.top, 32)
+      .postHogMask()
     }
   }
 }

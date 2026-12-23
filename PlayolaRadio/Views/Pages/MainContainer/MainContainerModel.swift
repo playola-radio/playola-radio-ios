@@ -275,7 +275,7 @@ class MainContainerModel: ViewModel {
       guard auth.jwt == jwt, now.timeIntervalSince(createdAt) < sessionReplayWindow else { return }
       await analytics.startSessionRecording()
     } catch {
-      guard !NetworkErrorClassifier.isNetworkError(error) else { return }
+      guard !Task.isCancelled, !NetworkErrorClassifier.isNetworkError(error) else { return }
       var tags = NetworkErrorClassifier.errorTags(for: error)
       tags["endpoint"] = "getAccountCreatedAt"
       await errorReporting.reportError(error, tags)

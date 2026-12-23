@@ -29,10 +29,6 @@ struct AMAOpeningRowView: View {
   let data: AMAOpeningRowData
 
   var body: some View {
-    unmaskedBody.postHogMask()
-  }
-
-  @ViewBuilder private var unmaskedBody: some View {
     HStack(spacing: 12) {
       leading
       VStack(alignment: .leading, spacing: 2) {
@@ -52,6 +48,7 @@ struct AMAOpeningRowView: View {
     .padding(.horizontal, 12)
     .frame(maxWidth: .infinity)
     .background(Color.playolaSurfaceRow)
+    .postHogMask()
   }
 
   @ViewBuilder private var leading: some View {
