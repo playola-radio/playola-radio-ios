@@ -70,6 +70,22 @@ struct RecordIntroPageTests {
     }
   }
 
+  @Test
+  func testViewAppearedStopsTheStationSoItIsNotRecordedIntoTheIntro() async {
+    let stationPlayer = StationPlayerMock()
+
+    await withDependencies {
+      $0.stationPlayer = stationPlayer
+      $0.audioRecorder.prepareForRecording = {}
+    } operation: {
+      let model = makeModel()
+
+      await model.viewAppeared()
+
+      expectNoDifference(stationPlayer.stopCalledCount, 1)
+    }
+  }
+
   // MARK: - Done Button
 
   @Test

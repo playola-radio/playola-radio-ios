@@ -19,6 +19,7 @@ class RecordIntroPageModel: ViewModel {
   @ObservationIgnored @Dependency(\.continuousClock) var clock
   @ObservationIgnored @Dependency(\.recordingAnalyzer) var recordingAnalyzer
   @ObservationIgnored @Dependency(\.errorReporting) var errorReporting
+  @ObservationIgnored @Dependency(\.stationPlayer) var stationPlayer
 
   // MARK: - Shared State
 
@@ -221,6 +222,7 @@ class RecordIntroPageModel: ViewModel {
   // MARK: - User Actions
 
   func viewAppeared() async {
+    stationPlayer.stop()
     do {
       try await audioRecorder.prepareForRecording()
     } catch {
