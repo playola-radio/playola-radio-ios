@@ -143,12 +143,7 @@ extension AnalyticsClient: DependencyKey {
 
           // An undecodable token yields an empty id, which PostHog can't identify.
           guard !userId.isEmpty else { return }
-          @Shared(.auth) var auth: Auth
-          var personProperties: [String: Any] = [:]
-          if let user = auth.currentUser, user.id == userId {
-            personProperties = ["email": user.email, "name": user.fullName, "role": user.role]
-          }
-          PostHogSDK.shared.identify(userId, userProperties: personProperties)
+          PostHogSDK.shared.identify(userId)
         }
       },
       reset: {

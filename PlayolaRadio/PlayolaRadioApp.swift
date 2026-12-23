@@ -121,12 +121,12 @@ class AppDelegate: NSObject, UIApplicationDelegate, @preconcurrency UNUserNotifi
       return
     }
     let config = PostHogConfig(projectToken: projectToken, host: host)
-    // Crashes and uncaught NSExceptions are sent as `$exception` events on the next launch.
-    config.errorTrackingConfig.autoCapture = true
     // Logs carry only the lines written with `PostHogSDK.shared.logger`.
     config.logs.serviceName = "playola-radio-ios"
     config.logs.environment = Config.shared.environment.rawValue
     PostHogSDK.shared.setup(config)
+    // Staging and production share one PostHog project; this keeps them apart in reports.
+    PostHogSDK.shared.register(["environment": Config.shared.environment.rawValue])
     PostHogSDK.shared.logger?.info("app launched")
   }
 

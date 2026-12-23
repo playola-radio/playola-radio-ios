@@ -400,6 +400,33 @@ struct FeedbackSheetTests {
     expectNoDifference(reportCount.value, 0)
   }
 
+  @Test
+  func sendButtonTappedTracksSupportMessageSent() async {
+    @Shared(.auth) var auth = Auth(jwt: "test-jwt")
+    let capturedEvents = LockIsolated<[AnalyticsEvent]>([])
+    let model = withDependencies {
+      $0.api.sendConversationMessage = { _, _, _ in
+        Message(
+          id: "msg-1",
+          conversationId: "conv-1",
+          senderId: "user-1",
+          message: "Hi",
+          createdAt: Date(),
+          updatedAt: Date(),
+          sender: nil
+        )
+      }
+      $0.analytics.track = { event in capturedEvents.withValue { $0.append(event) } }
+    } operation: {
+      FeedbackSheetModel(conversation: makeConversation())
+    }
+    model.message = "Hi"
+
+    await model.sendButtonTapped()
+
+    expectNoDifference(capturedEvents.value, [.supportMessageSent(source: "feedback_sheet")])
+  }
+
   private func makeConversation() -> Conversation {
     Conversation(
       id: "conv-1",

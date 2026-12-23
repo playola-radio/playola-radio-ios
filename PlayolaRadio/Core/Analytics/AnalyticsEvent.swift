@@ -163,10 +163,10 @@ extension AnalyticsEvent {
     case .presetRemoved: return "Preset Removed"
     case .presetMoved: return "Preset Moved"
     case .presetTileTapped: return "Preset Tile Tapped"
-    case .listenerQuestionSubmitted: return "listener_question_submitted"
-    case .supportMessageSent: return "support_message_sent"
-    case .stationNotificationsSubscribed: return "station_notifications_subscribed"
-    case .stationNotificationsUnsubscribed: return "station_notifications_unsubscribed"
+    case .listenerQuestionSubmitted: return "Listener Question Submitted"
+    case .supportMessageSent: return "Support Message Sent"
+    case .stationNotificationsSubscribed: return "Station Notifications Subscribed"
+    case .stationNotificationsUnsubscribed: return "Station Notifications Unsubscribed"
     }
   }
 

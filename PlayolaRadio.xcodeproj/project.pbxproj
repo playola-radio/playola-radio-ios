@@ -621,6 +621,7 @@
 		D3A1B2C001000000000000F6 /* SiriShortcutsClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A1B2C001000000000000F8 /* SiriShortcutsClient.swift */; };
 		D3A1B2C001000000000000F7 /* SiriShortcutsClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A1B2C001000000000000F8 /* SiriShortcutsClient.swift */; };
 		D3A1B2C52F101A76000F64A4 /* StationPlayerLastPlayedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A1B2C42F101A76000F64A4 /* StationPlayerLastPlayedTests.swift */; };
+		D3A0751E2F9B000100A1B2C3 /* AuthServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A0751E2F9B000200A1B2C3 /* AuthServiceTests.swift */; };
 		D3A2761E2D43C747006055AF /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = D3A2761D2D43C747006055AF /* GoogleSignIn */; };
 		D3A276202D43C747006055AF /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = D3A2761F2D43C747006055AF /* GoogleSignInSwift */; };
 		D3A276692D49628C006055AF /* UIApplication+keyWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A276682D496282006055AF /* UIApplication+keyWindow.swift */; };
@@ -1183,6 +1184,7 @@
 		D3A1B2C001000000000000F2 /* PlayolaShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayolaShortcuts.swift; sourceTree = "<group>"; };
 		D3A1B2C001000000000000F8 /* SiriShortcutsClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiriShortcutsClient.swift; sourceTree = "<group>"; };
 		D3A1B2C42F101A76000F64A4 /* StationPlayerLastPlayedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationPlayerLastPlayedTests.swift; sourceTree = "<group>"; };
+		D3A0751E2F9B000200A1B2C3 /* AuthServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthServiceTests.swift; sourceTree = "<group>"; };
 		D3A276682D496282006055AF /* UIApplication+keyWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIApplication+keyWindow.swift"; sourceTree = "<group>"; };
 		D3ABC1242F2F2F2F0A2F2F2F /* AnalyticsClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsClientTests.swift; sourceTree = "<group>"; };
 		D3B662692D40103800975D2F /* SignInPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInPageView.swift; sourceTree = "<group>"; };
@@ -1809,6 +1811,7 @@
 				D3B744B32E2FECC80042A427 /* LocalListeningSession.swift */,
 				D3F493C92EEE4133008ED463 /* LocalVoicetrack.swift */,
 				D3B662732D419C3100975D2F /* LoggedInUser.swift */,
+				D3A0751E2F9B000200A1B2C3 /* AuthServiceTests.swift */,
 				D35EFC282F192AB9000F64A4 /* Message.swift */,
 				D3F493CF2EEE52F4008ED463 /* PresignedURLResponse.swift */,
 				D3B744CC2E368D790042A427 /* Prize.swift */,
@@ -3701,6 +3704,7 @@
 				AB0A00000000000000000005 /* StationPlayerTestDoubles.swift in Sources */,
 				D35EFBD92F101A76000F64A4 /* StationPlayerTests.swift in Sources */,
 				D3A1B2C52F101A76000F64A4 /* StationPlayerLastPlayedTests.swift in Sources */,
+				D3A0751E2F9B000100A1B2C3 /* AuthServiceTests.swift in Sources */,
 				E1CA0000000000000000A005 /* CarPlayPlaybackTransitionTests.swift in Sources */,
 				D395911A2E39933800720CF8 /* ContactPageTests.swift in Sources */,
 				E1AB0000000000000000AB03 /* AppVersionGateModelTests.swift in Sources */,
