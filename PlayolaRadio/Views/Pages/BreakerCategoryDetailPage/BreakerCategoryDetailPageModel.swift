@@ -23,6 +23,7 @@ class BreakerCategoryDetailPageModel: ViewModel {
   init(stationId: String, category: StationCategory) {
     self.stationId = stationId
     self.category = category
+    self.clips = IdentifiedArray(category.audioBlocks, uniquingIDsWith: { first, _ in first })
     super.init()
   }
 
@@ -30,6 +31,7 @@ class BreakerCategoryDetailPageModel: ViewModel {
 
   let stationId: String
   let category: StationCategory
+  let clips: IdentifiedArrayOf<AudioBlock>
   var presentedAlert: PlayolaAlert?
 
   private var playingBlockId: String?
@@ -40,9 +42,6 @@ class BreakerCategoryDetailPageModel: ViewModel {
   private let scrubberStep: TimeInterval = 5
 
   var navigationTitle: String { category.name }
-  var clips: IdentifiedArrayOf<AudioBlock> {
-    IdentifiedArray(category.audioBlocks, uniquingIDsWith: { first, _ in first })
-  }
 
   var emptyStateMessage: String { "No clips in this category yet." }
   var showsEmptyState: Bool { clips.isEmpty }

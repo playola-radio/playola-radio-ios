@@ -11,7 +11,7 @@ struct BreakerCategoryDetailPageView: View {
 
   var body: some View {
     ScrollView {
-      VStack(spacing: 0) {
+      LazyVStack(spacing: 0) {
         clipList
         emptyState
       }
@@ -27,19 +27,38 @@ struct BreakerCategoryDetailPageView: View {
   }
 
   private var clipList: some View {
-    VStack(spacing: 0) {
-      ForEach(model.clips, id: \.id) { block in
-        clipRow(block)
+    ForEach(model.clips, id: \.id) { block in
+      VStack(spacing: 0) {
+        BreakerClipRow(model: model, block: block)
         Divider()
           .background(Color(hex: "#333333"))
       }
     }
   }
 
-  private func clipRow(_ block: AudioBlock) -> some View {
+  private var emptyState: some View {
+    VStack(spacing: 8) {
+      Image(systemName: "square.stack")
+        .font(.system(size: 32))
+        .foregroundColor(.playolaGray)
+      Text(model.emptyStateMessage)
+        .font(.custom(FontNames.Inter_400_Regular, size: 14))
+        .foregroundColor(.playolaGray)
+    }
+    .frame(maxWidth: .infinity)
+    .padding(.top, 60)
+    .opacity(model.emptyStateOpacity)
+  }
+}
+
+private struct BreakerClipRow: View {
+  let model: BreakerCategoryDetailPageModel
+  let block: AudioBlock
+
+  var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       HStack(spacing: 12) {
-        playButton(block)
+        playButton
 
         VStack(alignment: .leading, spacing: 4) {
           Text(model.clipTitle(for: block))
@@ -53,12 +72,12 @@ struct BreakerCategoryDetailPageView: View {
         Spacer()
       }
 
-      scrubber(block)
+      scrubber
     }
     .padding(.vertical, 16)
   }
 
-  private func playButton(_ block: AudioBlock) -> some View {
+  private var playButton: some View {
     Button {
       Task { await model.playButtonTapped(block) }
     } label: {
@@ -75,14 +94,14 @@ struct BreakerCategoryDetailPageView: View {
     .disabled(!model.isPlayButtonEnabled(for: block))
   }
 
-  private func scrubber(_ block: AudioBlock) -> some View {
+  private var scrubber: some View {
     HStack(spacing: 8) {
       Text(model.elapsedText(for: block))
         .font(.custom(FontNames.Inter_400_Regular, size: 13))
         .foregroundColor(.playolaGray)
         .monospacedDigit()
 
-      scrubberTrack(block)
+      scrubberTrack
 
       Text(model.durationText(for: block))
         .font(.custom(FontNames.Inter_400_Regular, size: 13))
@@ -91,7 +110,7 @@ struct BreakerCategoryDetailPageView: View {
     }
   }
 
-  private func scrubberTrack(_ block: AudioBlock) -> some View {
+  private var scrubberTrack: some View {
     GeometryReader { geometry in
       ZStack(alignment: .leading) {
         Capsule()
@@ -126,20 +145,6 @@ struct BreakerCategoryDetailPageView: View {
       }
     }
     .frame(height: 20)
-  }
-
-  private var emptyState: some View {
-    VStack(spacing: 8) {
-      Image(systemName: "square.stack")
-        .font(.system(size: 32))
-        .foregroundColor(.playolaGray)
-      Text(model.emptyStateMessage)
-        .font(.custom(FontNames.Inter_400_Regular, size: 14))
-        .foregroundColor(.playolaGray)
-    }
-    .frame(maxWidth: .infinity)
-    .padding(.top, 60)
-    .opacity(model.emptyStateOpacity)
   }
 }
 
