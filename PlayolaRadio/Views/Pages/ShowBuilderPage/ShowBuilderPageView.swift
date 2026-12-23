@@ -3,6 +3,7 @@
 //  PlayolaRadio
 //
 
+import PostHog
 import SDWebImageSwiftUI
 import SwiftUI
 
@@ -19,7 +20,7 @@ struct ShowBuilderPageView: View {
         .listRowSeparator(.hidden)
         .listRowBackground(Color.clear)
       ForEach(model.rows) { row in
-        segmentRow(row)
+        segmentRow(row).postHogMask()
           .moveDisabled(!model.canReorder)
           .swipeActions {
             Button(model.removeRowLabel, role: .destructive) {

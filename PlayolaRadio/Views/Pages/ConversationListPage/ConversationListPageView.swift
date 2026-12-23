@@ -3,6 +3,7 @@
 //  PlayolaRadio
 //
 
+import PostHog
 import SwiftUI
 
 struct ConversationListPageView: View {
@@ -144,6 +145,7 @@ struct ConversationRow: View {
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
+    .postHogMask()
   }
 
   private func formatTime(_ date: Date) -> String {

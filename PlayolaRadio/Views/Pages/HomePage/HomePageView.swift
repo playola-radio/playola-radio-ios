@@ -5,6 +5,7 @@ import PlayolaPlayer
 //
 //  Created by Brian D Keane on 6/10/25.
 //
+import PostHog
 import SwiftUI
 
 struct HomePageView: View {
@@ -30,6 +31,7 @@ struct HomePageView: View {
     VStack {
       VStack {
         Text(model.welcomeMessage)
+          .postHogMask()
           .font(.custom(FontNames.SpaceGrotesk_700_Bold, size: 32))
           .fontWeight(.bold)
           .foregroundColor(.white)

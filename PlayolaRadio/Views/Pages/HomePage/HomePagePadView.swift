@@ -13,6 +13,7 @@
 //  docs/superpowers/specs/2026-08-06-ipad-home-design.md.
 //
 
+import PostHog
 import SwiftUI
 
 struct HomePagePadView: View {
@@ -52,6 +53,7 @@ struct HomePagePadView: View {
 
       VStack(alignment: .leading, spacing: 8) {
         Text(model.welcomeMessage)
+          .postHogMask()
           .font(.custom(FontNames.SpaceGrotesk_700_Bold, size: 40))
           .foregroundColor(.white)
 

@@ -3,6 +3,7 @@
 //  PlayolaRadio
 //
 
+import PostHog
 import SwiftUI
 
 struct BroadcastersListenerQuestionPageView: View {
@@ -315,6 +316,7 @@ struct ListenerQuestionRow: View {
     .onTapGesture {
       onRowTapped()
     }
+    .postHogMask()
   }
 
   // MARK: - Subviews
