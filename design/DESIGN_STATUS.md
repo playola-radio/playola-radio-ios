@@ -271,6 +271,21 @@ Layout C2 chosen 2026-12-17; the other explorations are kept on the canvas as Dr
 | D · Circle + Hint | `SDfnN` | Dropped | Hint line added density to every row |
 | C+D · Intro Button + Hint | `hVxSf` | Dropped | Hint redundant once the pill is labelled |
 
+### Proposal · Tapes in Library (zone `Vhgoo`, title `yMpB9`, note `BggZm`)
+
+Listeners watch and share their On-Air Tapes (videos of an artist answering their question) from
+Your Library. Zone sits below Recorded Shows (x≈-60, y≈30100). Design folder:
+`factory/ready/005-tapes-in-library/`. Placed on Your Library instead of the Profile tab the 2026
+handoff (`../playola/docs/on-air-tapes/design/`) proposed.
+
+| Frame | Node ID | Status | Notes |
+|---|---|---|---|
+| Tapes · Library Entry | `IEpWd` | Proposed | "Your Tapes" row below Listening History; hidden with no completed tapes |
+| Tapes · List | `oLx2K` | Proposed | Flat, newest first; artist as title; no row share button |
+| Tapes · Tape Screen · Playing | `pMUES` | Proposed | Inline video, "Share this tape" |
+| Tapes · Tape Screen · Preparing Share | `qYJni` | Proposed | Fallback while the MP4 downloads |
+| Tapes · Tape Screen · Share Sheet | `r9hDo` | Proposed | System share sheet: video file + `shareUrl` |
+
 ### Supporting components (artist/DJ)
 
 | Component | Node ID | Status |

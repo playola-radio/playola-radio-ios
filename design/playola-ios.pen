@@ -8,6 +8,17 @@
       "children": [
         {
           "type": "rectangle",
+          "id": "Vhgoo",
+          "x": -60,
+          "y": 30100,
+          "name": "Zone · Proposal · Tapes in Library",
+          "width": 4000,
+          "height": 1120,
+          "fill": "#0A84FF10",
+          "cornerRadius": 24
+        },
+        {
+          "type": "rectangle",
           "id": "n2iAwy",
           "x": 16200,
           "y": 1500,
@@ -115131,6 +115142,2096 @@
                   "library": "lucide",
                   "icon": "search",
                   "fill": "$text-primary"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "yMpB9",
+          "x": -20,
+          "y": 30000,
+          "name": "Title · Tapes in Library",
+          "fill": "#0A6FD6",
+          "fontFamily": "Space Grotesk",
+          "fontSize": 48,
+          "fontWeight": "700",
+          "content": "PROPOSAL · TAPES IN LIBRARY"
+        },
+        {
+          "type": "text",
+          "id": "BggZm",
+          "x": -560,
+          "y": 30100,
+          "name": "Note · Tapes in Library",
+          "width": 460,
+          "fill": "#0A6FD6",
+          "fontFamily": "Inter",
+          "fontSize": 22,
+          "fontWeight": "normal",
+          "content": "Listeners watch and share the on-air tapes (videos of an artist answering their question) from Your Library.",
+          "textGrowth": "fixed-width"
+        },
+        {
+          "type": "frame",
+          "id": "IEpWd",
+          "x": 10,
+          "y": 30210,
+          "name": "Tapes · Library Entry",
+          "width": 393,
+          "height": 852,
+          "fill": "$surface-base",
+          "layout": "vertical",
+          "justifyContent": "space_between",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "vzyoM",
+              "name": "Header",
+              "width": "fill_container",
+              "fill": "$surface-base",
+              "padding": [
+                20,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "C8Us2L",
+                  "name": "Title",
+                  "fill": "$text-primary",
+                  "fontFamily": "Space Grotesk",
+                  "fontSize": 32,
+                  "fontWeight": "700",
+                  "content": "Your Library"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "e4u3NM",
+              "name": "Content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 20,
+              "padding": [
+                8,
+                0,
+                24,
+                0
+              ],
+              "clip": true,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "ZsDhl",
+                  "name": "Presets Carousel",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "anqXT",
+                      "name": "Section Header",
+                      "width": "fill_container",
+                      "padding": [
+                        0,
+                        20
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "rGNYG",
+                          "name": "Title",
+                          "fill": "$text-primary",
+                          "fontFamily": "Space Grotesk",
+                          "fontSize": 28,
+                          "fontWeight": "700",
+                          "content": "Presets"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "V3bme",
+                      "name": "Tiles",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        0,
+                        20
+                      ],
+                      "clip": true,
+                      "children": [
+                        {
+                          "id": "zSDxq",
+                          "type": "ref",
+                          "ref": "wcaR9",
+                          "name": "Bri Bagwell",
+                          "descendants": {
+                            "M95Nr4": {
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "images/bri.jpg",
+                                "mode": "cover"
+                              }
+                            },
+                            "abf7W": {
+                              "content": "Bri Bagwell"
+                            },
+                            "y4zl06": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "id": "XtfOm",
+                          "type": "ref",
+                          "ref": "wcaR9",
+                          "name": "Cory Morrow",
+                          "descendants": {
+                            "M95Nr4": {
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "images/cory.jpg",
+                                "mode": "cover"
+                              }
+                            },
+                            "abf7W": {
+                              "content": "Cory Morrow"
+                            },
+                            "y4zl06": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "id": "bZZaC",
+                          "type": "ref",
+                          "ref": "wcaR9",
+                          "name": "Jamie Lin Wilson",
+                          "descendants": {
+                            "M95Nr4": {
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "images/jlw.jpg",
+                                "mode": "cover"
+                              }
+                            },
+                            "abf7W": {
+                              "content": "Jamie Lin Wilson"
+                            },
+                            "y4zl06": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "id": "pXwkI",
+                          "type": "ref",
+                          "ref": "wcaR9",
+                          "name": "Adam Hood",
+                          "descendants": {
+                            "M95Nr4": {
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "images/hood.jpg",
+                                "mode": "cover"
+                              }
+                            },
+                            "abf7W": {
+                              "content": "Adam Hood"
+                            },
+                            "y4zl06": {
+                              "enabled": false
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "SrzFU",
+                  "name": "Listening History Entry",
+                  "width": "fill_container",
+                  "height": 86,
+                  "fill": "#242424",
+                  "cornerRadius": 12,
+                  "padding": [
+                    12,
+                    20
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "neiM6",
+                      "name": "Entry Copy",
+                      "width": 290,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "V7S0Q",
+                          "name": "Entry Title",
+                          "fill": "$text-primary",
+                          "fontFamily": "Space Grotesk",
+                          "fontSize": 20,
+                          "fontWeight": "700",
+                          "content": "Listening History"
+                        },
+                        {
+                          "type": "text",
+                          "id": "PYZlJ",
+                          "name": "Entry Description",
+                          "fill": "#B6B6B6",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "Songs and channels you’ve heard"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "mv5KC",
+                      "name": "Open History Arrow",
+                      "fill": "#B6B6B6",
+                      "fontFamily": "Inter",
+                      "fontSize": 30,
+                      "fontWeight": "normal",
+                      "content": "›"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "oCtJ3",
+                  "name": "Your Tapes Entry",
+                  "width": "fill_container",
+                  "height": 86,
+                  "fill": "#242424",
+                  "cornerRadius": 12,
+                  "gap": 14,
+                  "padding": [
+                    12,
+                    20
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "m3HNl",
+                      "name": "Tapes Thumb",
+                      "width": 36,
+                      "height": 62,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "images/tapes/tape-poster-qa.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": 6,
+                      "clip": true
+                    },
+                    {
+                      "type": "frame",
+                      "id": "d2dqw0",
+                      "name": "Entry Copy",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "G0TCjL",
+                          "name": "Entry Title",
+                          "fill": "$text-primary",
+                          "fontFamily": "Space Grotesk",
+                          "fontSize": 20,
+                          "fontWeight": "700",
+                          "content": "Your Tapes"
+                        },
+                        {
+                          "type": "text",
+                          "id": "mONxM",
+                          "name": "Entry Description",
+                          "fill": "#B6B6B6",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "Artists answering you on air · 3 tapes"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "e16WAR",
+                      "name": "Open History Arrow",
+                      "fill": "#B6B6B6",
+                      "fontFamily": "Inter",
+                      "fontSize": 30,
+                      "fontWeight": "normal",
+                      "content": "›"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "IfYGm",
+                  "name": "Liked Songs",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "DlUsw",
+                      "name": "Section Header",
+                      "width": "fill_container",
+                      "padding": [
+                        24,
+                        20,
+                        8,
+                        20
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "d5IQD9",
+                          "name": "Title",
+                          "fill": "$text-primary",
+                          "fontFamily": "Space Grotesk",
+                          "fontSize": 28,
+                          "fontWeight": "700",
+                          "content": "Liked Songs"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "UAd0D",
+                      "type": "ref",
+                      "ref": "Ybl28",
+                      "name": "Cheat On Me",
+                      "width": "fill_container",
+                      "descendants": {
+                        "R6MU1u": {
+                          "content": "Cheat On Me"
+                        },
+                        "eGc3g": {
+                          "content": "Bri Bagwell"
+                        },
+                        "mFqYG": {
+                          "content": "Yesterday"
+                        }
+                      }
+                    },
+                    {
+                      "id": "idO4S",
+                      "type": "ref",
+                      "ref": "Ybl28",
+                      "name": "Welcome To Hard Times",
+                      "width": "fill_container",
+                      "descendants": {
+                        "R6MU1u": {
+                          "content": "Welcome To Hard Times"
+                        },
+                        "eGc3g": {
+                          "content": "Charley Crockett"
+                        },
+                        "mFqYG": {
+                          "content": "2 days ago"
+                        }
+                      }
+                    },
+                    {
+                      "id": "N0nX0",
+                      "type": "ref",
+                      "ref": "Ybl28",
+                      "name": "Death & Life",
+                      "width": "fill_container",
+                      "descendants": {
+                        "R6MU1u": {
+                          "content": "Death & Life"
+                        },
+                        "eGc3g": {
+                          "content": "Jamie Lin Wilson"
+                        },
+                        "mFqYG": {
+                          "content": "Last week"
+                        }
+                      }
+                    },
+                    {
+                      "id": "j6s0x",
+                      "type": "ref",
+                      "ref": "Ybl28",
+                      "name": "Sway",
+                      "width": "fill_container",
+                      "descendants": {
+                        "R6MU1u": {
+                          "content": "Sway"
+                        },
+                        "eGc3g": {
+                          "content": "Kelsey Waldon"
+                        },
+                        "mFqYG": {
+                          "content": "Last week"
+                        }
+                      }
+                    },
+                    {
+                      "id": "R3B7Px",
+                      "type": "ref",
+                      "ref": "Ybl28",
+                      "name": "My Boots",
+                      "width": "fill_container",
+                      "descendants": {
+                        "R6MU1u": {
+                          "content": "My Boots"
+                        },
+                        "eGc3g": {
+                          "content": "Bri Bagwell"
+                        },
+                        "mFqYG": {
+                          "content": "Mar 14"
+                        }
+                      }
+                    },
+                    {
+                      "id": "JGZ37",
+                      "type": "ref",
+                      "ref": "Ybl28",
+                      "name": "Run Wild",
+                      "width": "fill_container",
+                      "descendants": {
+                        "R6MU1u": {
+                          "content": "Run Wild"
+                        },
+                        "eGc3g": {
+                          "content": "Charley Crockett"
+                        },
+                        "mFqYG": {
+                          "content": "Mar 11"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "syfd8",
+              "type": "ref",
+              "ref": "GMXbb",
+              "name": "Small Player (Glass)",
+              "x": 16,
+              "y": 690,
+              "layoutPosition": "absolute"
+            },
+            {
+              "id": "BJx60",
+              "type": "ref",
+              "ref": "wc8zL",
+              "name": "Tab Bar (Glass)",
+              "x": 16,
+              "y": 762,
+              "layoutPosition": "absolute",
+              "descendants": {
+                "KiWbV/Mb28I": {
+                  "fill": "$text-disabled"
+                },
+                "KiWbV/x7cAoO": {
+                  "fill": "$text-disabled"
+                },
+                "N1YIr/Mb28I": {
+                  "fill": "$text-disabled"
+                },
+                "N1YIr/x7cAoO": {
+                  "fill": "$text-disabled"
+                },
+                "lwmmM/Mb28I": {
+                  "fill": "$text-primary"
+                },
+                "lwmmM/x7cAoO": {
+                  "fill": "$text-primary"
+                },
+                "NhsUt/Mb28I": {
+                  "fill": "$text-disabled"
+                },
+                "NhsUt/x7cAoO": {
+                  "fill": "$text-disabled"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "oLx2K",
+          "x": 510,
+          "y": 30210,
+          "name": "Tapes · List",
+          "width": 393,
+          "height": 852,
+          "fill": "$surface-base",
+          "layout": "vertical",
+          "justifyContent": "space_between",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "uwAaP",
+              "name": "Header",
+              "width": "fill_container",
+              "fill": "$surface-base",
+              "gap": 12,
+              "padding": [
+                20,
+                20,
+                24,
+                20
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "wkPdi",
+                  "name": "Back to Your Library",
+                  "width": 26,
+                  "height": 26,
+                  "library": "lucide",
+                  "icon": "chevron-left",
+                  "fill": "$text-primary"
+                },
+                {
+                  "type": "text",
+                  "id": "wn9r1",
+                  "name": "Title",
+                  "fill": "$text-primary",
+                  "fontFamily": "Space Grotesk",
+                  "fontSize": 28,
+                  "fontWeight": "700",
+                  "content": "Your Tapes"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "x2rEc8",
+              "name": "Content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 4,
+              "padding": [
+                8,
+                20,
+                24,
+                20
+              ],
+              "clip": true,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "tifOS",
+                  "name": "Tape Row · Reckless Kelly",
+                  "width": "fill_container",
+                  "height": 96,
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "VkZZz",
+                      "name": "Tape Poster",
+                      "width": 46,
+                      "height": 82,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "images/tapes/tape-poster-qa.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": 7,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "jNzbf",
+                          "name": "Play Badge",
+                          "width": 24,
+                          "height": 24,
+                          "fill": "#000000A0",
+                          "cornerRadius": 12,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "xvZwi",
+                              "name": "Play Glyph",
+                              "width": 12,
+                              "height": 12,
+                              "library": "lucide",
+                              "icon": "play",
+                              "fill": "#FFFFFF"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "QTgog",
+                      "name": "Tape Details",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 3,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "MaC6b",
+                          "name": "Tape Title",
+                          "width": "fill_container",
+                          "fill": "$text-primary",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "content": "Reckless Kelly",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "S7Kwz",
+                          "name": "Tape Station Date Length",
+                          "width": "fill_container",
+                          "fill": "#A5A5A5",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "content": "Reckless Radio · Dec 12 · 0:42",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "lG3Jq",
+                      "name": "Open Tape Arrow",
+                      "fill": "#B6B6B6",
+                      "fontFamily": "Inter",
+                      "fontSize": 26,
+                      "fontWeight": "normal",
+                      "content": "›"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "L8bagM",
+                  "name": "Tape Row · Hayes Carll",
+                  "width": "fill_container",
+                  "height": 96,
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "UaMQR",
+                      "name": "Tape Poster",
+                      "width": 46,
+                      "height": 82,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "images/tapes/tape-poster-qa.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": 7,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "leqOF",
+                          "name": "Play Badge",
+                          "width": 24,
+                          "height": 24,
+                          "fill": "#000000A0",
+                          "cornerRadius": 12,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "Vsn64",
+                              "name": "Play Glyph",
+                              "width": 12,
+                              "height": 12,
+                              "library": "lucide",
+                              "icon": "play",
+                              "fill": "#FFFFFF"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "a0toUO",
+                      "name": "Tape Details",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 3,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "erB5I",
+                          "name": "Tape Title",
+                          "width": "fill_container",
+                          "fill": "$text-primary",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "content": "Hayes Carll",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "JOWjl",
+                          "name": "Tape Station Date Length",
+                          "width": "fill_container",
+                          "fill": "#A5A5A5",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "content": "Trouble In Mind Radio · Nov 28 · 0:31",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "xbXSK",
+                      "name": "Open Tape Arrow",
+                      "fill": "#B6B6B6",
+                      "fontFamily": "Inter",
+                      "fontSize": 26,
+                      "fontWeight": "normal",
+                      "content": "›"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "cywmf",
+                  "name": "Tape Row · Radney Foster",
+                  "width": "fill_container",
+                  "height": 96,
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "y3Uzi",
+                      "name": "Tape Poster",
+                      "width": 46,
+                      "height": 82,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "images/tapes/tape-poster-qa.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": 7,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "iBqRx",
+                          "name": "Play Badge",
+                          "width": 24,
+                          "height": 24,
+                          "fill": "#000000A0",
+                          "cornerRadius": 12,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "PyCko",
+                              "name": "Play Glyph",
+                              "width": 12,
+                              "height": 12,
+                              "library": "lucide",
+                              "icon": "play",
+                              "fill": "#FFFFFF"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "USURg",
+                      "name": "Tape Details",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 3,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "LJGJa",
+                          "name": "Tape Title",
+                          "width": "fill_container",
+                          "fill": "$text-primary",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "content": "Radney Foster",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "tGjbU",
+                          "name": "Tape Station Date Length",
+                          "width": "fill_container",
+                          "fill": "#A5A5A5",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "content": "Bordertown Radio · Oct 3 · 0:55",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "i02B0I",
+                      "name": "Open Tape Arrow",
+                      "fill": "#B6B6B6",
+                      "fontFamily": "Inter",
+                      "fontSize": 26,
+                      "fontWeight": "normal",
+                      "content": "›"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "ucVX0",
+              "type": "ref",
+              "ref": "GMXbb",
+              "name": "Small Player (Glass)",
+              "x": 16,
+              "y": 690,
+              "layoutPosition": "absolute"
+            },
+            {
+              "id": "xL4b0",
+              "type": "ref",
+              "ref": "wc8zL",
+              "name": "Tab Bar (Glass)",
+              "x": 16,
+              "y": 762,
+              "layoutPosition": "absolute",
+              "descendants": {
+                "KiWbV/Mb28I": {
+                  "fill": "$text-disabled"
+                },
+                "KiWbV/x7cAoO": {
+                  "fill": "$text-disabled"
+                },
+                "N1YIr/Mb28I": {
+                  "fill": "$text-disabled"
+                },
+                "N1YIr/x7cAoO": {
+                  "fill": "$text-disabled"
+                },
+                "lwmmM/Mb28I": {
+                  "fill": "$text-primary"
+                },
+                "lwmmM/x7cAoO": {
+                  "fill": "$text-primary"
+                },
+                "NhsUt/Mb28I": {
+                  "fill": "$text-disabled"
+                },
+                "NhsUt/x7cAoO": {
+                  "fill": "$text-disabled"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "pMUES",
+          "x": 1010,
+          "y": 30210,
+          "name": "Tapes · Tape Screen · Playing",
+          "width": 393,
+          "height": 852,
+          "fill": "$surface-base",
+          "layout": "vertical",
+          "justifyContent": "space_between",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "V0kx6S",
+              "name": "Header",
+              "width": "fill_container",
+              "fill": "$surface-base",
+              "gap": 12,
+              "padding": [
+                20,
+                20,
+                24,
+                20
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "sf83s",
+                  "name": "Back to Your Library",
+                  "width": 26,
+                  "height": 26,
+                  "library": "lucide",
+                  "icon": "chevron-left",
+                  "fill": "$text-primary"
+                },
+                {
+                  "type": "text",
+                  "id": "ZDi72",
+                  "name": "Title",
+                  "fill": "$text-primary",
+                  "fontFamily": "Space Grotesk",
+                  "fontSize": 28,
+                  "fontWeight": "700",
+                  "content": "Reckless Kelly"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "p7s4f",
+              "name": "Content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 18,
+              "padding": [
+                4,
+                20,
+                24,
+                20
+              ],
+              "alignItems": "center",
+              "clip": true,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "WHbSd",
+                  "name": "Tape Video",
+                  "width": 276,
+                  "height": 490,
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "#EF696255",
+                    "blur": 40
+                  },
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "images/tapes/tape-poster-qa.png",
+                    "mode": "cover"
+                  },
+                  "cornerRadius": 18,
+                  "layout": "vertical",
+                  "justifyContent": "end",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "GVng2",
+                      "name": "Video Controls",
+                      "width": "fill_container",
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 0,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "#000000B0",
+                            "position": 0
+                          },
+                          {
+                            "color": "#00000000",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "gap": 10,
+                      "padding": [
+                        10,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "fkJmD",
+                          "name": "Pause Glyph",
+                          "width": 16,
+                          "height": 16,
+                          "library": "lucide",
+                          "icon": "pause",
+                          "fill": "#FFFFFF"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "pM4Nn",
+                          "name": "Scrubber Track",
+                          "width": "fill_container",
+                          "height": 3,
+                          "fill": "#FFFFFF40",
+                          "cornerRadius": 2,
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "coj2M",
+                              "name": "Scrubber Progress",
+                              "width": 70,
+                              "height": 3,
+                              "fill": "#FFFFFF",
+                              "cornerRadius": 2
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "x9GYe",
+                          "name": "Time Remaining",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "-0:31"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "EuztK",
+                  "name": "Tape Meta",
+                  "fill": "#A5A5A5",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "normal",
+                  "content": "Reckless Radio · Dec 12 · 0:42"
+                },
+                {
+                  "type": "frame",
+                  "id": "MevqY",
+                  "name": "Share This Tape Button",
+                  "width": "fill_container",
+                  "height": 56,
+                  "fill": "#EF6962",
+                  "cornerRadius": 12,
+                  "gap": 10,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "HtVS2",
+                      "name": "Share Glyph",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "share",
+                      "fill": "#FFFFFF"
+                    },
+                    {
+                      "type": "text",
+                      "id": "JMY2g",
+                      "name": "Share Label",
+                      "fill": "#FFFFFF",
+                      "fontFamily": "Inter",
+                      "fontSize": 17,
+                      "fontWeight": "600",
+                      "content": "Share this tape"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "FQpPt",
+              "type": "ref",
+              "ref": "GMXbb",
+              "name": "Small Player (Glass)",
+              "x": 16,
+              "y": 690,
+              "layoutPosition": "absolute",
+              "enabled": false
+            },
+            {
+              "id": "Y0655v",
+              "type": "ref",
+              "ref": "wc8zL",
+              "name": "Tab Bar (Glass)",
+              "x": 16,
+              "y": 762,
+              "layoutPosition": "absolute",
+              "descendants": {
+                "KiWbV/Mb28I": {
+                  "fill": "$text-disabled"
+                },
+                "KiWbV/x7cAoO": {
+                  "fill": "$text-disabled"
+                },
+                "N1YIr/Mb28I": {
+                  "fill": "$text-disabled"
+                },
+                "N1YIr/x7cAoO": {
+                  "fill": "$text-disabled"
+                },
+                "lwmmM/Mb28I": {
+                  "fill": "$text-primary"
+                },
+                "lwmmM/x7cAoO": {
+                  "fill": "$text-primary"
+                },
+                "NhsUt/Mb28I": {
+                  "fill": "$text-disabled"
+                },
+                "NhsUt/x7cAoO": {
+                  "fill": "$text-disabled"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "qYJni",
+          "x": 1510,
+          "y": 30210,
+          "name": "Tapes · Tape Screen · Preparing Share",
+          "width": 393,
+          "height": 852,
+          "fill": "$surface-base",
+          "layout": "vertical",
+          "justifyContent": "space_between",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "c6awt0",
+              "name": "Header",
+              "width": "fill_container",
+              "fill": "$surface-base",
+              "gap": 12,
+              "padding": [
+                20,
+                20,
+                24,
+                20
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "Y3ABJ",
+                  "name": "Back to Your Library",
+                  "width": 26,
+                  "height": 26,
+                  "library": "lucide",
+                  "icon": "chevron-left",
+                  "fill": "$text-primary"
+                },
+                {
+                  "type": "text",
+                  "id": "pjb7j",
+                  "name": "Title",
+                  "fill": "$text-primary",
+                  "fontFamily": "Space Grotesk",
+                  "fontSize": 28,
+                  "fontWeight": "700",
+                  "content": "Reckless Kelly"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "sc2DL",
+              "name": "Content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 18,
+              "padding": [
+                4,
+                20,
+                24,
+                20
+              ],
+              "alignItems": "center",
+              "clip": true,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "MF2Ry",
+                  "name": "Tape Video",
+                  "width": 276,
+                  "height": 490,
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "#EF696255",
+                    "blur": 40
+                  },
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "images/tapes/tape-poster-qa.png",
+                    "mode": "cover"
+                  },
+                  "cornerRadius": 18,
+                  "layout": "vertical",
+                  "justifyContent": "end",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "o8amk",
+                      "name": "Video Controls",
+                      "width": "fill_container",
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 0,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "#000000B0",
+                            "position": 0
+                          },
+                          {
+                            "color": "#00000000",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "gap": 10,
+                      "padding": [
+                        10,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "OP5ZN",
+                          "name": "Pause Glyph",
+                          "width": 16,
+                          "height": 16,
+                          "library": "lucide",
+                          "icon": "pause",
+                          "fill": "#FFFFFF"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "l0Nej",
+                          "name": "Scrubber Track",
+                          "width": "fill_container",
+                          "height": 3,
+                          "fill": "#FFFFFF40",
+                          "cornerRadius": 2,
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "MDC3L",
+                              "name": "Scrubber Progress",
+                              "width": 70,
+                              "height": 3,
+                              "fill": "#FFFFFF",
+                              "cornerRadius": 2
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "ji4tU",
+                          "name": "Time Remaining",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "-0:31"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "C9xKN",
+                  "name": "Tape Meta",
+                  "fill": "#A5A5A5",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "normal",
+                  "content": "Reckless Radio · Dec 12 · 0:42"
+                },
+                {
+                  "type": "frame",
+                  "id": "giBGu",
+                  "name": "Share This Tape Button",
+                  "width": "fill_container",
+                  "height": 56,
+                  "fill": "#EF696299",
+                  "cornerRadius": 12,
+                  "gap": 10,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "wwm8i",
+                      "name": "Share Glyph",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "loader-circle",
+                      "fill": "#FFFFFF"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Gjm92",
+                      "name": "Share Label",
+                      "fill": "#FFFFFF",
+                      "fontFamily": "Inter",
+                      "fontSize": 17,
+                      "fontWeight": "600",
+                      "content": "Preparing video…"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "ijOZg",
+              "type": "ref",
+              "ref": "GMXbb",
+              "name": "Small Player (Glass)",
+              "enabled": false,
+              "x": 16,
+              "y": 690,
+              "layoutPosition": "absolute"
+            },
+            {
+              "id": "nwmj9",
+              "type": "ref",
+              "ref": "wc8zL",
+              "name": "Tab Bar (Glass)",
+              "x": 16,
+              "y": 762,
+              "layoutPosition": "absolute",
+              "descendants": {
+                "KiWbV/Mb28I": {
+                  "fill": "$text-disabled"
+                },
+                "KiWbV/x7cAoO": {
+                  "fill": "$text-disabled"
+                },
+                "N1YIr/Mb28I": {
+                  "fill": "$text-disabled"
+                },
+                "N1YIr/x7cAoO": {
+                  "fill": "$text-disabled"
+                },
+                "lwmmM/Mb28I": {
+                  "fill": "$text-primary"
+                },
+                "lwmmM/x7cAoO": {
+                  "fill": "$text-primary"
+                },
+                "NhsUt/Mb28I": {
+                  "fill": "$text-disabled"
+                },
+                "NhsUt/x7cAoO": {
+                  "fill": "$text-disabled"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "r9hDo",
+          "x": 2010,
+          "y": 30210,
+          "name": "Tapes · Tape Screen · Share Sheet",
+          "width": 393,
+          "height": 852,
+          "fill": "$surface-base",
+          "layout": "vertical",
+          "justifyContent": "space_between",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "Y6xLQ",
+              "name": "Header",
+              "width": "fill_container",
+              "fill": "$surface-base",
+              "gap": 12,
+              "padding": [
+                20,
+                20,
+                24,
+                20
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "X6hPd",
+                  "name": "Back to Your Library",
+                  "width": 26,
+                  "height": 26,
+                  "library": "lucide",
+                  "icon": "chevron-left",
+                  "fill": "$text-primary"
+                },
+                {
+                  "type": "text",
+                  "id": "gQZN8",
+                  "name": "Title",
+                  "fill": "$text-primary",
+                  "fontFamily": "Space Grotesk",
+                  "fontSize": 28,
+                  "fontWeight": "700",
+                  "content": "Reckless Kelly"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "q2yKxH",
+              "name": "Content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 18,
+              "padding": [
+                4,
+                20,
+                24,
+                20
+              ],
+              "alignItems": "center",
+              "clip": true,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "LeIl4",
+                  "name": "Tape Video",
+                  "width": 276,
+                  "height": 490,
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "#EF696255",
+                    "blur": 40
+                  },
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "images/tapes/tape-poster-qa.png",
+                    "mode": "cover"
+                  },
+                  "cornerRadius": 18,
+                  "layout": "vertical",
+                  "justifyContent": "end",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "wPBIa",
+                      "name": "Video Controls",
+                      "width": "fill_container",
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 0,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "#000000B0",
+                            "position": 0
+                          },
+                          {
+                            "color": "#00000000",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "gap": 10,
+                      "padding": [
+                        10,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "p2KPN6",
+                          "name": "Pause Glyph",
+                          "width": 16,
+                          "height": 16,
+                          "library": "lucide",
+                          "icon": "pause",
+                          "fill": "#FFFFFF"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "YA8P2",
+                          "name": "Scrubber Track",
+                          "width": "fill_container",
+                          "height": 3,
+                          "fill": "#FFFFFF40",
+                          "cornerRadius": 2,
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "yc3O2",
+                              "name": "Scrubber Progress",
+                              "width": 70,
+                              "height": 3,
+                              "fill": "#FFFFFF",
+                              "cornerRadius": 2
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "zCE50",
+                          "name": "Time Remaining",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "-0:31"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "ccJ2r",
+                  "name": "Tape Meta",
+                  "fill": "#A5A5A5",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "normal",
+                  "content": "Reckless Radio · Dec 12 · 0:42"
+                },
+                {
+                  "type": "frame",
+                  "id": "Rp01s",
+                  "name": "Share This Tape Button",
+                  "width": "fill_container",
+                  "height": 56,
+                  "fill": "#EF6962",
+                  "cornerRadius": 12,
+                  "gap": 10,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "M7rZi",
+                      "name": "Share Glyph",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "share",
+                      "fill": "#FFFFFF"
+                    },
+                    {
+                      "type": "text",
+                      "id": "mzERy",
+                      "name": "Share Label",
+                      "fill": "#FFFFFF",
+                      "fontFamily": "Inter",
+                      "fontSize": 17,
+                      "fontWeight": "600",
+                      "content": "Share this tape"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "V7Zq3h",
+              "type": "ref",
+              "ref": "GMXbb",
+              "name": "Small Player (Glass)",
+              "enabled": false,
+              "x": 16,
+              "y": 690,
+              "layoutPosition": "absolute"
+            },
+            {
+              "id": "TzVyz",
+              "type": "ref",
+              "ref": "wc8zL",
+              "name": "Tab Bar (Glass)",
+              "x": 16,
+              "y": 762,
+              "layoutPosition": "absolute",
+              "descendants": {
+                "KiWbV/Mb28I": {
+                  "fill": "$text-disabled"
+                },
+                "KiWbV/x7cAoO": {
+                  "fill": "$text-disabled"
+                },
+                "N1YIr/Mb28I": {
+                  "fill": "$text-disabled"
+                },
+                "N1YIr/x7cAoO": {
+                  "fill": "$text-disabled"
+                },
+                "lwmmM/Mb28I": {
+                  "fill": "$text-primary"
+                },
+                "lwmmM/x7cAoO": {
+                  "fill": "$text-primary"
+                },
+                "NhsUt/Mb28I": {
+                  "fill": "$text-disabled"
+                },
+                "NhsUt/x7cAoO": {
+                  "fill": "$text-disabled"
+                }
+              }
+            },
+            {
+              "type": "rectangle",
+              "id": "V8IRC",
+              "x": 0,
+              "y": 0,
+              "name": "Dim",
+              "layoutPosition": "absolute",
+              "width": 393,
+              "height": 852,
+              "fill": "#00000080"
+            },
+            {
+              "type": "frame",
+              "id": "Jugfx",
+              "x": 0,
+              "y": 420,
+              "name": "System Share Sheet",
+              "layoutPosition": "absolute",
+              "width": 393,
+              "height": 432,
+              "fill": "#2C2C2E",
+              "cornerRadius": [
+                20,
+                20,
+                0,
+                0
+              ],
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                10,
+                16,
+                24,
+                16
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Zne73",
+                  "name": "Handle Row",
+                  "width": "fill_container",
+                  "justifyContent": "center",
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "id": "U3ZG1l",
+                      "name": "Drag Handle",
+                      "width": 36,
+                      "height": 5,
+                      "fill": "#5A5A5E",
+                      "cornerRadius": 3
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "bDedf",
+                  "name": "Share Preview",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "dEOfV",
+                      "name": "Preview Poster",
+                      "width": 34,
+                      "height": 60,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "images/tapes/tape-poster-qa.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": 5,
+                      "clip": true
+                    },
+                    {
+                      "type": "frame",
+                      "id": "I7HIy",
+                      "name": "Preview Text",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "m0ZLh",
+                          "name": "Preview Title",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "content": "Reckless Kelly on Reckless Radio"
+                        },
+                        {
+                          "type": "text",
+                          "id": "W36G7",
+                          "name": "Preview Sub",
+                          "fill": "#A5A5A5",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "content": "Video · admin-api.playola.fm/t/a1B2c3D4"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "rectangle",
+                  "id": "IYEs1",
+                  "name": "Divider",
+                  "width": "fill_container",
+                  "height": 1,
+                  "fill": "#3A3A3C"
+                },
+                {
+                  "type": "frame",
+                  "id": "sYG6f",
+                  "name": "App Row",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "h6aVyv",
+                      "name": "App · AirDrop",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "fpRQ7",
+                          "name": "App Icon · AirDrop",
+                          "width": 60,
+                          "height": 60,
+                          "fill": "#1C8CF0",
+                          "cornerRadius": 14,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "OZqc9",
+                              "name": "App Glyph · AirDrop",
+                              "width": 28,
+                              "height": 28,
+                              "library": "lucide",
+                              "icon": "radio-tower",
+                              "fill": "#FFFFFF"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "D3poV",
+                          "name": "App Label · AirDrop",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "AirDrop"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "PzEdB",
+                      "name": "App · Messages",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "X1rmbr",
+                          "name": "App Icon · Messages",
+                          "width": 60,
+                          "height": 60,
+                          "fill": "#34C759",
+                          "cornerRadius": 14,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "ork6y",
+                              "name": "App Glyph · Messages",
+                              "width": 28,
+                              "height": 28,
+                              "library": "lucide",
+                              "icon": "message-circle",
+                              "fill": "#FFFFFF"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "NppaZ",
+                          "name": "App Label · Messages",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "Messages"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "blmaL",
+                      "name": "App · Instagram",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "TR2Vs",
+                          "name": "App Icon · Instagram",
+                          "width": 60,
+                          "height": 60,
+                          "fill": "#D6249F",
+                          "cornerRadius": 14,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "BWREJ",
+                              "name": "App Glyph · Instagram",
+                              "width": 28,
+                              "height": 28,
+                              "library": "lucide",
+                              "icon": "instagram",
+                              "fill": "#FFFFFF"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "tIva7",
+                          "name": "App Label · Instagram",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "Instagram"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "GlbVl",
+                      "name": "App · TikTok",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "bhCrH",
+                          "name": "App Icon · TikTok",
+                          "width": 60,
+                          "height": 60,
+                          "fill": "#000000",
+                          "cornerRadius": 14,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "K7z7Q",
+                              "name": "App Glyph · TikTok",
+                              "width": 28,
+                              "height": 28,
+                              "library": "lucide",
+                              "icon": "music-2",
+                              "fill": "#FFFFFF"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "w1UXI",
+                          "name": "App Label · TikTok",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "TikTok"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "RuoCI",
+                  "name": "Actions",
+                  "width": "fill_container",
+                  "fill": "#3A3A3C",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Z4kNRM",
+                      "name": "Action · Copy",
+                      "width": "fill_container",
+                      "padding": [
+                        14,
+                        16
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "VRhIq",
+                          "name": "Action Label · Copy",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "normal",
+                          "content": "Copy"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "K8TLC",
+                          "name": "Action Glyph · Copy",
+                          "width": 18,
+                          "height": 18,
+                          "library": "lucide",
+                          "icon": "copy",
+                          "fill": "#FFFFFF"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "x1JBre",
+                      "name": "Action · Save Video",
+                      "width": "fill_container",
+                      "padding": [
+                        14,
+                        16
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "r112eV",
+                          "name": "Action Label · Save Video",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "normal",
+                          "content": "Save Video"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "cRfmJ",
+                          "name": "Action Glyph · Save Video",
+                          "width": 18,
+                          "height": 18,
+                          "library": "lucide",
+                          "icon": "download",
+                          "fill": "#FFFFFF"
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             }
