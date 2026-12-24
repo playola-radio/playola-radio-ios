@@ -112,6 +112,7 @@ final class MainContainerNavigationCoordinator {
     case recordWithMultiStepPromptPage(RecordWithMultiStepPromptModel)
     case showBuilderPage(ShowBuilderPageModel)
     case tapePage(TapePageModel)
+    case yourTapesPage(YourTapesPageModel)
 
     var isQuestionAnswerHost: Bool {
       switch self {
@@ -179,6 +180,8 @@ final class MainContainerNavigationCoordinator {
         ShowBuilderPageView(model: model)
       case .tapePage(let model):
         TapePageView(model: model)
+      case .yourTapesPage(let model):
+        YourTapesPageView(model: model)
       }
     }
   }

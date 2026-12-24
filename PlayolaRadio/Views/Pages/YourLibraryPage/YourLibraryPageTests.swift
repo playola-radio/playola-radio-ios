@@ -207,6 +207,184 @@ struct YourLibraryPageTests {
       #expect(model.likedSongs.isEmpty)
     }
   }
+
+  // MARK: - Your Tapes
+
+  @Test
+  func testViewAppearedKeepsOnlyWatchableTapesNewestFirst() async {
+    @Shared(.auth) var auth = tapesAccount("a")
+    let older = tape("older", daysAgo: 3)
+    let newer = tape("newer", daysAgo: 1)
+    let others: [Tape] = [
+      .mockWith(id: "pending", status: .pending),
+      .mockWith(id: "processing", status: .processing),
+      .mockWith(id: "failed", status: .failed),
+      .mockWith(id: "unknown", status: .unknown),
+      .mockWith(id: "no-video", videoUrl: nil),
+    ]
+    let model = tapesModel { _ in [older] + others + [newer] }
+
+    await model.viewAppeared()
+
+    expectNoDifference(model.tapes, [newer, older])
+    #expect(model.isTapesEntryVisible)
+    #expect(model.tapesEntryPosterUrl == newer.posterUrl)
+  }
+
+  @Test
+  func testTapesEntryIsHiddenWithoutACompletedTape() async {
+    @Shared(.auth) var auth = tapesAccount("a")
+    let model = tapesModel { _ in [.mockWith(status: .processing), .mockWith(status: .failed)] }
+
+    await model.viewAppeared()
+
+    #expect(!model.isTapesEntryVisible)
+  }
+
+  @Test(arguments: [(1, "1 tape"), (3, "3 tapes")])
+  func testTapesEntrySubtitleCountsTheTapes(count: Int, expected: String) async {
+    @Shared(.auth) var auth = tapesAccount("a")
+    let model = tapesModel { _ in (0..<count).map { .mockWith(id: "tape-\($0)") } }
+
+    await model.viewAppeared()
+
+    #expect(model.tapesEntryTitle == "Your Tapes")
+    #expect(model.tapesEntrySubtitle == "Artists answering you on air · \(expected)")
+  }
+
+  @Test
+  func testTapesLoadFailureKeepsTheRowHiddenAndIsReportedOnce() async {
+    @Shared(.auth) var auth = tapesAccount("a")
+    let reports = LockIsolated<[String?]>([])
+    let model = tapesModel(reports: reports) { _ in throw TapesLoadError() }
+
+    await model.viewAppeared()
+
+    #expect(!model.isTapesEntryVisible)
+    expectNoDifference(reports.value, ["getTapes"])
+  }
+
+  @Test
+  func testTapesReloadFailureKeepsTheLoadedTapes() async {
+    @Shared(.auth) var auth = tapesAccount("a")
+    let loads = LockIsolated(0)
+    let model = tapesModel { _ in
+      let load = loads.withValue {
+        $0 += 1
+        return $0
+      }
+      guard load == 1 else { throw TapesLoadError() }
+      return [.mockWith()]
+    }
+
+    await model.viewAppeared()
+    await model.viewAppeared()
+
+    #expect(loads.value == 2)
+    expectNoDifference(model.tapes, [.mockWith()])
+    #expect(model.isTapesEntryVisible)
+  }
+
+  @Test
+  func testTapesNetworkErrorsAndCancellationsAreNotReported() async {
+    @Shared(.auth) var auth = tapesAccount("a")
+    let reports = LockIsolated<[String?]>([])
+    let offline = tapesModel(reports: reports) { _ in throw URLError(.notConnectedToInternet) }
+    let cancelled = tapesModel(reports: reports) { _ in throw CancellationError() }
+
+    await offline.viewAppeared()
+    await cancelled.viewAppeared()
+
+    expectNoDifference(reports.value, [])
+  }
+
+  @Test
+  func testTapesAreNotRequestedWhenSignedOut() async {
+    let loads = LockIsolated(0)
+    let model = tapesModel { _ in
+      loads.withValue { $0 += 1 }
+      return [.mockWith()]
+    }
+
+    await model.viewAppeared()
+
+    #expect(loads.value == 0)
+    #expect(!model.isTapesEntryVisible)
+  }
+
+  @Test
+  func testSwitchingAccountsHidesTheRowAtOnce() async {
+    @Shared(.auth) var auth = tapesAccount("a")
+    let model = tapesModel { _ in [.mockWith()] }
+    await model.viewAppeared()
+    #expect(model.isTapesEntryVisible)
+
+    $auth.withLock { $0 = tapesAccount("b") }
+
+    #expect(!model.isTapesEntryVisible)
+  }
+
+  @Test
+  func testALateResponseForAnotherAccountIsDropped() async {
+    @Shared(.auth) var auth = tapesAccount("a")
+    let model = tapesModel { _ in
+      @Shared(.auth) var auth
+      $auth.withLock { $0 = tapesAccount("b") }
+      return [.mockWith()]
+    }
+
+    await model.viewAppeared()
+
+    expectNoDifference(model.tapes, [])
+    #expect(!model.isTapesEntryVisible)
+  }
+
+  @Test
+  func testYourTapesTappedPushesTheListOnce() async {
+    @Shared(.auth) var auth = tapesAccount("a")
+    @Shared(.activeTab) var activeTab: MainContainerModel.ActiveTab = .yourLibrary
+    @Shared(.mainContainerNavigationCoordinator) var coordinator =
+      MainContainerNavigationCoordinator()
+    let model = tapesModel { _ in [.mockWith()] }
+    await model.viewAppeared()
+
+    model.yourTapesTapped()
+    model.yourTapesTapped()
+
+    expectNoDifference(coordinator.yourLibraryPath.count, 1)
+    if case .yourTapesPage(let pushedModel) = coordinator.yourLibraryPath.last {
+      expectNoDifference(pushedModel.rows.map(\.tape), model.tapes)
+    } else {
+      Issue.record("Your Tapes was not pushed on the Library stack")
+    }
+  }
+
+  private func tapesModel(
+    reports: LockIsolated<[String?]> = LockIsolated([]),
+    getTapes: @escaping @Sendable (String) async throws -> [Tape]
+  ) -> YourLibraryPageModel {
+    withDependencies {
+      $0.api.getPresets = { _ in [] }
+      $0.api.getTapes = getTapes
+      $0.errorReporting.reportError = { _, tags in
+        reports.withValue { $0.append(tags["endpoint"]) }
+      }
+    } operation: {
+      YourLibraryPageModel()
+    }
+  }
+}
+
+private struct TapesLoadError: Error {}
+
+private func tapesAccount(_ id: String) -> Auth {
+  Auth(
+    loggedInUser: LoggedInUser(
+      id: id, firstName: "Test", lastName: id, email: "\(id)@example.com", role: "user"))
+}
+
+private func tape(_ id: String, daysAgo: Double) -> Tape {
+  .mockWith(id: id, recordedAt: Date(timeIntervalSince1970: 1_797_098_400 - daysAgo * 86_400))
 }
 
 private func presetItem(_ stationId: String, sortOrder: Int = 0) -> APIStationItem {

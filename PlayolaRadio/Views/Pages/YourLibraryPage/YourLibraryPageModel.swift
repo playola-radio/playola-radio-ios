@@ -19,12 +19,15 @@ class YourLibraryPageModel: ViewModel {
   @ObservationIgnored @Dependency(\.stationPlayer) var stationPlayer
   @ObservationIgnored @Dependency(\.analytics) var analytics
   @ObservationIgnored @Dependency(\.likesManager) var likesManager: LikesManager
+  @ObservationIgnored @Dependency(\.api) private var api
+  @ObservationIgnored @Dependency(\.errorReporting) private var errorReporting
 
   @ObservationIgnored @Shared(.mainContainerNavigationCoordinator)
   var mainContainerNavigationCoordinator
 
   // MARK: - Shared State
 
+  @ObservationIgnored @Shared(.auth) private var auth
   @ObservationIgnored @Shared(.showSecretStations) var showSecretStations: Bool
 
   // MARK: - Sub-Models
@@ -35,6 +38,8 @@ class YourLibraryPageModel: ViewModel {
   // MARK: - Properties
 
   var presentedSongActionSheet: SongActionSheet?
+  private(set) var tapes: [Tape] = []
+  private(set) var tapesUserID: String?
 
   // MARK: - Initialization
 
@@ -55,6 +60,13 @@ class YourLibraryPageModel: ViewModel {
   var listeningHistoryTitle: String { "Listening History" }
   var listeningHistorySubtitle: String { "Songs and channels you’ve heard" }
 
+  var isTapesEntryVisible: Bool { !tapes.isEmpty && tapesUserID == auth.currentUser?.id }
+  var tapesEntryTitle: String { "Your Tapes" }
+  var tapesEntrySubtitle: String {
+    "Artists answering you on air · \(tapes.count) \(tapes.count == 1 ? "tape" : "tapes")"
+  }
+  var tapesEntryPosterUrl: URL? { tapes.first?.posterUrl }
+
   /// All liked songs, newest first (flat — no date grouping).
   var likedSongs: [(AudioBlock, Date)] {
     likesManager.allLikedAudioBlocksWithTimestamps.sorted { $0.1 > $1.1 }
@@ -69,7 +81,18 @@ class YourLibraryPageModel: ViewModel {
   // MARK: - User Actions
 
   func viewAppeared() async {
-    await presetsModel.loadPresetsIfNeeded()
+    async let presets: Void = presetsModel.loadPresetsIfNeeded()
+    await loadTapes()
+    await presets
+  }
+
+  func yourTapesTapped() {
+    let isTapesPageOpen = mainContainerNavigationCoordinator.yourLibraryPath.contains {
+      if case .yourTapesPage = $0 { return true }
+      return false
+    }
+    guard !isTapesPageOpen else { return }
+    mainContainerNavigationCoordinator.push(.yourTapesPage(YourTapesPageModel(tapes: tapes)))
   }
 
   func listeningHistoryTapped() {
@@ -104,6 +127,24 @@ class YourLibraryPageModel: ViewModel {
 
   func removeSong(_ audioBlock: AudioBlock) {
     likesManager.unlike(audioBlock)
+  }
+
+  // MARK: - Private Helpers
+
+  private func loadTapes() async {
+    if auth.currentUser?.id != tapesUserID {
+      tapes = []
+      tapesUserID = auth.currentUser?.id
+    }
+    guard let jwt = auth.jwt else { return }
+
+    do {
+      let response = try await api.getTapes(jwt)
+      guard auth.jwt == jwt else { return }
+      tapes = response.filter(\.isWatchable).sorted { $0.recordedAt > $1.recordedAt }
+    } catch {
+      await errorReporting.reportUnlessExpected(error, tags: ["endpoint": "getTapes"])
+    }
   }
 }
 
