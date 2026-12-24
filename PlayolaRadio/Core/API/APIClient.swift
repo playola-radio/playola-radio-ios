@@ -1104,6 +1104,14 @@ struct APIClient: Sendable {
   var getStationSchedulingSettings:
     @Sendable (_ jwtToken: String, _ stationId: String) async throws ->
       StationSchedulingSettings
+
+  /// `GET /v1/tapes`. The signed-in listener's on-air tapes, in every status.
+  var getTapes: @Sendable (_ jwtToken: String) async throws -> [Tape] = { _ in [] }
+
+  /// `POST /v1/tapes/:id/seen`. Marks one of the listener's tapes seen; safe to repeat.
+  var markTapeSeen: @Sendable (_ jwtToken: String, _ tapeId: String) async throws -> Void = {
+    _, _ in
+  }
 }
 
 /// Body of `PUT /v1/episodes/:id`. Nil fields are not sent.

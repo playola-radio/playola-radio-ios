@@ -820,6 +820,11 @@
 		C97BA2FA7A99EE506D3AC7DF /* TrimWaveformView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A09E2F91935FB3DC15C27C4 /* TrimWaveformView.swift */; };
 		DAC0037CF1422F19628FEC9B /* RecordIntroPageReviewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 373BBC6A83C596893ED6B798 /* RecordIntroPageReviewTests.swift */; };
 		8228CDEBB50817194C057816 /* RecordIntroPageTestHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C3B7D37E1693773E57DD675 /* RecordIntroPageTestHelpers.swift */; };
+		7A9E50050000000000000002 /* Tape.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E50050000000000000001 /* Tape.swift */; };
+		7A9E50050000000000000003 /* Tape.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E50050000000000000001 /* Tape.swift */; };
+		7A9E50050000000000000005 /* TapeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E50050000000000000004 /* TapeTests.swift */; };
+		7A9E50050000000000000008 /* TapeVideoDownloader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E50050000000000000007 /* TapeVideoDownloader.swift */; };
+		7A9E50050000000000000009 /* TapeVideoDownloader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E50050000000000000007 /* TapeVideoDownloader.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -1316,6 +1321,9 @@
 		3A09E2F91935FB3DC15C27C4 /* TrimWaveformView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrimWaveformView.swift; sourceTree = "<group>"; };
 		373BBC6A83C596893ED6B798 /* RecordIntroPageReviewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordIntroPageReviewTests.swift; sourceTree = "<group>"; };
 		8C3B7D37E1693773E57DD675 /* RecordIntroPageTestHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordIntroPageTestHelpers.swift; sourceTree = "<group>"; };
+		7A9E50050000000000000001 /* Tape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tape.swift; sourceTree = "<group>"; };
+		7A9E50050000000000000004 /* TapeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TapeTests.swift; sourceTree = "<group>"; };
+		7A9E50050000000000000007 /* TapeVideoDownloader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TapeVideoDownloader.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1792,6 +1800,8 @@
 		D3137DD02D3ABB490070033A /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				7A9E50050000000000000004 /* TapeTests.swift */,
+				7A9E50050000000000000001 /* Tape.swift */,
 				D39728582F5F0427008591E3 /* AppVersionRequirements.swift */,
 				D39728702F60DCCC008591E3 /* ArtistSuggestion.swift */,
 				D3FACE010000000000000004 /* ArtistSuggestionTests.swift */,
@@ -2391,6 +2401,7 @@
 		D378CCD12E58C37D00497A4A /* Core */ = {
 			isa = PBXGroup;
 			children = (
+				7A9E50050000000000000006 /* Tapes */,
 				D378CCD22E58C38D00497A4A /* Analytics */,
 				D378CCD32E58C3B100497A4A /* API */,
 				ADA77A0100000000000000A3 /* AppleAdsAttribution */,
@@ -2762,6 +2773,14 @@
 			path = WelcomeMessage;
 			sourceTree = "<group>";
 		};
+		7A9E50050000000000000006 /* Tapes */ = {
+			isa = PBXGroup;
+			children = (
+				7A9E50050000000000000007 /* TapeVideoDownloader.swift */,
+			);
+			path = Tapes;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -2955,6 +2974,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				C97BA2FA7A99EE506D3AC7DF /* TrimWaveformView.swift in Sources */,
+				7A9E50050000000000000008 /* TapeVideoDownloader.swift in Sources */,
+				7A9E50050000000000000002 /* Tape.swift in Sources */,
 				163474D49834DE9E7715FF1E /* RecordingAnalyzer.swift in Sources */,
 				AB6002000000000000001B11 /* CuratorSeriesListPageModel.swift in Sources */,
 				AB6002000000000000001B21 /* CuratorSeriesListPageView.swift in Sources */,
@@ -3264,6 +3285,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				87081D2652C7A238CB7ED380 /* TrimWaveformView.swift in Sources */,
+				7A9E50050000000000000009 /* TapeVideoDownloader.swift in Sources */,
+				7A9E50050000000000000003 /* Tape.swift in Sources */,
 				59B12D57E1778D6101AFFCE0 /* RecordingAnalyzer.swift in Sources */,
 				AB6002000000000000001B12 /* CuratorSeriesListPageModel.swift in Sources */,
 				AB6002000000000000001B22 /* CuratorSeriesListPageView.swift in Sources */,
@@ -3573,6 +3596,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				8228CDEBB50817194C057816 /* RecordIntroPageTestHelpers.swift in Sources */,
+				7A9E50050000000000000005 /* TapeTests.swift in Sources */,
 				DAC0037CF1422F19628FEC9B /* RecordIntroPageReviewTests.swift in Sources */,
 				618EBFAE9B2D1EF43C811154 /* AudioConverterClientTests.swift in Sources */,
 				BBAD569D7D9BED021BD11996 /* WAVFixture.swift in Sources */,
