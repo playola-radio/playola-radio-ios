@@ -102,6 +102,10 @@ Never open the profile tab or any screen with the account's name or email in a r
   disposable demo, and each run replaces the tape from the run before. `make demo-env` runs it.
   - **Run `make demo-tape` again after the demo backend restarts:** the S3 stand-in keeps its
     files in memory, so the tape's video and poster are gone after a restart.
+  - iOS only streams video from a server that answers byte-range requests, as real S3 does. If the
+    backend's S3 stand-in doesn't, the script restarts that one container with
+    `scripts/demo-s3-range.mjs` loaded (files uploaded to it earlier in the demo are lost). A
+    stand-in that already answers them is left alone.
   - It needs a server checkout whose `docker/demo/compose.env` has `TAPES_BUCKET` and whose
     `GET /v1/tapes` returns `shareUrl`.
 - **Known limits:**

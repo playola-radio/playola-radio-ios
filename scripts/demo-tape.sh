@@ -52,6 +52,39 @@ upload() {
     fail "could not upload to the S3 stand-in at $S3_STANDIN_URL"
 }
 
+upload_quietly() {
+  curl -fs -m 5 -o /dev/null -X PUT -H "Content-Type: image/jpeg" \
+    --data-binary "@$FIXTURES/tape-sample.jpg" "$S3_STANDIN_URL/$1"
+}
+
+range_status() {
+  curl -s -m 5 -o /dev/null -w '%{http_code}' -r 0-1 "$S3_STANDIN_URL/$1" || true
+}
+
+# iOS only streams video from a server that answers byte ranges, as real S3 does. A stand-in that
+# doesn't is restarted once with scripts/demo-s3-range.mjs loaded; one that does is left alone.
+ensure_byte_ranges() {
+  local probe="$TAPES_BUCKET/range-probe" patch
+  upload "$FIXTURES/tape-sample.jpg" "$probe" image/jpeg
+  [ "$(range_status "$probe")" != 206 ] || return 0
+  echo "Restarting the demo's S3 stand-in with byte-range support"
+  patch="data:text/javascript;base64,$(base64 <"$ROOT/scripts/demo-s3-range.mjs" | tr -d '\n')"
+  (cd "$PLAYOLA_SERVER_DIR" && docker compose --env-file docker/demo/compose.env \
+    -f docker-compose.yml -f docker-compose.demo.yml -f - up -d --no-deps s3-standin) <<YAML ||
+services:
+  s3-standin:
+    command: ["node", "--experimental-strip-types", "--import", "$patch", "/standin/server.mts"]
+YAML
+    fail "could not restart the S3 stand-in"
+  local tries=0
+  until upload_quietly "$probe"; do
+    tries=$((tries + 1))
+    [ "$tries" -lt 30 ] || fail "the S3 stand-in did not come back at $S3_STANDIN_URL"
+    sleep 1
+  done
+  [ "$(range_status "$probe")" = 206 ] || fail "the S3 stand-in still ignores byte ranges, so iOS can't play its videos"
+}
+
 # Only a development server answers dev-login, so this is also the proof that we are on the demo.
 LOGIN="$(curl -fsS -m 30 -X POST "$DEMO_API_URL/v1/auth/dev-login")" ||
   fail "POST $DEMO_API_URL/v1/auth/dev-login failed; is the demo backend up? (make demo-env)"
@@ -72,6 +105,7 @@ print(stations[0]["id"] if stations else "")
 TAPE_ID="$(uuidgen | tr '[:upper:]' '[:lower:]')"
 SHARE_SLUG="$(python3 -c 'import secrets,string; print("".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(8)))')"
 
+ensure_byte_ranges
 upload "$FIXTURES/tape-sample.mp4" "$TAPES_BUCKET/tapes/$STATION_ID/$TAPE_ID.mp4" video/mp4
 upload "$FIXTURES/tape-sample.jpg" "$TAPES_BUCKET/tapes/$STATION_ID/$TAPE_ID.jpg" image/jpeg
 
