@@ -53,8 +53,11 @@ It:
    otherwise runs `make -C $PLAYOLA_SERVER_DIR demo-env` (downloads and restores production
    data the first time, starts the server) and waits for it.
 2. Gets a token from the backend's dev-login (the development admin user).
-3. Creates (once) and boots the **Playola Demo** simulator (iPhone 17 Pro) and opens Simulator.
-4. Builds `PlayolaRadio-Local` into `/tmp/playola-ios-demo-derived-data`, installs it, writes the
+3. Gives that user one completed on-air tape (`scripts/demo-tape.sh`, see Stand-ins below) and
+   checks that `GET /v1/tapes`, the tape's video, its poster and its share page all answer. If
+   any doesn't, it stops with a message instead of reporting a demo that can't show the feature.
+4. Creates (once) and boots the **Playola Demo** simulator (iPhone 17 Pro) and opens Simulator.
+5. Builds `PlayolaRadio-Local` into `/tmp/playola-ios-demo-derived-data`, installs it, writes the
    signed-in session into the app, grants it the microphone (so recording a song intro shows no
    system prompt), and launches it.
 
@@ -90,9 +93,17 @@ Never open the profile tab or any screen with the account's name or email in a r
     Postgres on `5432`/`5433`.
 - **Stand-ins (owned by the server repo's demo overlay):** uploads go to the backend's local S3
   stand-in on `127.0.0.1:10090`, so recording a song intro uploads, reports "ready" and saves
-  end to end without AWS. The app reaches it through the presigned URL the backend signs, and
-  this repo adds no stand-in of its own: song intros call only the Playola API and that upload
-  URL.
+  end to end without AWS. The app reaches it through the presigned URL the backend signs. Song
+  intros need no other stand-in: they call only the Playola API and that upload URL.
+- **Stand-in owned by this repo, the tape renderer:** the server renders on-air tapes in an AWS
+  Lambda the demo has no credentials for, so none would ever complete. `scripts/demo-tape.sh`
+  stands in for it: it adds one completed tape for the demo user to the demo database and uploads
+  the sample video and poster in `scripts/fixtures/tapes/` to the S3 stand-in. It only touches the
+  disposable demo, and each run replaces the tape from the run before. `make demo-env` runs it.
+  - **Run `make demo-tape` again after the demo backend restarts:** the S3 stand-in keeps its
+    files in memory, so the tape's video and poster are gone after a restart.
+  - It needs a server checkout whose `docker/demo/compose.env` has `TAPES_BUCKET` and whose
+    `GET /v1/tapes` returns `shareUrl`.
 - **Known limits:**
   - Crash and error reports still go to Sentry, as they do from any local build. A demo that
     hits an error shows up there.
