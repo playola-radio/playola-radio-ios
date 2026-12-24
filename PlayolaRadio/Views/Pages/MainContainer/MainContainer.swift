@@ -62,7 +62,8 @@ struct MainContainer: View {
           case .feedbackSheet(let feedbackModel):
             FeedbackSheetView(model: feedbackModel)
           case .share(let shareModel):
-            ShareSheet(items: shareModel.items)
+            ShareSheet(
+              items: shareModel.fileURLs.map { $0 as Any } + shareModel.items.map { $0 as Any })
           case .artistSuggestion(let artistSuggestionModel):
             StationSuggestionPageView(model: artistSuggestionModel)
           case .welcomeMessage(let welcomeModel):

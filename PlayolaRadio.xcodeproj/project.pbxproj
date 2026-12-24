@@ -825,6 +825,11 @@
 		7A9E50050000000000000005 /* TapeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E50050000000000000004 /* TapeTests.swift */; };
 		7A9E50050000000000000008 /* TapeVideoDownloader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E50050000000000000007 /* TapeVideoDownloader.swift */; };
 		7A9E50050000000000000009 /* TapeVideoDownloader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E50050000000000000007 /* TapeVideoDownloader.swift */; };
+		7A9E5005000000000000000C /* TapePageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E5005000000000000000B /* TapePageModel.swift */; };
+		7A9E5005000000000000000D /* TapePageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E5005000000000000000B /* TapePageModel.swift */; };
+		7A9E5005000000000000000F /* TapePageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E5005000000000000000E /* TapePageView.swift */; };
+		7A9E50050000000000000010 /* TapePageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E5005000000000000000E /* TapePageView.swift */; };
+		7A9E50050000000000000012 /* TapePageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E50050000000000000011 /* TapePageTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -1324,6 +1329,9 @@
 		7A9E50050000000000000001 /* Tape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tape.swift; sourceTree = "<group>"; };
 		7A9E50050000000000000004 /* TapeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TapeTests.swift; sourceTree = "<group>"; };
 		7A9E50050000000000000007 /* TapeVideoDownloader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TapeVideoDownloader.swift; sourceTree = "<group>"; };
+		7A9E5005000000000000000B /* TapePageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TapePageModel.swift; sourceTree = "<group>"; };
+		7A9E5005000000000000000E /* TapePageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TapePageView.swift; sourceTree = "<group>"; };
+		7A9E50050000000000000011 /* TapePageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TapePageTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1915,6 +1923,7 @@
 		D339E55C2BFD0FB000B9E35B /* Pages */ = {
 			isa = PBXGroup;
 			children = (
+				7A9E5005000000000000000A /* TapePage */,
 				E1AB0000000000000000AC01 /* AppVersionGate */,
 				D3776A022F22BA1A00200ADF /* AskQuestionPage */,
 				D3776A162F243F7A00200ADF /* BroadcastersListenerQuestionPage */,
@@ -2781,6 +2790,16 @@
 			path = Tapes;
 			sourceTree = "<group>";
 		};
+		7A9E5005000000000000000A /* TapePage */ = {
+			isa = PBXGroup;
+			children = (
+				7A9E50050000000000000011 /* TapePageTests.swift */,
+				7A9E5005000000000000000E /* TapePageView.swift */,
+				7A9E5005000000000000000B /* TapePageModel.swift */,
+			);
+			path = TapePage;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -2974,6 +2993,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				C97BA2FA7A99EE506D3AC7DF /* TrimWaveformView.swift in Sources */,
+				7A9E5005000000000000000F /* TapePageView.swift in Sources */,
+				7A9E5005000000000000000C /* TapePageModel.swift in Sources */,
 				7A9E50050000000000000008 /* TapeVideoDownloader.swift in Sources */,
 				7A9E50050000000000000002 /* Tape.swift in Sources */,
 				163474D49834DE9E7715FF1E /* RecordingAnalyzer.swift in Sources */,
@@ -3285,6 +3306,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				87081D2652C7A238CB7ED380 /* TrimWaveformView.swift in Sources */,
+				7A9E50050000000000000010 /* TapePageView.swift in Sources */,
+				7A9E5005000000000000000D /* TapePageModel.swift in Sources */,
 				7A9E50050000000000000009 /* TapeVideoDownloader.swift in Sources */,
 				7A9E50050000000000000003 /* Tape.swift in Sources */,
 				59B12D57E1778D6101AFFCE0 /* RecordingAnalyzer.swift in Sources */,
@@ -3596,6 +3619,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				8228CDEBB50817194C057816 /* RecordIntroPageTestHelpers.swift in Sources */,
+				7A9E50050000000000000012 /* TapePageTests.swift in Sources */,
 				7A9E50050000000000000005 /* TapeTests.swift in Sources */,
 				DAC0037CF1422F19628FEC9B /* RecordIntroPageReviewTests.swift in Sources */,
 				618EBFAE9B2D1EF43C811154 /* AudioConverterClientTests.swift in Sources */,

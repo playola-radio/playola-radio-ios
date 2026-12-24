@@ -6,16 +6,19 @@
 //
 
 import CasePaths
+import Foundation
 
 struct ShareSheetModel: Hashable, Equatable {
   let items: [String]
+  var fileURLs: [URL] = []
 
   static func == (lhs: ShareSheetModel, rhs: ShareSheetModel) -> Bool {
-    lhs.items == rhs.items
+    lhs.items == rhs.items && lhs.fileURLs == rhs.fileURLs
   }
 
   func hash(into hasher: inout Hasher) {
     hasher.combine(items)
+    hasher.combine(fileURLs)
   }
 }
 
