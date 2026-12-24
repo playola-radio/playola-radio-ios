@@ -3,6 +3,7 @@
 //  PlayolaRadio
 //
 
+import PostHog
 import SwiftUI
 
 struct ChoicePickerView: View {
@@ -30,6 +31,7 @@ struct ChoicePickerView: View {
       .scrollDismissesKeyboard(.interactively)
     }
     .background(Color.playolaSurfaceBase.ignoresSafeArea())
+    .postHogMask()
     .presentationDragIndicator(.visible)
     .presentationBackground(Color.playolaSurfaceBase)
   }

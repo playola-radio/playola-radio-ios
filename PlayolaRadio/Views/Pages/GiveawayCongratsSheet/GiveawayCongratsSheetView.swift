@@ -1,3 +1,4 @@
+import PostHog
 import SwiftUI
 
 struct GiveawayCongratsSheetView: View {
@@ -10,6 +11,7 @@ struct GiveawayCongratsSheetView: View {
       VStack(spacing: 16) {
         VStack(spacing: 4) {
           Text(model.winnerNameText)
+            .postHogMask()
             .font(.custom(FontNames.SpaceGrotesk_700_Bold, size: 40))
             .foregroundColor(.playolaRed)
             .multilineTextAlignment(.center)

@@ -667,6 +667,42 @@ struct AskQuestionPageTests {
     }
   }
 
+  // MARK: - Analytics
+
+  @Test
+  func submitTappedTracksListenerQuestionSubmitted() async {
+    @Shared(.auth) var auth = Auth(jwt: "test-jwt")
+    let capturedEvents = LockIsolated<[AnalyticsEvent]>([])
+
+    let model = withDependencies {
+      $0.date.now = Date(timeIntervalSince1970: 0)
+      $0.audioPlayer.stop = {}
+      $0.audioConverter.convertToM4A = { $0 }
+      $0.audioConverter.getDuration = { _ in 1000 }
+      $0.api.getListenerQuestionPresignedURL = { _, _ in
+        ListenerQuestionPresignedURLResponse(
+          presignedUrl: URL(string: "https://example.com")!,
+          s3Key: "test.m4a",
+          questionUrl: URL(string: "https://example.com/test.m4a")!
+        )
+      }
+      $0.api.uploadToS3 = { _, _, _, _ in }
+      $0.api.getVoicetrackStatus = { _, _, _ in
+        VoicetrackStatusResponse(ready: true, s3Key: "test.m4a")
+      }
+      $0.api.createVoicetrack = { _, _, _, _ in AudioBlock.mockWith() }
+      $0.api.createListenerQuestion = { _, _, _ in .mock }
+      $0.analytics.track = { event in capturedEvents.withValue { $0.append(event) } }
+    } operation: {
+      AskQuestionPageModel(station: .mockWith(id: "station-123"))
+    }
+    model.recordingURL = URL(fileURLWithPath: "/tmp/\(UUID().uuidString).wav")
+
+    await model.submitTapped()
+
+    expectNoDifference(capturedEvents.value, [.listenerQuestionSubmitted(stationId: "station-123")])
+  }
+
   // MARK: - Alerts
 
   @Test

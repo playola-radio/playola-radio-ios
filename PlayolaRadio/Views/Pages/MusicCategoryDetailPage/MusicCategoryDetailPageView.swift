@@ -12,7 +12,7 @@ struct MusicCategoryDetailPageView: View {
   var body: some View {
     ScrollViewReader { proxy in
       ScrollView {
-        VStack(spacing: 0) {
+        LazyVStack(spacing: 0) {
           sortControls
           songList
           emptyState
@@ -106,20 +106,41 @@ struct MusicCategoryDetailPageView: View {
   }
 
   private var songList: some View {
-    VStack(spacing: 0) {
-      ForEach(model.displayedSongs, id: \.id) { block in
-        songRow(block)
-          .id(block.id)
+    ForEach(model.displayedSongs, id: \.id) { block in
+      VStack(spacing: 0) {
+        MusicCategorySongRow(model: model, block: block)
         Divider()
           .background(Color.white.opacity(0.07))
       }
+      .padding(.trailing, 28)
+      .id(block.id)
     }
   }
 
-  private func songRow(_ block: AudioBlock) -> some View {
+  private var emptyState: some View {
+    VStack(spacing: 8) {
+      Image(systemName: model.emptyStateSystemImage)
+        .font(.system(size: 32))
+        .foregroundColor(.playolaGray)
+      Text(model.emptyStateMessage)
+        .font(.custom(FontNames.Inter_400_Regular, size: 14))
+        .foregroundColor(.playolaGray)
+    }
+    .frame(maxWidth: .infinity)
+    .padding(.top, 60)
+    .opacity(model.emptyStateOpacity)
+    .accessibilityHidden(model.emptyStateAccessibilityHidden)
+  }
+}
+
+private struct MusicCategorySongRow: View {
+  let model: MusicCategoryDetailPageModel
+  let block: AudioBlock
+
+  var body: some View {
     VStack(spacing: 0) {
       HStack(spacing: 12) {
-        playButton(block)
+        playButton
 
         VStack(alignment: .leading, spacing: 4) {
           Text(model.songTitle(for: block))
@@ -137,9 +158,11 @@ struct MusicCategoryDetailPageView: View {
           .foregroundColor(Color(hex: "#999999"))
           .monospacedDigit()
           .opacity(model.trailingDurationOpacity(for: block))
+
+        introsButton
       }
 
-      scrubber(block)
+      scrubber
         .frame(height: model.scrubberAreaHeight(for: block))
         .opacity(model.scrubberOpacity(for: block))
         .clipped()
@@ -149,7 +172,7 @@ struct MusicCategoryDetailPageView: View {
     .contentShape(Rectangle())
   }
 
-  private func playButton(_ block: AudioBlock) -> some View {
+  private var playButton: some View {
     Button {
       Task { await model.playButtonTapped(block) }
     } label: {
@@ -173,14 +196,39 @@ struct MusicCategoryDetailPageView: View {
     .accessibilityLabel(model.playButtonAccessibilityLabel(for: block))
   }
 
-  private func scrubber(_ block: AudioBlock) -> some View {
+  private var introsButton: some View {
+    Button {
+      Task { await model.introsButtonTapped(block) }
+    } label: {
+      HStack(spacing: 5) {
+        Image(systemName: "mic")
+          .font(.system(size: 13))
+        Text(model.introsButtonLabel)
+          .font(.custom(FontNames.Inter_600_SemiBold, size: 12))
+      }
+      .foregroundColor(.white)
+      .frame(width: 78, height: 32)
+      .background(Capsule().fill(Color(hex: "#444444")))
+      .overlay(alignment: .topTrailing) {
+        IntroCountBadge(text: model.introCountBadgeText(for: block))
+          .offset(x: 4, y: -4)
+          .opacity(model.introCountBadgeOpacity(for: block))
+          .accessibilityHidden(true)
+      }
+      .padding(.trailing, 4)
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(model.introsButtonAccessibilityLabel(for: block))
+  }
+
+  private var scrubber: some View {
     HStack(spacing: 8) {
       Text(model.elapsedText(for: block))
         .font(.custom(FontNames.Inter_400_Regular, size: 11))
         .foregroundColor(Color(hex: "#999999"))
         .monospacedDigit()
 
-      scrubberTrack(block)
+      scrubberTrack
 
       Text(model.durationText(for: block))
         .font(.custom(FontNames.Inter_400_Regular, size: 11))
@@ -190,7 +238,7 @@ struct MusicCategoryDetailPageView: View {
     .frame(maxHeight: .infinity, alignment: .bottom)
   }
 
-  private func scrubberTrack(_ block: AudioBlock) -> some View {
+  private var scrubberTrack: some View {
     GeometryReader { geometry in
       ZStack(alignment: .leading) {
         Capsule()
@@ -226,20 +274,20 @@ struct MusicCategoryDetailPageView: View {
     }
     .frame(height: 16)
   }
+}
 
-  private var emptyState: some View {
-    VStack(spacing: 8) {
-      Image(systemName: model.emptyStateSystemImage)
-        .font(.system(size: 32))
-        .foregroundColor(.playolaGray)
-      Text(model.emptyStateMessage)
-        .font(.custom(FontNames.Inter_400_Regular, size: 14))
-        .foregroundColor(.playolaGray)
-    }
-    .frame(maxWidth: .infinity)
-    .padding(.top, 60)
-    .opacity(model.emptyStateOpacity)
-    .accessibilityHidden(model.emptyStateAccessibilityHidden)
+private struct IntroCountBadge: View {
+  let text: String
+
+  var body: some View {
+    Text(text)
+      .font(.custom(FontNames.Inter_700_Bold, size: 10))
+      .foregroundColor(.white)
+      .lineLimit(1)
+      .padding(.horizontal, 4)
+      .frame(minWidth: 16, minHeight: 16)
+      .background(Capsule().fill(Color.playolaRed))
+      .fixedSize()
   }
 }
 

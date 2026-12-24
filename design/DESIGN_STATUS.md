@@ -58,8 +58,8 @@ move its frames into the green Current App zone.
 | Frame | Node ID | Status |
 |---|---|---|
 | Broadcast | `f3K4Q0` | Shipped |
-| Library (Broadcast) | `FA8hb` | Shipped |
-| Listeners (Broadcast) | `OQtHt` | Shipped |
+| Library (Broadcast) | `FA8hb` | Retired: no entry point since the 3-tab IA; the page is deleted by `factory/done/004-song-intros-from-music/` (song intros move to Music rows; add/remove awaits its own design) |
+| Listeners (Broadcast) | `OQtHt` | Shipped (no permanent entry since the 3-tab IA; reached only from a Dashboard health item; its new home is split off for a later design) |
 | Profile (Broadcast) | `ZtByB` | Shipped |
 
 ---
@@ -212,7 +212,7 @@ full-track audio preview + scrubber. Exports under `exports/in-progress/music-li
 | Frame | Node ID | Status | Notes |
 |---|---|---|---|
 | Music Library · Categories | `z2PgEC` | Implementing (#418) | Song categories + "All Songs" row, deduped counts, drill-down |
-| Music Library · All Songs / Category Detail | `SeRvJ` | Implementing (#418) | Detail page; sort control, A–Z index, per-song play/pause + scrubber |
+| Music Library · All Songs / Category Detail | `SeRvJ` | Implementing (#418) | Detail page; sort control, A–Z index, per-song play/pause + scrubber. **Row trailing content superseded** by `oLVFi` / `W6TLjP` (Song Intros from Music); header, search, sort and index still the spec |
 
 ### Proposal · Song Listen History (zone `hFtDu`, label `GwloX`)
 
@@ -230,6 +230,46 @@ Personal song history reached from a compact Your Library entry, with channel, s
 | Listen History · Detail · Signed Out | `kyCIW` | Implementing (#473) | Sign-in state |
 | Listen History · Detail · Loading More | `d8xmZF` | Implementing (#473) | Later page loading |
 | Listen History · Detail · More Error | `m5BmO` | Implementing (#473) | Later page failure and retry |
+
+### Proposal · Song Intro Uploads (zone `rQ1h4`, title `SlEup`, note `AUe0y`)
+
+Multiple curator-recorded intros per song, uploaded to the main API's intros pipeline with
+on-device silence trim and adjustable cut points. Zone sits to the right of the rest of the app
+(x≈16200). Design folder: `factory/done/003-song-intro-uploads/` (Design.md, ApiContract.md,
+screenshots). All frames visually approved 2026-12-10. Built in #545 + #546, reached from the
+Music-row entry point added by `factory/done/004-song-intros-from-music/`.
+
+| Frame | Node ID | Status | Notes |
+|---|---|---|---|
+| Library (Broadcast) · Intro Counts | `VIcFX` | Dropped | Superseded by 004: the Library page is retired, and the count badge moves to the Music rows' "Intros" pill (`oLVFi`) |
+| Song Intros · Loaded | `ytZaB` | Implementing (#546; reached via 004) | Intro rows (date, duration, play) + Record New Intro |
+| Song Intros · Loading | `O2ejo` | Implementing (#546; reached via 004) | Spinner |
+| Song Intros · Load Failed | `g3Krv` | Implementing (#546; reached via 004) | Inline error + Retry |
+| Song Intros · Empty | `lS1A3` | Implementing (#546; reached via 004) | Defensive empty state |
+| Record Intro · Idle | `Wm76H` | Implementing (#546; reached via 004) | New instruction copy; Done exit button |
+| Record Intro · Flip Prompt | `q8ZmXH` | Implementing (#546; reached via 004) | Existing FlipToRecordOverlay, drawn for completeness |
+| Record Intro · Countdown | `OYrM7` | Implementing (#546; reached via 004) | Existing flip countdown, drawn for completeness |
+| Record Intro · Review & Trim | `A5V2Xx` | Implementing (#546; reached via 004) | Auto cut points as drag handles; listen back; Use Recording |
+| Record Intro · Processing | `H622Pa` | Implementing (#546; reached via 004) | Upload status (Trimming/Uploading/Processing/Saving); locked trim waveform, no Try Again |
+| Record Intro · Success | `IhvIJ` | Implementing (#546; reached via 004) | "Upload Complete!" + airing-soon copy; Done to close |
+
+### Proposal · Song Intros from Music (zone `n2iAwy`, title `dqxzz`, note `QRuEh`)
+
+Brings song intros back into reach after the 3-tab IA retired the Library page: every Station →
+Music song row (All Songs and each category) gets an "Intros" pill with a red count badge, which
+opens the 003 recorder (0 intros) or the Song Intros sheet (1+). Zone sits below the Song Intro
+Uploads zone (x≈16200, y≈1500). Design folder: `factory/done/004-song-intros-from-music/`.
+Layout C2 chosen 2026-12-17; the other explorations are kept on the canvas as Dropped.
+
+| Frame | Node ID | Status | Notes |
+|---|---|---|---|
+| Music · All Songs · Intros · With Counts | `oLVFi` | Implementing | "🎙 Intros" pill after the duration; red badge when the song has intros |
+| Music · All Songs · Intros · Counts Unavailable | `W6TLjP` | Implementing | Counts loading or failed: pills, no badges, no message |
+| A · Mic Circle | `hKalm` | Dropped | Bare mic didn't read as "record an intro" |
+| B · Inline Mic | `Hct4Y` | Dropped | Too easy to miss |
+| C · Intro Button | `ZtEFS` | Dropped | Singular "Intro" didn't match the count or the list it opens |
+| D · Circle + Hint | `SDfnN` | Dropped | Hint line added density to every row |
+| C+D · Intro Button + Hint | `hVxSf` | Dropped | Hint redundant once the pill is labelled |
 
 ### Supporting components (artist/DJ)
 

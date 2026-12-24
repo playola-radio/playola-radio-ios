@@ -4,6 +4,7 @@
 //
 
 import ConcurrencyExtras
+import CustomDump
 import Dependencies
 import Foundation
 import PlayolaPlayer
@@ -147,6 +148,30 @@ struct SeriesCardModelTests {
 
       #expect(wasSubscribingDuringCall.value)
       #expect(!model.isSubscribing)
+    }
+  }
+
+  @Test
+  func remindMeTappedTracksStationNotificationsSubscribed() async {
+    @Shared(.auth) var auth = Auth(jwt: "test-jwt")
+    let capturedEvents = LockIsolated<[AnalyticsEvent]>([])
+
+    await withDependencies {
+      $0.api.subscribeToStationNotifications = { _, stationId in
+        self.mockSubscription(stationId: stationId)
+      }
+      $0.analytics.track = { event in capturedEvents.withValue { $0.append(event) } }
+    } operation: {
+      let model = SeriesCardModel(
+        showWithAirings: mockShowWithAirings(stationId: "station-123"),
+        subscriptionStatus: .notSubscribed
+      )
+
+      await model.remindMeTapped()
+
+      expectNoDifference(
+        capturedEvents.value,
+        [.stationNotificationsSubscribed(stationId: "station-123", source: "series_card")])
     }
   }
 

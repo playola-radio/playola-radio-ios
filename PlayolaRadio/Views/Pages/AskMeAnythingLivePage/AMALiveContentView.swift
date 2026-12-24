@@ -1,3 +1,4 @@
+import PostHog
 import SDWebImageSwiftUI
 import SwiftUI
 
@@ -80,7 +81,7 @@ struct AMALiveContentView: View {
     List {
       ForEach(model.playlistRows) { row in
         VStack(alignment: .leading, spacing: 0) {
-          ForEach(row.scheduledRows) { saved in queueRow(saved) }
+          ForEach(row.scheduledRows) { saved in queueRow(saved).postHogMask() }
           ForEach(row.pendingRows) { pending in
             StagingRowView(item: pending)
             ForEach(pending.retryTitles, id: \.self) { title in

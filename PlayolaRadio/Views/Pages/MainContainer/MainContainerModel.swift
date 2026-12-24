@@ -25,6 +25,7 @@ class MainContainerModel: ViewModel {
   @ObservationIgnored @Dependency(\.siriShortcuts) var siriShortcuts
   @ObservationIgnored @Dependency(\.appRating) var appRating
   @ObservationIgnored @Dependency(\.stationPlayer) var stationPlayer
+  @ObservationIgnored @Dependency(\.errorReporting) var errorReporting
   @ObservationIgnored @Shared(.stationLists) var stationLists
   @ObservationIgnored @Shared(.stationListsLoaded) var stationListsLoaded: Bool = false
   @ObservationIgnored @Shared(.airings) var airings: IdentifiedArrayOf<Airing> = []
@@ -144,6 +145,7 @@ class MainContainerModel: ViewModel {
 
     if let userId = auth.currentUser?.id {
       await analytics.identify(userId)
+      Task { await startSessionReplayIfNewAccount() }
     }
 
     // Register for remote notifications (user is now logged in)
@@ -264,6 +266,22 @@ class MainContainerModel: ViewModel {
     }
   }
 
+  /// Session replay records only an account's first week, to learn how new listeners get started.
+  func startSessionReplayIfNewAccount() async {
+    guard let jwt = auth.jwt else { return }
+    do {
+      let createdAt = try await api.getAccountCreatedAt(jwt)
+      let sessionReplayWindow: TimeInterval = 7 * 24 * 60 * 60
+      guard auth.jwt == jwt, now.timeIntervalSince(createdAt) < sessionReplayWindow else { return }
+      await analytics.startSessionRecording()
+    } catch {
+      guard !Task.isCancelled, !NetworkErrorClassifier.isNetworkError(error) else { return }
+      var tags = NetworkErrorClassifier.errorTags(for: error)
+      tags["endpoint"] = "getAccountCreatedAt"
+      await errorReporting.reportError(error, tags)
+    }
+  }
+
   func loadClientConfig() async {
     guard let jwt = auth.jwt else { return }
     do {
@@ -356,6 +374,7 @@ class MainContainerModel: ViewModel {
     case .seriesDetails(let details): details.onDismissed()
     case .addShowToSeries(let addShow): addShow.dismissed()
     case .scheduleShow(let schedule): schedule.dismissed()
+    case .songIntrosSheet(let songIntros): songIntros.dismissed()
     default: break
     }
   }

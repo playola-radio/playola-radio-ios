@@ -377,6 +377,7 @@ class AskQuestionPageModel: ViewModel {
 
       // Step 6: Create listener question with the audioBlock
       _ = try await api.createListenerQuestion(jwt, station.id, audioBlock.id)
+      await analytics.track(.listenerQuestionSubmitted(stationId: station.id))
 
       // Step 7: Cleanup temp files
       try? FileManager.default.removeItem(at: m4aURL)

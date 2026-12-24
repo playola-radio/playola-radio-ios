@@ -407,6 +407,84 @@ struct NotificationsSettingsPageTests {
     }
   }
 
+  // MARK: - Analytics
+
+  @Test
+  func toggleSubscriptionTracksStationNotificationsSubscribed() async {
+    @Shared(.auth) var auth = Auth(jwt: "test-jwt")
+    @Shared(.stationLists) var stationLists = mockStationLists()
+    let capturedEvents = LockIsolated<[AnalyticsEvent]>([])
+
+    await withDependencies {
+      $0.api.getPushNotificationSubscriptions = { _ in [] }
+      $0.api.subscribeToStationNotifications = { _, stationId in
+        Self.mockSubscription(stationId: stationId, isSubscribed: true)
+      }
+      $0.analytics.track = { event in capturedEvents.withValue { $0.append(event) } }
+    } operation: {
+      let model = NotificationsSettingsPageModel()
+      await model.viewAppeared()
+
+      await model.toggleSubscription(for: "station-1")
+
+      expectNoDifference(
+        capturedEvents.value,
+        [.stationNotificationsSubscribed(stationId: "station-1", source: "settings")])
+    }
+  }
+
+  @Test
+  func toggleSubscriptionTracksStationNotificationsUnsubscribed() async {
+    @Shared(.auth) var auth = Auth(jwt: "test-jwt")
+    @Shared(.stationLists) var stationLists = mockStationLists()
+    let mockSubs = [mockSubscriptionWithStation(stationId: "station-1", isSubscribed: true)]
+    let capturedEvents = LockIsolated<[AnalyticsEvent]>([])
+
+    await withDependencies {
+      $0.api.getPushNotificationSubscriptions = { _ in mockSubs }
+      $0.api.unsubscribeFromStationNotifications = { _, stationId in
+        Self.mockSubscription(stationId: stationId, isSubscribed: false)
+      }
+      $0.analytics.track = { event in capturedEvents.withValue { $0.append(event) } }
+    } operation: {
+      let model = NotificationsSettingsPageModel()
+      await model.viewAppeared()
+
+      await model.toggleSubscription(for: "station-1")
+
+      expectNoDifference(
+        capturedEvents.value,
+        [.stationNotificationsUnsubscribed(stationId: "station-1", source: "settings")])
+    }
+  }
+
+  @Test
+  func toggleAllNotificationsTracksEachStationSubscribed() async {
+    @Shared(.auth) var auth = Auth(jwt: "test-jwt")
+    @Shared(.stationLists) var stationLists = mockStationLists()
+    let capturedEvents = LockIsolated<[AnalyticsEvent]>([])
+
+    await withDependencies {
+      $0.api.getPushNotificationSubscriptions = { _ in [] }
+      $0.api.subscribeToStationNotifications = { _, stationId in
+        Self.mockSubscription(stationId: stationId, isSubscribed: true)
+      }
+      $0.analytics.track = { event in capturedEvents.withValue { $0.append(event) } }
+    } operation: {
+      let model = NotificationsSettingsPageModel()
+      await model.viewAppeared()
+
+      await model.toggleAllNotifications()
+
+      expectNoDifference(
+        capturedEvents.value,
+        [
+          .stationNotificationsSubscribed(stationId: "station-1", source: "settings_all"),
+          .stationNotificationsSubscribed(stationId: "station-2", source: "settings_all"),
+        ])
+    }
+  }
+
   // MARK: - Helper Methods
 
   private func mockStationLists() -> IdentifiedArrayOf<StationList> {

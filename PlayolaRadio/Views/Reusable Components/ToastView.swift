@@ -5,6 +5,7 @@
 //  Created by Brian D Keane on 8/30/25.
 //
 
+import PostHog
 import SwiftUI
 
 struct ToastView: View {
@@ -13,6 +14,7 @@ struct ToastView: View {
   var body: some View {
     HStack(spacing: 0) {
       Text(toast.message)
+        .postHogMask()
         .font(.custom("Inter", size: 16))
         .fontWeight(.medium)
         .foregroundColor(.black)

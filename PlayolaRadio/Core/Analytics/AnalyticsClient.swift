@@ -9,6 +9,7 @@ import Dependencies
 import DependenciesMacros
 import Foundation
 @preconcurrency import Mixpanel
+@preconcurrency import PostHog
 import Sharing
 
 // MARK: - Analytics Client Dependency
@@ -29,6 +30,9 @@ struct AnalyticsClient: Sendable {
   /// Set user properties for the current user
   var setUserProperties:
     @Sendable (_ properties: [String: any MixpanelType & Sendable]) async -> Void
+
+  /// Start recording a PostHog session replay; it keeps recording until `reset`
+  var startSessionRecording: @Sendable () async -> Void
 
   // MARK: Session Management
 
@@ -85,8 +89,27 @@ private enum MixpanelHolder {
       token: Config.shared.mixpanelToken,
       trackAutomaticEvents: false
     )
+    created.useIPAddressForGeoLocation = false
     instance = created
     return created
+  }
+}
+
+// MARK: - PostHog Logs
+
+/// Writes a PostHog log line for the failures worth searching. Error text stays out: it can
+/// carry PII.
+@MainActor
+private func writePostHogLog(for event: AnalyticsEvent) {
+  switch event {
+  case .playbackError(let station, _, let renderBackend):
+    PostHogSDK.shared.logger?.error(
+      "playback failed",
+      attributes: ["station_id": station.id, "render_backend": renderBackend ?? "url_stream"])
+  case .signInFailed(let method, _):
+    PostHogSDK.shared.logger?.warn("sign in failed", attributes: ["method": method.rawValue])
+  default:
+    break
   }
 }
 
@@ -109,22 +132,47 @@ extension AnalyticsClient: DependencyKey {
             event: event.name,
             properties: properties
           )
+
+          // PostHog attributes events itself, and `error` is free text that can carry PII.
+          var postHogProperties: [String: Any] = event.properties.mapValues { $0 as Any }
+          postHogProperties["user_id"] = nil
+          postHogProperties["error"] = nil
+          PostHogSDK.shared.capture(event.name, properties: postHogProperties)
+          writePostHogLog(for: event)
         }
       },
       identify: { userId in
         await MainActor.run {
           MixpanelHolder.shared().identify(distinctId: userId)
+
+          // An undecodable token yields an empty id, which PostHog can't identify.
+          guard !userId.isEmpty else { return }
+          @Shared(.auth) var auth: Auth
+          PostHogSDK.shared.identify(
+            userId,
+            userProperties: postHogPersonProperties(for: auth.currentUser, identifiedAs: userId))
         }
       },
       reset: {
         await MainActor.run {
           MixpanelHolder.shared().reset()
+          PostHogSDK.shared.stopSessionRecording()
+          PostHogSDK.shared.reset()
         }
       },
       setUserProperties: { properties in
         await MainActor.run {
           let mixpanelProps: [String: any MixpanelType] = properties.mapValues { $0 }
           MixpanelHolder.shared().people.set(properties: mixpanelProps)
+          PostHogSDK.shared.setPersonProperties(
+            userPropertiesToSet: properties.mapValues { $0 as Any })
+        }
+      },
+      startSessionRecording: {
+        await MainActor.run {
+          @Shared(.auth) var auth: Auth
+          guard auth.isLoggedIn else { return }
+          PostHogSDK.shared.startSessionRecording()
         }
       },
       startListeningSession: { station in
@@ -197,6 +245,18 @@ extension AnalyticsClient: DependencyKey {
   }
 }
 
+// MARK: - PostHog Person Properties
+
+extension AnalyticsClient {
+  /// PostHog stays pseudonymous: no name or email, only the account's role.
+  static func postHogPersonProperties(
+    for user: LoggedInUser?, identifiedAs userId: String
+  ) -> [String: String] {
+    guard let user, user.id == userId else { return [:] }
+    return ["role": user.role]
+  }
+}
+
 // MARK: - Test Implementation
 
 extension AnalyticsClient {
@@ -205,6 +265,7 @@ extension AnalyticsClient {
     identify: { _ in },
     reset: {},
     setUserProperties: { _ in },
+    startSessionRecording: {},
     startListeningSession: { _ in },
     endListeningSession: { _, _ in },
     pauseListeningSession: {},

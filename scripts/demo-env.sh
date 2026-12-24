@@ -112,7 +112,10 @@ ensure_simulator() {
       fail "could not create the \"$SIMULATOR_NAME\" simulator"
   fi
   xcrun simctl bootstatus "$udid" -b >/dev/null || fail "could not boot simulator $udid"
-  open -a Simulator --args -CurrentDeviceUDID "$udid" || fail "could not open Simulator"
+  # The window is a convenience: simctl installs, launches and records without it, so a machine
+  # with no Simulator.app (a headless build host) still comes up.
+  open -a Simulator --args -CurrentDeviceUDID "$udid" >/dev/null 2>&1 ||
+    echo "demo-env: Simulator.app could not be opened; continuing headless" >&2
   echo "$udid"
 }
 
@@ -128,6 +131,7 @@ build_app() {
     -destination "id=$udid" \
     -derivedDataPath "$DERIVED_DATA" \
     -skipPackagePluginValidation \
+    -skipMacroValidation \
     -quiet \
     DEV_ENVIRONMENT=local \
     LOCAL_API_URL="$DEMO_API_URL" \
@@ -162,6 +166,9 @@ up() {
   xcrun simctl terminate "$udid" "$BUNDLE_ID" >/dev/null 2>&1 || true
   xcrun simctl install "$udid" "$DERIVED_DATA/Build/Products/Local-Debug-iphonesimulator/PlayolaRadio.app"
   write_session "$udid" "$token"
+  # Recording a song intro needs the microphone; granting it up front keeps the system prompt
+  # out of the recording.
+  xcrun simctl privacy "$udid" grant microphone "$BUNDLE_ID"
   xcrun simctl launch "$udid" "$BUNDLE_ID" >/dev/null
   cat <<EOF
 

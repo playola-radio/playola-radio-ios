@@ -3,6 +3,7 @@
 //  PlayolaRadio
 //
 
+import PostHog
 import SwiftUI
 import UIKit
 
@@ -29,6 +30,7 @@ struct UpsideDownKeyboardView: View {
       }
     }
     .background(Color.playolaSurfaceSection)
+    .postHogMask()
   }
 
   private func key(_ placed: UpsideDownKeyboardModel.PlacedKey) -> some View {

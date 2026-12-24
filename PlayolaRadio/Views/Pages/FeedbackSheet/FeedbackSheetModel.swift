@@ -14,6 +14,7 @@ class FeedbackSheetModel: ViewModel {
   // MARK: - Dependencies
 
   @ObservationIgnored @Dependency(\.api) var api
+  @ObservationIgnored @Dependency(\.analytics) var analytics
   @ObservationIgnored @Dependency(\.errorReporting) var errorReporting
 
   // MARK: - Shared State
@@ -84,6 +85,7 @@ class FeedbackSheetModel: ViewModel {
       }
       endpoint = "sendConversationMessage"
       _ = try await api.sendConversationMessage(jwt, conversationId, messageText)
+      await analytics.track(.supportMessageSent(source: "feedback_sheet"))
       isSending = false
       message = ""
       mainContainerNavigationCoordinator.presentedSheet = nil

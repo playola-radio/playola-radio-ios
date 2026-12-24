@@ -6,6 +6,7 @@
 //
 
 import PlayolaPlayer
+import PostHog
 import SDWebImageSwiftUI
 import SwiftUI
 
@@ -276,6 +277,7 @@ private struct RelatedTextCard: View {
       .background(Color(hex: "#333333"))
       .padding(.horizontal, 24)
       .padding(.top, 32)
+      .postHogMask()
     }
   }
 }

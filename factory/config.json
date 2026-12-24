@@ -1,1 +1,1 @@
-{ "afterPush": { "command": "make ux-evidence-publish PR={pr}", "whenChanged": ".qa-artifacts/*/result.json" } }
+{ "afterPush": { "command": "make ux-evidence-publish PR={pr}", "whenChanged": ".qa-artifacts/*/result.json" }, "skills": ["ux-evidence", "pfw-case-paths", "pfw-custom-dump", "pfw-dependencies", "pfw-identified-collections", "pfw-issue-reporting", "pfw-modern-swiftui", "pfw-observable-models", "pfw-sharing", "pfw-snapshot-testing", "pfw-testing"] }

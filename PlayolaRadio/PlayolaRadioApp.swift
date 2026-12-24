@@ -8,6 +8,7 @@
 import Dependencies
 import GoogleSignIn
 import GoogleSignInSwift
+import PostHog
 import SDWebImage
 import SDWebImageSVGCoder
 import Sharing
@@ -41,6 +42,7 @@ private var isScreenshotMode: Bool {
 class AppDelegate: NSObject, UIApplicationDelegate, @preconcurrency UNUserNotificationCenterDelegate
 {
   @Dependency(\.pushNotifications) var pushNotifications
+  @Dependency(\.appleAdsAttribution) var appleAdsAttribution
   @Dependency(\.upsideDownKeyboard) var upsideDownKeyboard
   @Dependency(\.upsideDownNotificationBanner) var upsideDownNotificationBanner
 
@@ -48,8 +50,8 @@ class AppDelegate: NSObject, UIApplicationDelegate, @preconcurrency UNUserNotifi
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
   ) -> Bool {
+    let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     #if canImport(Sentry)
-      let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
       if !isRunningTests && !isScreenshotMode {
         SentrySDK.start { options in
           options.dsn =
@@ -91,9 +93,48 @@ class AppDelegate: NSObject, UIApplicationDelegate, @preconcurrency UNUserNotifi
       }
     #endif
 
+    if !isRunningTests && !isScreenshotMode {
+      setUpPostHog()
+    }
+
     UNUserNotificationCenter.current().delegate = self
     upsideDownKeyboard.start()
+    if !isRunningTests && !isScreenshotMode {
+      Task { await appleAdsAttribution.sendIfNeeded() }
+    }
     return true
+  }
+
+  private func setUpPostHog() {
+    guard let projectToken = Config.shared.postHogProjectToken else {
+      assertionFailure(
+        "POSTHOG_PROJECT_TOKEN variable required by PostHog is missing or un-configured, "
+          + "this causes events to be silently missed. "
+          + "This error stops appearing once POSTHOG_PROJECT_TOKEN is configured")
+      return
+    }
+    guard let host = Config.shared.postHogHost else {
+      assertionFailure(
+        "POSTHOG_HOST variable required by PostHog is missing or un-configured, "
+          + "this causes events to be silently missed. "
+          + "This error stops appearing once POSTHOG_HOST is configured")
+      return
+    }
+    let config = PostHogConfig(projectToken: projectToken, host: host)
+    // Logs carry only the lines written with `PostHogSDK.shared.logger`.
+    config.logs.serviceName = "playola-radio-ios"
+    config.logs.environment = Config.shared.environment.rawValue
+    // Replay stays off until MainContainerModel starts it for an account in its first week.
+    // Network telemetry is off because request URLs can carry search text.
+    config.sessionReplayConfig.captureNetworkTelemetry = false
+    PostHogSDK.shared.setup(config)
+    // Staging and production share one PostHog project; `environment` keeps them apart in
+    // reports. `$geoip_disable` stops PostHog guessing a location from the IP address.
+    PostHogSDK.shared.register([
+      "environment": Config.shared.environment.rawValue,
+      "$geoip_disable": true,
+    ])
+    PostHogSDK.shared.logger?.info("app launched")
   }
 
   func application(

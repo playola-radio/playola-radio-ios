@@ -3,6 +3,7 @@
 //  PlayolaRadio
 //
 
+import CustomDump
 import Dependencies
 import Foundation
 import Testing
@@ -90,5 +91,26 @@ struct AnalyticsClientTests {
     )
     #expect(event.properties["render_backend"] as? String == "legacyEngine")
     #expect(event.properties["error"] as? String == "boom")
+  }
+
+  // MARK: - PostHog person properties
+
+  @Test
+  func testPostHogPersonPropertiesSendOnlyRole() {
+    let user = LoggedInUser(
+      id: "user-1", firstName: "Ada", lastName: "Lovelace", email: "ada@example.com",
+      role: "admin")
+
+    expectNoDifference(
+      AnalyticsClient.postHogPersonProperties(for: user, identifiedAs: "user-1"),
+      ["role": "admin"])
+  }
+
+  @Test
+  func testPostHogPersonPropertiesAreEmptyForADifferentUser() {
+    let user = LoggedInUser(id: "user-1", firstName: "Ada", email: "ada@example.com")
+
+    expectNoDifference(
+      AnalyticsClient.postHogPersonProperties(for: user, identifiedAs: "user-2"), [:])
   }
 }

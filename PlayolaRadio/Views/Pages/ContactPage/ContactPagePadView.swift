@@ -13,6 +13,7 @@
 //  docs/superpowers/specs/2026-08-06-ipad-profile-design.md.
 //
 
+import PostHog
 import Sharing
 import SwiftUI
 
@@ -31,7 +32,7 @@ struct ContactPagePadView: View {
       header
       ScrollView {
         VStack(alignment: .leading, spacing: 20) {
-          profileCard
+          profileCard.postHogMask()
           modeButtons
           actionGrid
           logOutButton

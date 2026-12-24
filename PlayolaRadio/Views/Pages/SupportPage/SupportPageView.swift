@@ -5,6 +5,7 @@
 //  Created by Claude on 1/15/26.
 //
 
+import PostHog
 import SwiftUI
 
 struct SupportPageView: View {
@@ -155,6 +156,7 @@ struct MessageBubble: View {
         Spacer(minLength: 60)
       }
     }
+    .postHogMask()
   }
 
   private func formatTime(_ date: Date) -> String {

@@ -4,6 +4,7 @@
 //
 
 import Foundation
+import PostHog
 import SDWebImageSwiftUI
 import SwiftUI
 
@@ -47,6 +48,7 @@ struct AMAOpeningRowView: View {
     .padding(.horizontal, 12)
     .frame(maxWidth: .infinity)
     .background(Color.playolaSurfaceRow)
+    .postHogMask()
   }
 
   @ViewBuilder private var leading: some View {

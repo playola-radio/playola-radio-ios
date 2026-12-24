@@ -1,0 +1,5 @@
+version: 1
+id: song-intros-from-music
+classification: functional
+before:
+  policy: required

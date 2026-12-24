@@ -5,6 +5,7 @@
 //  Created by Brian D Keane on 7/23/25.
 //
 
+import PostHog
 import Sharing
 import SwiftUI
 
@@ -70,10 +71,12 @@ struct ContactPageView: View {
                 // Name and Email
                 VStack(spacing: 4) {
                   Text(model.name)
+                    .postHogMask()
                     .font(.custom(FontNames.Inter_500_Medium, size: 20))
                     .foregroundColor(.white)
 
                   Text(verbatim: model.email)
+                    .postHogMask()
                     .font(.custom(FontNames.Inter_400_Regular, size: 14))
                     .foregroundColor(Color.textSecondary)
 

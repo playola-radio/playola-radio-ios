@@ -3,6 +3,7 @@
 //  PlayolaRadio
 //
 
+import PostHog
 import SwiftUI
 
 struct AMAQuestionPickerPageView: View {
@@ -146,6 +147,7 @@ private struct AMAQuestionRow: View {
     .onTapGesture {
       Task { await model.questionRowTapped(question) }
     }
+    .postHogMask()
   }
 
   private var header: some View {

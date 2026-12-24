@@ -25,6 +25,7 @@ extension APIClient {
     fetchLiveStations = { _ in [] }
     fetchUserStations = { _ in [] }
     getClientConfig = { _ in ClientConfig() }
+    getAccountCreatedAt = { _ in .distantPast }
     getRewardsProfile = { _ in
       .init(totalTimeListenedMS: 0, totalMSAvailableForRewards: 0, accurateAsOfTime: .distantPast)
     }

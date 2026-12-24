@@ -8,6 +8,7 @@
 import Alamofire
 import AuthenticationServices
 import ConcurrencyExtras
+import CustomDump
 import Dependencies
 import Foundation
 import Sharing
@@ -177,6 +178,64 @@ struct SignInPageTests {
     await model.signInWithGoogleButtonTapped()
 
     #expect(model.presentedAlert == .signInError)
+  }
+
+  // MARK: - Apple Ads Attribution After Sign-In
+
+  private let signedInUser = LoggedInUser(id: "user-1", firstName: "Ann", email: "ann@example.com")
+
+  private func signInSendsAttribution(method: AuthMethod) async {
+    @Shared(.auth) var auth = Auth()
+    let sendCount = LockIsolated(0)
+
+    let model = withDependencies {
+      $0.analytics.track = { _ in }
+      $0.appRating.recordInstallDateIfNeeded = {}
+      $0.appleAdsAttribution.sendIfNeeded = { sendCount.withValue { $0 += 1 } }
+    } operation: {
+      SignInPageModel()
+    }
+
+    await model.signInSucceeded(jwt: signedInUser.jwt, method: method, userId: "provider-id")
+
+    expectNoDifference(auth.jwt, signedInUser.jwt)
+    expectNoDifference(sendCount.value, 1)
+  }
+
+  @Test
+  func testAppleSignInSendsAppleAdsAttribution() async {
+    await signInSendsAttribution(method: .apple)
+  }
+
+  @Test
+  func testGoogleSignInSendsAppleAdsAttribution() async {
+    await signInSendsAttribution(method: .google)
+  }
+
+  @Test
+  func testAttributionTokenFailureDoesNotAffectSignIn() async {
+    @Shared(.auth) var auth = Auth()
+    @Shared(.appleAdsAttributionSentUserIds) var sentUserIds = []
+    let trackedEvents = LockIsolated<[AnalyticsEvent]>([])
+
+    // One scope so the real shared path (which resolves its dependencies at call time) sees the
+    // failing token client.
+    let model = await withDependencies {
+      $0.analytics.track = { event in trackedEvents.withValue { $0.append(event) } }
+      $0.appRating.recordInstallDateIfNeeded = {}
+      $0.appleAdsAttribution.attributionToken = { throw URLError(.unknown) }
+      $0.appleAdsAttribution.sendIfNeeded = { await sendAppleAdsAttributionIfNeeded() }
+    } operation: {
+      let model = SignInPageModel()
+      await model.signInSucceeded(jwt: signedInUser.jwt, method: .apple, userId: "provider-id")
+      return model
+    }
+
+    expectNoDifference(auth.jwt, signedInUser.jwt)
+    #expect(model.presentedAlert == nil)
+    expectNoDifference(
+      trackedEvents.value, [.signInCompleted(method: .apple, userId: "provider-id")])
+    expectNoDifference(sentUserIds, [])
   }
 
   // MARK: - handleSignInAPIFailure Routing Tests

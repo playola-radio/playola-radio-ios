@@ -14,6 +14,8 @@ final class Config: Sendable {
   let environment: DevelopmentEnvironment
   let mixpanelToken: String
   let heapAppID: String
+  let postHogProjectToken: String?
+  let postHogHost: String?
   var baseUrl: URL {
     switch environment {
     case .local:
@@ -26,21 +28,12 @@ final class Config: Sendable {
     }
   }
 
-  var productionBaseUrl: URL {
-    switch environment {
-    case .local:
-      return URL(string: "http://localhost:11020")!
-    case .development, .staging:
-      return URL(string: "https://production-api.playola.fm")!
-    case .production:
-      return URL(string: "https://production-api.playola.fm")!
-    }
-  }
-
   private init() {
     self.environment = .init(rawValue: Config.get("DEV_ENVIRONMENT", varType: String.self))!
     self.mixpanelToken = Config.get("MIXPANEL_TOKEN", varType: String.self)
     self.heapAppID = Config.get("HEAP_APP_ID", varType: String.self)
+    self.postHogProjectToken = Config.optionalString("POSTHOG_PROJECT_TOKEN")
+    self.postHogHost = Config.optionalString("POSTHOG_HOST")
   }
 
   /// Local builds talk to `localhost:10020` unless the `LOCAL_API_URL` build setting names another
@@ -53,6 +46,11 @@ final class Config: Sendable {
       return URL(string: "http://localhost:10020")!
     }
     return url
+  }
+
+  static func optionalString(_ environmentVarName: String) -> String? {
+    let value = Bundle.main.infoDictionary?[environmentVarName] as? String
+    return value?.isEmpty == false ? value : nil
   }
 
   static func get<T>(_ environmentVarName: String, varType _: T.Type) -> T {
