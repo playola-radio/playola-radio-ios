@@ -6,6 +6,19 @@ Don't edit this file in a pull request; add a file to changelog.d/ (see changelo
 
 <!-- Don't add notes here. Each pull request adds a file to changelog.d/ (see changelog.d/README.md); scripts/release.sh collects them into a version section. -->
 
+## [7.10.0] - 2026-12-23
+
+### Changes
+
+- Your station's song and breaker lists now open right away and scroll smoothly, even with hundreds of items.
+- Record intros for your songs again: tap Intros on any song in your station's Music list; a red badge shows how many it has.
+- Tapping Intros on a song that already has intros opens a list of them, where you can play each one or record a new one.
+- Song intro recordings now trim the silence at the start and end automatically, and you can drag handles on the waveform to adjust where the intro starts and stops.
+- Playback on the review screen plays only the part of the take you've kept.
+- If an intro upload fails, you now get an alert and keep your recording so you can try again.
+- Song intros you record now upload straight to Playola and start airing on their own, with no editor in between.
+- The intro recorder shows each step of the upload (trimming, uploading, processing, saving) and stays open on success so you can see it worked.
+
 ## [7.9.1] - 2026-12-02
 
 No user-facing changes.
