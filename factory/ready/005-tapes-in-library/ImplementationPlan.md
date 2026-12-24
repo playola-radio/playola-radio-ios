@@ -68,11 +68,10 @@ A listener with a completed tape sees a "Your Tapes" row on Your Library. It ope
 - - - `isShareButtonDisabled`: equals `isPreparingShare`.
 - - `viewAppeared() async`:
 - - - Set `isVisible = true`.
-- - - Observe `stationPlayer.$state` (call `player.pause()` when `.starting`, `.loading`, or `.playing`) and `player.publisher(for: \.timeControlStatus)` (call `stationPlayer.stop()` when `.playing`), storing the cancellables for `viewDisappeared()`.
 - - - `stationPlayer.stop()`, then `try? await audioSessionCoordinator.configureForPlayback()`, then `guard isVisible, !Task.isCancelled else { return }` (the listener may have left during the await), then `player.play()`. On a cold launch nothing else has configured the session yet, and without it the video is silent when the ring/silent switch is on silent.
 - - - Start the download only if `downloadTask == nil`. Capture locals, not `self`: `let downloader = tapeVideoDownloader; let id = tape.id; downloadTask = Task { try await downloader.download(videoUrl, id) }`. Switching tabs re-runs `.task`, and that must not start a second download.
 - - - If `tape.seenAt == nil && !hasMarkedSeen` and there is a jwt, set `hasMarkedSeen = true` and call `api.markTapeSeen`. Report failures by the same rule as `loadTapes`; ignore them otherwise.
-- - `viewDisappeared()`: `player.pause()`, `isVisible = false`, and cancel the playback-coordination observations. Keep the download running, so coming back still finds the file. Add `deinit { downloadTask?.cancel() }` (as `MainContainerModel` does), so popping the screen stops its download and a reopened tape never races a stale one for the same temp file.
+- - `viewDisappeared()`: `player.pause()` and `isVisible = false`. Keep the download running, so coming back still finds the file. Add `deinit { downloadTask?.cancel() }` (as `MainContainerModel` does), so popping the screen stops its download and a reopened tape never races a stale one for the same temp file.
 - - `backButtonLabel` (`"Back to Your Tapes"`) and `backButtonTapped()` → `mainContainerNavigationCoordinator.pop()`.
 - - `shareButtonTapped() async`:
 - - - Guard `!isPreparingShare`.
@@ -126,7 +125,6 @@ A listener with a completed tape sees a "Your Tapes" row on Your Library. It ope
 - `YourTapesPageTests`: `tapeRowTapped` pushes `.tapePage` for that tape, and a second tap does not push another.
 - `YourTapesPageTests`: a tape from a hidden station still gets that station's curator name.
 - `TapePageTests`: `viewAppeared` calls, in order, station stop, `configureForPlayback`, then `play()` on an injected recording `AVPlayer` subclass. Build tapes in these tests with a local `file://` `videoUrl`, so `AVPlayer` makes no network request.
-- `TapePageTests`: while visible, `stationPlayer.$state` moving to playing pauses `player`, and `player` resuming stops `stationPlayer`.
 - `TapePageTests`: calling `viewAppeared` twice starts one download and marks the tape seen once.
 - `TapePageTests`: a non-network `markTapeSeen` failure is reported; a network failure is not.
 - `TapePageTests`: a non-network share download failure is reported once; a network failure is not; a `CancellationError` shows no alert and is not reported.
@@ -160,4 +158,4 @@ A listener with a completed tape sees a "Your Tapes" row on Your Library. It ope
 - 8. Tapping "Share this tape" on a slow connection shows "Preparing video…", then opens the share sheet when the video is ready.
 - 9. If the video download fails, an alert says so and the next tap tries again.
 
-<!-- factory: finished plan for design 2afb2676a04617f59dfc06c087a0c7e69ce356aba39d301557c195073af0f953, plan 5a068ed88f620beddb45fc5bc41f421729e5b60d9818eeca9e3c8e08d22401d2. Any edit to this file or the design undoes it; run "factory finalize" again. -->
+<!-- factory: finished plan for design 2afb2676a04617f59dfc06c087a0c7e69ce356aba39d301557c195073af0f953, plan e05b5f2ce9412a2531fdfbdd6eca1eef698cf705d7fc4e51884efc16f44cbf0b. Any edit to this file or the design undoes it; run "factory finalize" again. -->
