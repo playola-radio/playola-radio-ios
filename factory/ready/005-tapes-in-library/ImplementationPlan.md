@@ -44,8 +44,8 @@ A listener with a completed tape sees a "Your Tapes" row on Your Library. It ope
 - - - `tapesEntrySubtitle`: `"Artists answering you on air · 1 tape"`, or `"· N tapes"` when there are several.
 - - - `tapesEntryPosterUrl: URL?`: `tapes.first?.posterUrl`.
 - - User action `yourTapesTapped()`: push `.yourTapesPage(YourTapesPageModel(tapes: tapes))` unless `yourLibraryPath` already holds a `.yourTapesPage`. Match on the enum case (`contains { if case .yourTapesPage = $0 { return true }; return false }`), not on `==`: each tap builds a new model, and `ViewModel ==` compares object identity.
-- `PlayolaRadio/Views/Pages/YourLibraryPage/YourLibraryPageView.swift`: below the Listening History button, add a new `TapesEntryRow` reusable component in `Views/Reusable Components/TapesEntryRow.swift`, to match `screenshots/library--with-tapes.png`.
-- - Same card as Listening History: `#242424`, corner radius 16, padding 20.
+- `PlayolaRadio/Views/Pages/YourLibraryPage/YourLibraryPageView.swift`: below the Listening History button, add a new `TapesEntryRow` reusable component in `Views/Reusable Components/TapesEntryRow.swift`.
+- - Same card as the shipped Listening History button directly above it (`YourLibraryPageView.swift`): `#242424`, corner radius 16, padding 20. (The canvas Listening History frame behind `screenshots/library--with-tapes.png` is out of date; match the shipped Listening History card.)
 - - Content: a 36×62 poster (`WebImage`, corner radius 6, `#696969` fallback), the title in Inter semibold 18 white, the subtitle in Inter 14 `#C7C7C7`, and the chevron.
 - - It takes `isVisible`, `title`, `subtitle`, `posterUrl` and `onTap`, and renders `EmptyView()` when `isVisible` is false. That conditional lives in the component; the page view gets no `if`, ternary or `switch`. Put the row's `.padding(.horizontal, 20)` *inside* the component's visible branch, as `LikedSongsSection.swift` does. A modifier on `TapesEntryRow(...)` in the page would wrap the `EmptyView` and add an extra 20 pt gap for listeners with no tapes.
 - New page `PlayolaRadio/Views/Pages/YourTapesPage/` (`YourTapesPageModel.swift`, `YourTapesPageView.swift`, `YourTapesPageTests.swift`), following `.claude/PAGE_CREATION.md`:
@@ -68,10 +68,11 @@ A listener with a completed tape sees a "Your Tapes" row on Your Library. It ope
 - - - `isShareButtonDisabled`: equals `isPreparingShare`.
 - - `viewAppeared() async`:
 - - - Set `isVisible = true`.
+- - - Observe `stationPlayer.$state` (call `player.pause()` when `.starting`, `.loading`, or `.playing`) and `player.publisher(for: \.timeControlStatus)` (call `stationPlayer.stop()` when `.playing`), storing the cancellables for `viewDisappeared()`.
 - - - `stationPlayer.stop()`, then `try? await audioSessionCoordinator.configureForPlayback()`, then `guard isVisible, !Task.isCancelled else { return }` (the listener may have left during the await), then `player.play()`. On a cold launch nothing else has configured the session yet, and without it the video is silent when the ring/silent switch is on silent.
 - - - Start the download only if `downloadTask == nil`. Capture locals, not `self`: `let downloader = tapeVideoDownloader; let id = tape.id; downloadTask = Task { try await downloader.download(videoUrl, id) }`. Switching tabs re-runs `.task`, and that must not start a second download.
 - - - If `tape.seenAt == nil && !hasMarkedSeen` and there is a jwt, set `hasMarkedSeen = true` and call `api.markTapeSeen`. Report failures by the same rule as `loadTapes`; ignore them otherwise.
-- - `viewDisappeared()`: `player.pause()` and `isVisible = false`. Keep the download running, so coming back still finds the file. Add `deinit { downloadTask?.cancel() }` (as `MainContainerModel` does), so popping the screen stops its download and a reopened tape never races a stale one for the same temp file.
+- - `viewDisappeared()`: `player.pause()`, `isVisible = false`, and cancel the playback-coordination observations. Keep the download running, so coming back still finds the file. Add `deinit { downloadTask?.cancel() }` (as `MainContainerModel` does), so popping the screen stops its download and a reopened tape never races a stale one for the same temp file.
 - - `backButtonLabel` (`"Back to Your Tapes"`) and `backButtonTapped()` → `mainContainerNavigationCoordinator.pop()`.
 - - `shareButtonTapped() async`:
 - - - Guard `!isPreparingShare`.
@@ -79,7 +80,7 @@ A listener with a completed tape sees a "Your Tapes" row on Your Library. It ope
 - - - Set `isPreparingShare = true` and await `downloadTask.value`.
 - - - After the `await`, if `!isVisible` (the listener left while it was preparing), clear preparing and present nothing: no sheet, no alert.
 - - - On success, set `mainContainerNavigationCoordinator.presentedSheet = .share(ShareSheetModel(items: [tape.shareUrl.absoluteString], fileURLs: [fileURL]))`.
-- - - On failure, set `downloadTask = nil` so the next tap retries, and set `presentedAlert = PlayolaAlert(title: "Couldn't prepare this tape", message: "Check your connection and try again.", dismissButton: .cancel(Text("OK")))`, using the existing `PlayolaAlert` initializer. Report the error by the same rule as `loadTapes`. A cancellation shows no alert.
+- - - On failure or cancellation, clear `downloadTask = nil` *before* the `!isVisible` check so the next tap retries. If `!isVisible`, clear `isPreparingShare` and return with no sheet or alert. Otherwise, for a non-cancellation error, set `presentedAlert = PlayolaAlert(title: "Couldn't prepare this tape", message: "Check your connection and try again.", dismissButton: .cancel(Text("OK")))`, using the existing `PlayolaAlert` initializer, and report the error by the same rule as `loadTapes`.
 - - - Always set `isPreparingShare = false`.
 - - View, to match `screenshots/tape--playing.png` and `screenshots/tape--preparing-share.png`:
 - - - The back-chevron header with `navigationTitle`, and `.navigationBarHidden(true)`.
@@ -93,7 +94,7 @@ A listener with a completed tape sees a "Your Tapes" row on Your Library. It ope
 - - Fixture: `tape-sample.mp4`, a 10-second 1080×1920 H.264/AAC clip of `design/images/tapes/tape-poster-qa.png` with a quiet tone, made once with `ffmpeg` and kept under 1 MB. `tape-sample.jpg` is the poster as a JPEG.
 - - Get a token from `POST $DEMO_API_URL/v1/auth/dev-login`, and the user id from `GET /v1/users/me`.
 - - Run SQL inside the demo's Postgres container (`docker compose --env-file docker/demo/compose.env exec -T postgres psql …`, run from `$PLAYOLA_SERVER_DIR` and found the way `scripts/demo-env.sh` finds it), so host `psql` is not needed.
-- - Pick the station from `GET $DEMO_API_URL/v1/station-lists`: the first item with a non-null `station` that has a curator name. This guarantees the app's station lists resolve its names. Insert one `tapes` row for the user: `type 'qa'`, `status 'completed'`, `recordedAt = now()`, `durationMS 10000`, a random 8-character `shareSlug`, `seenAt NULL`. Delete that user's earlier demo tape first, so re-runs leave one.
+- - Pick the station from `GET $DEMO_API_URL/v1/station-lists`: the first item with a non-null `station` that has a curator name. This guarantees the app's station lists resolve its names. Generate a UUID (`uuidgen`) for `id` and insert one `tapes` row for `listenerId`: `id`, `listenerId`, `stationId`, `type 'qa'`, `status 'completed'`, `recordedAt = now()`, `durationMS 10000`, a random 8-character `shareSlug`, `seenAt NULL`. Delete that user's earlier demo tape first, so re-runs leave one.
 - - `PUT` the fixture MP4 and JPEG to `http://127.0.0.1:10090/<TAPES_BUCKET>/tapes/<stationId>/<tapeId>.mp4` and `.jpg`. Read `TAPES_BUCKET` from `docker/demo/compose.env`.
 - - Verify that `GET /v1/tapes` returns the tape with a `videoUrl` that answers 200. Otherwise fail with a message naming the missing server prerequisite.
 - - Document it in `factory/DEMO.md` as the tape-renderer stand-in. Say that it only touches the disposable demo, and that it must be re-run after the demo backend restarts.
@@ -115,6 +116,7 @@ A listener with a completed tape sees a "Your Tapes" row on Your Library. It ope
 - `YourLibraryPageTests`: with no completed tapes, `isTapesEntryVisible` is false.
 - `YourLibraryPageTests`: with one tape the subtitle reads "· 1 tape"; with three, "· 3 tapes".
 - `YourLibraryPageTests`: when `getTapes` fails with a non-network error, the row stays hidden and the error is reported once.
+- `YourLibraryPageTests`: when a reload fails after tapes have already loaded, `tapes` and `isTapesEntryVisible` remain unchanged.
 - `YourLibraryPageTests`: a network error is not reported.
 - `YourLibraryPageTests`: when signed out, `getTapes` is not called and the row is hidden.
 - `YourLibraryPageTests`: after account A's tapes load, switching `auth` to account B makes `isTapesEntryVisible` false at once (before `viewAppeared`), and a late response for A is dropped.
@@ -124,6 +126,7 @@ A listener with a completed tape sees a "Your Tapes" row on Your Library. It ope
 - `YourTapesPageTests`: `tapeRowTapped` pushes `.tapePage` for that tape, and a second tap does not push another.
 - `YourTapesPageTests`: a tape from a hidden station still gets that station's curator name.
 - `TapePageTests`: `viewAppeared` calls, in order, station stop, `configureForPlayback`, then `play()` on an injected recording `AVPlayer` subclass. Build tapes in these tests with a local `file://` `videoUrl`, so `AVPlayer` makes no network request.
+- `TapePageTests`: while visible, `stationPlayer.$state` moving to playing pauses `player`, and `player` resuming stops `stationPlayer`.
 - `TapePageTests`: calling `viewAppeared` twice starts one download and marks the tape seen once.
 - `TapePageTests`: a non-network `markTapeSeen` failure is reported; a network failure is not.
 - `TapePageTests`: a non-network share download failure is reported once; a network failure is not; a `CancellationError` shows no alert and is not reported.
@@ -157,4 +160,4 @@ A listener with a completed tape sees a "Your Tapes" row on Your Library. It ope
 - 8. Tapping "Share this tape" on a slow connection shows "Preparing video…", then opens the share sheet when the video is ready.
 - 9. If the video download fails, an alert says so and the next tap tries again.
 
-<!-- factory: finished plan for design a0664bbe68e461a564273219fb78286e2e33ca656b491578f943154693d5cefd, plan 22a3351302035cc6439251a3bb797faaa5e993dd37ec22db8542684743d17ea9. Any edit to this file or the design undoes it; run "factory finalize" again. -->
+<!-- factory: finished plan for design 2afb2676a04617f59dfc06c087a0c7e69ce356aba39d301557c195073af0f953, plan 5a068ed88f620beddb45fc5bc41f421729e5b60d9818eeca9e3c8e08d22401d2. Any edit to this file or the design undoes it; run "factory finalize" again. -->
