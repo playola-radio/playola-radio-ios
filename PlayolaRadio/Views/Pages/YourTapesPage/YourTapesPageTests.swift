@@ -18,11 +18,8 @@ struct YourTapesPageTests {
     expectNoDifference(
       model.rows,
       [
-        .init(
-          tape: known, title: "Reckless Kelly", subtitle: "Reckless Radio · \(date)",
-          posterUrl: known.posterUrl),
-        .init(
-          tape: unknown, title: "On-Air Tape", subtitle: date, posterUrl: unknown.posterUrl),
+        .init(tape: known, title: "Reckless Kelly", subtitle: "Reckless Radio · \(date)"),
+        .init(tape: unknown, title: "On-Air Tape", subtitle: date),
       ])
   }
 

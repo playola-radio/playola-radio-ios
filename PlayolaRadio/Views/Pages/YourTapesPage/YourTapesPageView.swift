@@ -51,7 +51,7 @@ private struct TapeRow: View {
 
   var body: some View {
     HStack(spacing: 12) {
-      WebImage(url: row.posterUrl) { image in
+      WebImage(url: row.tape.posterUrl) { image in
         image.resizable().scaledToFill()
       } placeholder: {
         Color(hex: "#696969")

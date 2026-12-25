@@ -42,8 +42,6 @@ struct TapesEntryRow: View {
       }
       .buttonStyle(.plain)
       .padding(.horizontal, 20)
-    } else {
-      EmptyView()
     }
   }
 }

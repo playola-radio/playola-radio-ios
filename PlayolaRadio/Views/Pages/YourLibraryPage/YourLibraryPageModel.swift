@@ -39,7 +39,7 @@ class YourLibraryPageModel: ViewModel {
 
   var presentedSongActionSheet: SongActionSheet?
   private(set) var tapes: [Tape] = []
-  private(set) var tapesUserID: String?
+  private var tapesUserID: String?
 
   // MARK: - Initialization
 

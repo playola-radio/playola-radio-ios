@@ -22,7 +22,6 @@ final class YourTapesPageModel: ViewModel {
     let tape: Tape
     let title: String
     let subtitle: String
-    let posterUrl: URL?
     var id: String { tape.id }
   }
 
@@ -50,8 +49,7 @@ final class YourTapesPageModel: ViewModel {
     let stations = stationLists.flatMap(\.allPlayolaStations)
     return tapes.map { tape in
       let text = tape.displayText(stations: stations)
-      return Row(
-        tape: tape, title: text.title, subtitle: text.subtitle, posterUrl: tape.posterUrl)
+      return Row(tape: tape, title: text.title, subtitle: text.subtitle)
     }
   }
 }
