@@ -2,7 +2,6 @@ import AVFoundation
 import Dependencies
 import Foundation
 import Observation
-import PlayolaPlayer
 import Sharing
 import SwiftUI
 
@@ -57,6 +56,10 @@ final class TapePageModel: ViewModel {
   func viewDisappeared() {
     player.pause()
     isVisible = false
+    // A share tap waiting on the download keeps this model alive, so `deinit` can't stop it.
+    if !mainContainerNavigationCoordinator.yourLibraryPath.contains(.tapePage(self)) {
+      downloadTask?.cancel()
+    }
   }
 
   func backButtonTapped() {

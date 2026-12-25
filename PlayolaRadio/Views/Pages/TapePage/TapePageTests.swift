@@ -243,6 +243,31 @@ struct TapePageTests {
 
   // MARK: - Leaving
 
+  @Test(arguments: [true, false])
+  func testLeavingWhilePreparingCancelsTheDownloadOnlyWhenPopped(isPopped: Bool) async {
+    @Shared(.activeTab) var activeTab: MainContainerModel.ActiveTab = .yourLibrary
+    @Shared(.mainContainerNavigationCoordinator) var coordinator =
+      MainContainerNavigationCoordinator()
+    let gate = AsyncGate()
+    let isCancelled = LockIsolated(false)
+    let model = makeModel(download: { [downloadedFile] _, _ in
+      await gate.wait()
+      isCancelled.setValue(Task.isCancelled)
+      return downloadedFile
+    })
+    coordinator.push(.tapePage(model))
+    await model.viewAppeared()
+
+    let share = Task { await model.shareButtonTapped() }
+    await waitUntilPreparing(model)
+    if isPopped { model.backButtonTapped() }
+    model.viewDisappeared()
+    await gate.open()
+    await share.value
+
+    #expect(isCancelled.value == isPopped)
+  }
+
   @Test
   func testBackButtonTappedPopsThePath() {
     @Shared(.activeTab) var activeTab: MainContainerModel.ActiveTab = .yourLibrary

@@ -77,14 +77,7 @@ struct TapePageView: View {
       )
       .contentShape(Rectangle())
     }
-    .buttonStyle(ShareTapeButtonStyle())
     .disabled(model.isShareButtonDisabled)
-  }
-}
-
-private struct ShareTapeButtonStyle: ButtonStyle {
-  func makeBody(configuration: Configuration) -> some View {
-    configuration.label
   }
 }
 
