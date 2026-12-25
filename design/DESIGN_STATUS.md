@@ -280,11 +280,11 @@ handoff (`../playola/docs/on-air-tapes/design/`) proposed.
 
 | Frame | Node ID | Status | Notes |
 |---|---|---|---|
-| Tapes · Library Entry | `IEpWd` | Proposed | "Your Tapes" row below Listening History; hidden with no completed tapes |
-| Tapes · List | `oLx2K` | Proposed | Flat, newest first; artist as title; no row share button |
-| Tapes · Tape Screen · Playing | `pMUES` | Proposed | Inline video, "Share this tape" |
-| Tapes · Tape Screen · Preparing Share | `qYJni` | Proposed | Fallback while the MP4 downloads |
-| Tapes · Tape Screen · Share Sheet | `r9hDo` | Proposed | System share sheet: video file + `shareUrl` |
+| Tapes · Library Entry | `IEpWd` | Implementing | "Your Tapes" row below Listening History; hidden with no completed tapes |
+| Tapes · List | `oLx2K` | Implementing | Flat, newest first; artist as title; no row share button |
+| Tapes · Tape Screen · Playing | `pMUES` | Implementing | Inline video, "Share this tape" |
+| Tapes · Tape Screen · Preparing Share | `qYJni` | Implementing | Fallback while the MP4 downloads |
+| Tapes · Tape Screen · Share Sheet | `r9hDo` | Implementing | System share sheet: video file + `shareUrl` |
 
 ### Supporting components (artist/DJ)
 

@@ -820,6 +820,23 @@
 		C97BA2FA7A99EE506D3AC7DF /* TrimWaveformView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A09E2F91935FB3DC15C27C4 /* TrimWaveformView.swift */; };
 		DAC0037CF1422F19628FEC9B /* RecordIntroPageReviewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 373BBC6A83C596893ED6B798 /* RecordIntroPageReviewTests.swift */; };
 		8228CDEBB50817194C057816 /* RecordIntroPageTestHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C3B7D37E1693773E57DD675 /* RecordIntroPageTestHelpers.swift */; };
+		7A9E50050000000000000002 /* Tape.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E50050000000000000001 /* Tape.swift */; };
+		7A9E50050000000000000003 /* Tape.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E50050000000000000001 /* Tape.swift */; };
+		7A9E50050000000000000005 /* TapeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E50050000000000000004 /* TapeTests.swift */; };
+		7A9E50050000000000000008 /* TapeVideoDownloader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E50050000000000000007 /* TapeVideoDownloader.swift */; };
+		7A9E50050000000000000009 /* TapeVideoDownloader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E50050000000000000007 /* TapeVideoDownloader.swift */; };
+		7A9E5005000000000000000C /* TapePageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E5005000000000000000B /* TapePageModel.swift */; };
+		7A9E5005000000000000000D /* TapePageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E5005000000000000000B /* TapePageModel.swift */; };
+		7A9E5005000000000000000F /* TapePageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E5005000000000000000E /* TapePageView.swift */; };
+		7A9E50050000000000000010 /* TapePageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E5005000000000000000E /* TapePageView.swift */; };
+		7A9E50050000000000000012 /* TapePageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E50050000000000000011 /* TapePageTests.swift */; };
+		7A9E50050000000000000015 /* YourTapesPageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E50050000000000000014 /* YourTapesPageModel.swift */; };
+		7A9E50050000000000000016 /* YourTapesPageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E50050000000000000014 /* YourTapesPageModel.swift */; };
+		7A9E50050000000000000018 /* YourTapesPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E50050000000000000017 /* YourTapesPageView.swift */; };
+		7A9E50050000000000000019 /* YourTapesPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E50050000000000000017 /* YourTapesPageView.swift */; };
+		7A9E5005000000000000001B /* YourTapesPageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E5005000000000000001A /* YourTapesPageTests.swift */; };
+		7A9E5005000000000000001D /* TapesEntryRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E5005000000000000001C /* TapesEntryRow.swift */; };
+		7A9E5005000000000000001E /* TapesEntryRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E5005000000000000001C /* TapesEntryRow.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -1316,6 +1333,16 @@
 		3A09E2F91935FB3DC15C27C4 /* TrimWaveformView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrimWaveformView.swift; sourceTree = "<group>"; };
 		373BBC6A83C596893ED6B798 /* RecordIntroPageReviewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordIntroPageReviewTests.swift; sourceTree = "<group>"; };
 		8C3B7D37E1693773E57DD675 /* RecordIntroPageTestHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordIntroPageTestHelpers.swift; sourceTree = "<group>"; };
+		7A9E50050000000000000001 /* Tape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tape.swift; sourceTree = "<group>"; };
+		7A9E50050000000000000004 /* TapeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TapeTests.swift; sourceTree = "<group>"; };
+		7A9E50050000000000000007 /* TapeVideoDownloader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TapeVideoDownloader.swift; sourceTree = "<group>"; };
+		7A9E5005000000000000000B /* TapePageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TapePageModel.swift; sourceTree = "<group>"; };
+		7A9E5005000000000000000E /* TapePageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TapePageView.swift; sourceTree = "<group>"; };
+		7A9E50050000000000000011 /* TapePageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TapePageTests.swift; sourceTree = "<group>"; };
+		7A9E50050000000000000014 /* YourTapesPageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YourTapesPageModel.swift; sourceTree = "<group>"; };
+		7A9E50050000000000000017 /* YourTapesPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YourTapesPageView.swift; sourceTree = "<group>"; };
+		7A9E5005000000000000001A /* YourTapesPageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YourTapesPageTests.swift; sourceTree = "<group>"; };
+		7A9E5005000000000000001C /* TapesEntryRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TapesEntryRow.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1792,6 +1819,8 @@
 		D3137DD02D3ABB490070033A /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				7A9E50050000000000000004 /* TapeTests.swift */,
+				7A9E50050000000000000001 /* Tape.swift */,
 				D39728582F5F0427008591E3 /* AppVersionRequirements.swift */,
 				D39728702F60DCCC008591E3 /* ArtistSuggestion.swift */,
 				D3FACE010000000000000004 /* ArtistSuggestionTests.swift */,
@@ -1905,6 +1934,8 @@
 		D339E55C2BFD0FB000B9E35B /* Pages */ = {
 			isa = PBXGroup;
 			children = (
+				7A9E50050000000000000013 /* YourTapesPage */,
+				7A9E5005000000000000000A /* TapePage */,
 				E1AB0000000000000000AC01 /* AppVersionGate */,
 				D3776A022F22BA1A00200ADF /* AskQuestionPage */,
 				D3776A162F243F7A00200ADF /* BroadcastersListenerQuestionPage */,
@@ -1976,6 +2007,7 @@
 		D339E55D2BFD0FC200B9E35B /* Reusable Components */ = {
 			isa = PBXGroup;
 			children = (
+				7A9E5005000000000000001C /* TapesEntryRow.swift */,
 				298F5BDFBA72141B2E1863E5 /* ClaimForm */,
 				D3B744C62E3139860042A427 /* ListeningTimeTile */,
 				D35EFC222F17D4CC000F64A4 /* LiveBadge.swift */,
@@ -2391,6 +2423,7 @@
 		D378CCD12E58C37D00497A4A /* Core */ = {
 			isa = PBXGroup;
 			children = (
+				7A9E50050000000000000006 /* Tapes */,
 				D378CCD22E58C38D00497A4A /* Analytics */,
 				D378CCD32E58C3B100497A4A /* API */,
 				ADA77A0100000000000000A3 /* AppleAdsAttribution */,
@@ -2762,6 +2795,34 @@
 			path = WelcomeMessage;
 			sourceTree = "<group>";
 		};
+		7A9E50050000000000000006 /* Tapes */ = {
+			isa = PBXGroup;
+			children = (
+				7A9E50050000000000000007 /* TapeVideoDownloader.swift */,
+			);
+			path = Tapes;
+			sourceTree = "<group>";
+		};
+		7A9E5005000000000000000A /* TapePage */ = {
+			isa = PBXGroup;
+			children = (
+				7A9E50050000000000000011 /* TapePageTests.swift */,
+				7A9E5005000000000000000E /* TapePageView.swift */,
+				7A9E5005000000000000000B /* TapePageModel.swift */,
+			);
+			path = TapePage;
+			sourceTree = "<group>";
+		};
+		7A9E50050000000000000013 /* YourTapesPage */ = {
+			isa = PBXGroup;
+			children = (
+				7A9E5005000000000000001A /* YourTapesPageTests.swift */,
+				7A9E50050000000000000017 /* YourTapesPageView.swift */,
+				7A9E50050000000000000014 /* YourTapesPageModel.swift */,
+			);
+			path = YourTapesPage;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -2955,6 +3016,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				C97BA2FA7A99EE506D3AC7DF /* TrimWaveformView.swift in Sources */,
+				7A9E5005000000000000001D /* TapesEntryRow.swift in Sources */,
+				7A9E50050000000000000018 /* YourTapesPageView.swift in Sources */,
+				7A9E50050000000000000015 /* YourTapesPageModel.swift in Sources */,
+				7A9E5005000000000000000F /* TapePageView.swift in Sources */,
+				7A9E5005000000000000000C /* TapePageModel.swift in Sources */,
+				7A9E50050000000000000008 /* TapeVideoDownloader.swift in Sources */,
+				7A9E50050000000000000002 /* Tape.swift in Sources */,
 				163474D49834DE9E7715FF1E /* RecordingAnalyzer.swift in Sources */,
 				AB6002000000000000001B11 /* CuratorSeriesListPageModel.swift in Sources */,
 				AB6002000000000000001B21 /* CuratorSeriesListPageView.swift in Sources */,
@@ -3264,6 +3332,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				87081D2652C7A238CB7ED380 /* TrimWaveformView.swift in Sources */,
+				7A9E5005000000000000001E /* TapesEntryRow.swift in Sources */,
+				7A9E50050000000000000019 /* YourTapesPageView.swift in Sources */,
+				7A9E50050000000000000016 /* YourTapesPageModel.swift in Sources */,
+				7A9E50050000000000000010 /* TapePageView.swift in Sources */,
+				7A9E5005000000000000000D /* TapePageModel.swift in Sources */,
+				7A9E50050000000000000009 /* TapeVideoDownloader.swift in Sources */,
+				7A9E50050000000000000003 /* Tape.swift in Sources */,
 				59B12D57E1778D6101AFFCE0 /* RecordingAnalyzer.swift in Sources */,
 				AB6002000000000000001B12 /* CuratorSeriesListPageModel.swift in Sources */,
 				AB6002000000000000001B22 /* CuratorSeriesListPageView.swift in Sources */,
@@ -3573,6 +3648,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				8228CDEBB50817194C057816 /* RecordIntroPageTestHelpers.swift in Sources */,
+				7A9E5005000000000000001B /* YourTapesPageTests.swift in Sources */,
+				7A9E50050000000000000012 /* TapePageTests.swift in Sources */,
+				7A9E50050000000000000005 /* TapeTests.swift in Sources */,
 				DAC0037CF1422F19628FEC9B /* RecordIntroPageReviewTests.swift in Sources */,
 				618EBFAE9B2D1EF43C811154 /* AudioConverterClientTests.swift in Sources */,
 				BBAD569D7D9BED021BD11996 /* WAVFixture.swift in Sources */,
@@ -3779,6 +3857,7 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Playola uses the microphone to let you record voicetracks or audio messages.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Playola saves an on-air tape to your photos when you choose Save Video.";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen.storyboard;
@@ -3824,6 +3903,7 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Playola uses the microphone to let you record voicetracks or audio messages.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Playola saves an on-air tape to your photos when you choose Save Video.";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen.storyboard;
@@ -3869,6 +3949,7 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Playola uses the microphone to let you record voicetracks or audio messages.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Playola saves an on-air tape to your photos when you choose Save Video.";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen.storyboard;
@@ -4037,6 +4118,7 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Playola uses the microphone to let you record voicetracks or audio messages.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Playola saves an on-air tape to your photos when you choose Save Video.";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen.storyboard;
@@ -4084,6 +4166,7 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Playola uses the microphone to let you record voicetracks or audio messages.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Playola saves an on-air tape to your photos when you choose Save Video.";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen.storyboard;
@@ -4237,6 +4320,7 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Playola uses the microphone to let you record voicetracks or audio messages.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Playola saves an on-air tape to your photos when you choose Save Video.";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen.storyboard;

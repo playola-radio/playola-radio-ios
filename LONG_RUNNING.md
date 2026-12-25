@@ -19,7 +19,7 @@ not ✅ done until its soak clears.
 > Entries marked `⟨owner: …⟩` are placeholders the task owner should fill in —
 > I scaffolded them from open PRs/branches but don't know the internal plan.
 
-_Last updated: 2026-12-17 (design 004 song intros from Music)_
+_Last updated: 2026-12-24 (design 005 on-air tapes in Your Library)_
 
 ---
 
@@ -40,6 +40,7 @@ we need to tackle?" (or run the `whats-due` skill) to see what's due.
 | Recorded shows (curator scheduling) | 🔵 in progress | B1 (playola #1141) and B2 (#1142) merged on playola `develop`; S1–S5 merged into `feature/recorded-shows`; S6 Series list and the S7 Series page (with Edit Series) in 002 PR 1; S7 Add a show in 002 PR 2; `feature/recorded-shows` merged into `develop`; B1 + B2 live in production (server v4.42.0, 2026-11-17); **shipping in 7.9.0** | none; **release gate cleared** (B1 + B2 on server `main` since v4.42.0) | — | `design/features/recorded-shows/` · see section below |
 | Song intro uploads (trim + upload to Playola) | 🔵 in progress | PR 1 (#545) and PR 2 (#546) merged to `develop`. Reachable from the "Intros" button on Station → Music song rows (004). Server `songIntroCounts` + per-song intros list are still not shipped (badges read "1", the intros sheet shows its load error) | none (standard release) | 2026-12-31 | `factory/done/003-song-intro-uploads/` · `factory/done/004-song-intros-from-music/` · see section below |
 | Apple Ads install attribution | 🔵 in progress | iOS sends the AdServices token after Apple/Google sign-in and on launch (once per user, retried each launch until the server accepts it); merged to `develop` (#548); privacy manifest lists Advertising Data (#549) | none (standard release); **release gate (don't cut an App Store release with this until all clear):** `POST /v1/users/me/apple-ads-attribution` is live in **production** (server `main`, 2026-12-23) ✅; the app accepts its empty 202 reply once #557 merges (before that, it reads as a failure, retried and error-reported every launch); App Store Connect privacy answers updated to add Usage Data → Advertising Data (linked, not tracking, Analytics) | 2026-12-31 | `PlayolaRadio/Core/AppleAdsAttribution/` |
+| On-Air Tapes in Your Library | 🔵 in progress | iOS PR (005 PR 1): "Your Tapes" row, list and tape screen with sharing | none (standard release); **release gate (don't cut an App Store release with this until both clear):** production has at least one `completed` tape; production `GET /v1/tapes` returns `shareUrl` | 2027-01-15 | `factory/ready/005-tapes-in-library/` · playola `f8e7ebe2` · see section below |
 | Listener song history | ✅ done | Shipping in 7.8.0; design PR #472 and iOS implementation PR #473 merged to develop | none (standard release) | — | PR #472 · PR #473 · `design/features/listen-history/` |
 | Siri "Play on Playola" (App Intents media schema) | 🟢 planning | Approach B decided (2026-06-14); not started | n/a | 2026-10-01 | — |
 | View/Model pattern cleanup | 🔵 in progress (opportunistic) | ongoing, fix-on-touch | none | — | `TODO_VIEW_MODEL_VIOLATIONS.md` |
@@ -237,6 +238,26 @@ the top of Your Library.
 - **Soak:** none (standard release).
 - **Advance when:** design 004's PR merges (mark step 3 ✅); when both server additions reach production, note it here and mark the effort ✅.
 - **Links:** `factory/done/003-song-intro-uploads/` (Design, ApiContract, plan, mockups) · `factory/done/004-song-intros-from-music/`.
+
+---
+
+## On-Air Tapes in Your Library
+
+**Goal:** a listener whose question an artist answered on air can watch the video of that answer
+and share it, from Your Library → Your Tapes.
+
+**Current step:** the iOS PR. The row stays hidden for anyone without a completed tape, so merging
+is safe before the server side is live.
+
+**Release gate:** don't cut an App Store release with this until both are true:
+
+- Production has at least one `completed` tape. Until then, no listener can see the feature.
+- Production `GET /v1/tapes` returns `shareUrl`. The app requires it: without it the list fails to
+  load and the row stays hidden, even for a listener with completed tapes.
+
+**Next check:** 2027-01-15.
+
+**Links:** `factory/ready/005-tapes-in-library/` · server change: playola commit `f8e7ebe2`
 
 ---
 

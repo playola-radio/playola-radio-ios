@@ -170,6 +170,12 @@ struct StationList: Codable, Identifiable, Equatable, Sendable {
     }.compactMap(\.station)
   }
 
+  /// Every Playola station, hidden ones included. Only for naming a station the
+  /// listener already has content from, such as a tape; never for listing stations.
+  var allPlayolaStations: [PlayolaPlayer.Station] {
+    sortedItems.compactMap(\.station)
+  }
+
   init(
     id: String, name: String, slug: String, hidden: Bool = false, sortOrder: Int = 0,
     createdAt: Date, updatedAt: Date, items: [APIStationItem]? = nil

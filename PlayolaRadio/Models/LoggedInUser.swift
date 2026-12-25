@@ -249,6 +249,8 @@ class AuthService: @unchecked Sendable {
     // station), then clear the lock-screen entry and unregister the play/stop
     // handlers now that there is no account-scoped station to resume.
     await MainActor.run {
+      @Shared(.mainContainerNavigationCoordinator) var navigationCoordinator
+      navigationCoordinator.removeTapeRoutes()
       stationPlayer.stop()
       nowPlayingUpdater.releaseRemoteControlCenter()
     }
