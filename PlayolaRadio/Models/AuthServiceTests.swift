@@ -55,6 +55,26 @@ struct AuthServiceTests {
     expectNoDifference(authLoggedInAtReset.value, false)
   }
 
+  @Test
+  func signOutRemovesTheAccountsTapePagesAndShareSheet() async {
+    @Shared(.auth) var auth = Auth(jwt: "test-jwt")
+    @Shared(.mainContainerNavigationCoordinator) var coordinator =
+      MainContainerNavigationCoordinator()
+    let history = MainContainerNavigationCoordinator.Path.listeningHistoryPage(
+      ListeningHistoryPageModel())
+    coordinator.yourLibraryPath = [
+      history,
+      .yourTapesPage(YourTapesPageModel(tapes: [.mockWith()])),
+      .tapePage(TapePageModel(tape: .mockWith())),
+    ]
+    coordinator.presentedSheet = .share(ShareSheetModel(items: ["tape link"]))
+
+    _ = await analyticsCallsDuringSignOut()
+
+    #expect(coordinator.yourLibraryPath == [history])
+    #expect(coordinator.presentedSheet == nil)
+  }
+
   private func analyticsCallsDuringSignOut() async -> [String] {
     let calls = LockIsolated<[String]>([])
     let player = StationPlayer(

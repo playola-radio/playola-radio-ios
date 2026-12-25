@@ -14,7 +14,7 @@ enum TapeStatus: String, Decodable, Sendable, Equatable {
   }
 }
 
-struct Tape: Decodable, Sendable, Equatable {
+struct Tape: Decodable, Sendable, Equatable, Identifiable {
   let id: String
   let stationId: String
   let status: TapeStatus

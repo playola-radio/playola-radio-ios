@@ -1,4 +1,5 @@
 import Foundation
+import IdentifiedCollections
 import Observation
 import Sharing
 
@@ -12,7 +13,7 @@ final class YourTapesPageModel: ViewModel {
   private var mainContainerNavigationCoordinator
 
   // MARK: - Initialization
-  init(tapes: [Tape]) {
+  init(tapes: IdentifiedArrayOf<Tape>) {
     self.tapes = tapes
     super.init()
   }
@@ -25,7 +26,7 @@ final class YourTapesPageModel: ViewModel {
     var id: String { tape.id }
   }
 
-  private let tapes: [Tape]
+  private let tapes: IdentifiedArrayOf<Tape>
 
   // MARK: - User Actions
   func tapeRowTapped(_ tape: Tape) {

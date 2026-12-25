@@ -216,6 +216,18 @@ final class MainContainerNavigationCoordinator {
     settingsPath = strip(settingsPath)
   }
 
+  /// Drops the signed-out account's tape pages, and any open share sheet, so the next account to
+  /// sign in can't watch or share them.
+  func removeTapeRoutes() {
+    yourLibraryPath.removeAll { path in
+      switch path {
+      case .yourTapesPage, .tapePage: return true
+      default: return false
+      }
+    }
+    if case .share = presentedSheet { presentedSheet = nil }
+  }
+
   func pop() {
     _ = self.path.popLast()
   }

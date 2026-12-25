@@ -5,6 +5,7 @@
 
 import Dependencies
 import Foundation
+import IdentifiedCollections
 import Observation
 import PlayolaPlayer
 import Sharing
@@ -38,7 +39,7 @@ class YourLibraryPageModel: ViewModel {
   // MARK: - Properties
 
   var presentedSongActionSheet: SongActionSheet?
-  private(set) var tapes: [Tape] = []
+  private(set) var tapes: IdentifiedArrayOf<Tape> = []
   private var tapesUserID: String?
 
   // MARK: - Initialization
@@ -141,7 +142,9 @@ class YourLibraryPageModel: ViewModel {
     do {
       let response = try await api.getTapes(jwt)
       guard auth.jwt == jwt else { return }
-      tapes = response.filter(\.isWatchable).sorted { $0.recordedAt > $1.recordedAt }
+      tapes = IdentifiedArray(
+        response.filter(\.isWatchable).sorted { $0.recordedAt > $1.recordedAt },
+        uniquingIDsWith: { first, _ in first })
     } catch {
       await errorReporting.reportUnlessExpected(error, tags: ["endpoint": "getTapes"])
     }

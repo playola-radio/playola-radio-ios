@@ -232,6 +232,16 @@ struct YourLibraryPageTests {
   }
 
   @Test
+  func testATapeReturnedTwiceIsListedOnce() async {
+    @Shared(.auth) var auth = tapesAccount("a")
+    let model = tapesModel { _ in [.mockWith(), .mockWith()] }
+
+    await model.viewAppeared()
+
+    expectNoDifference(model.tapes, [.mockWith()])
+  }
+
+  @Test
   func testTapesEntryIsHiddenWithoutACompletedTape() async {
     @Shared(.auth) var auth = tapesAccount("a")
     let model = tapesModel { _ in [.mockWith(status: .processing), .mockWith(status: .failed)] }
@@ -327,8 +337,7 @@ struct YourLibraryPageTests {
   @Test
   func testALateResponseForAnotherAccountIsDropped() async {
     @Shared(.auth) var auth = tapesAccount("a")
-    let model = tapesModel { _ in
-      @Shared(.auth) var auth
+    let model = tapesModel { [$auth] _ in
       $auth.withLock { $0 = tapesAccount("b") }
       return [.mockWith()]
     }
@@ -353,7 +362,7 @@ struct YourLibraryPageTests {
 
     expectNoDifference(coordinator.yourLibraryPath.count, 1)
     if case .yourTapesPage(let pushedModel) = coordinator.yourLibraryPath.last {
-      expectNoDifference(pushedModel.rows.map(\.tape), model.tapes)
+      expectNoDifference(pushedModel.rows.map(\.tape), model.tapes.elements)
     } else {
       Issue.record("Your Tapes was not pushed on the Library stack")
     }

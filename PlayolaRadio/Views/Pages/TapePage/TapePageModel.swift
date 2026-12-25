@@ -72,15 +72,14 @@ final class TapePageModel: ViewModel {
     guard let downloadTask else { return }
 
     isPreparingShare = true
+    defer { isPreparingShare = false }
     do {
       let fileURL = try await downloadTask.value
-      isPreparingShare = false
       guard isVisible else { return }
       mainContainerNavigationCoordinator.presentedSheet = .share(
         ShareSheetModel(items: [tape.shareUrl.absoluteString], fileURLs: [fileURL]))
     } catch {
       self.downloadTask = nil
-      isPreparingShare = false
       guard isVisible, !NetworkErrorClassifier.isCancellation(error) else { return }
       presentedAlert = .tapeDownloadFailed
       await errorReporting.reportUnlessExpected(error, tags: ["endpoint": "tapeVideoDownload"])
