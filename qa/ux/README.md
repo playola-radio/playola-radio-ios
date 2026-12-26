@@ -15,6 +15,17 @@ The tool lives in the shared skills repo, [`playola-radio/ai-skills`](https://gi
 - `gh` 2.104.0 or newer (for `publish`).
 - The four `Secrets*.xcconfig` files in `PlayolaRadio/Config/` of the checkout named by `secretsSource` (normally `~/playola/playola-radio-ios`). They are copied into each build by name and never read or printed.
 - A saved staging session (below).
+- For functional cases, macOS audio-capture permission for the app that runs `make` (below).
+
+### Audio-capture permission
+
+Functional videos carry the sound the app plays. The tool records it with a macOS audio tap on the app's own process only, so other simulators and other apps on the Mac never mix in, and nothing plays through the speakers. That tap needs a one-time grant, which an agent cannot give:
+
+1. Open System Settings → Privacy & Security → Screen & System Audio Recording.
+2. Under "System Audio Recording Only", click +, add the app that runs `make` (Conductor for agents, or your terminal app: Terminal, iTerm, Ghostty…), and turn it on.
+3. If macOS asks, quit and reopen that app.
+
+A functional run checks the grant before it builds anything. Visual cases do not need it.
 
 ### The staging session
 
@@ -74,7 +85,7 @@ appId: fm.playola.playolaradio.staging
 - The tool launches the app (keeping the injected session, and denying every system permission prompt so none covers the screen), runs `setup.yaml` if present, then `flow.yaml`. Both revisions run the same files from your current checkout.
 - `setup.yaml` gets the app to the starting screen and dismisses first-launch prompts. On a fresh install the app asks "Stay in the Loop?" after the first screen; the example taps "No Thanks", which only saves a local setting.
 - A visual case's `flow.yaml` must have at least one `takeScreenshot: <name>` step. Names are lowercase letters, digits and hyphens, each used once; saved as `before-<name>.png` / `after-<name>.png`. Base and head must produce the same names.
-- A functional case's video shows `flow.yaml` only. Recording starts once setup has finished and the recorder reports it is recording (the flow's first step waits for that), and stops once the flow's last step has finished, so the video opens on the screen setup left and ends on the flow's final screen. Make `setup.yaml` leave the app on the flow's first screen with every prompt dismissed. The video is H.264 with no audio and must be at most 10 MiB (10,485,760 bytes); keep flows short.
+- A functional case's video shows `flow.yaml` only. Recording starts once setup has finished and the recorder reports it is recording (the flow's first step waits for that), and stops once the flow's last step has finished, so the video opens on the screen setup left and ends on the flow's final screen. Make `setup.yaml` leave the app on the flow's first screen with every prompt dismissed. The video is H.264 with the app's sound as stereo AAC (a silent track when the flow plays nothing) and must be at most 10 MiB (10,485,760 bytes); keep flows short. The video ends about 1 s after the screen last changes, so sound that plays on an unchanging screen after that is cut; end the flow on a visible change, such as a wait for the playing state.
 - Never build or record the production app. The tool refuses any app or server other than the Staging ones.
 - The session is the owner's own staging account, so a flow may open the profile tab and switch to broadcasting mode (the only way to the Station tab; it is forgotten on relaunch, so do it in `setup.yaml`).
 - No fixed sleeps. Wait with `extendedWaitUntil: { visible: "<text>", timeout: 30000 }` on text that appears on screen once it has loaded. Do not match station names or other staging data that can change.
@@ -140,6 +151,8 @@ result.json  comment.md
 - "simulator runtime … is not installed" or "cannot run …" (only when `ios.runtime` names an exact runtime): install that runtime, or change `ios.runtime` / `ios.deviceType`.
 - "another iOS recording is running (pid N)": wait for it. A lock left by a process that has exited is taken over automatically.
 - "the simulator video recorder did not start within 8 s" or "simctl recordVideo failed": the recorder could not capture the simulator's screen; rerun, and if it repeats, check that the Xcode in `qa/ux/config.yaml` can run `xcrun simctl io <udid> recordVideo` on a booted simulator.
+- "iPhone videos record the app's sound, which needs macOS audio-capture permission": give the grant in [Audio-capture permission](#audio-capture-permission) to the app that ran `make`, then rerun.
+- "the app (pid N) quit during flow.yaml, so its sound cannot be recorded": the app crashed or was relaunched inside `flow.yaml`. Fix the crash, or move any `launchApp` or `stopApp` into `setup.yaml`.
 - "the Maestro flow failed": the last lines of Maestro's output are printed; usually a `tapOn` or `extendedWaitUntil` text that did not appear.
 - Leftovers after a hard kill (kill -9, power loss): `xcrun simctl list devices | grep playola-ux-` then `xcrun simctl delete <udid>` for each, `git worktree prune`, and delete everything in `~/.cache/playola-ux/ios/` except `spm`.
 
