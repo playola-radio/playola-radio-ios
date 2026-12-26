@@ -15,7 +15,7 @@ The tool lives in the shared skills repo, [`playola-radio/ai-skills`](https://gi
 - `gh` 2.104.0 or newer (for `publish`).
 - The four `Secrets*.xcconfig` files in `PlayolaRadio/Config/` of the checkout named by `secretsSource` (normally `~/playola/playola-radio-ios`). They are copied into each build by name and never read or printed.
 - A saved staging session (below).
-- For functional cases, macOS audio-capture permission for the app that runs `make` (below).
+- For functional cases, macOS audio-capture permission for the app that runs `make` (below). Sound also needs a tool checkout that includes [ai-skills#20](https://github.com/playola-radio/ai-skills/pull/20); an older checkout records silent videos (update it with `git -C ~/playola/playola-skills pull`).
 
 ### Audio-capture permission
 
