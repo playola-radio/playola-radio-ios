@@ -280,6 +280,8 @@ class MainContainerModel: ViewModel {
       }
       await analytics.startSessionRecording()
     } catch {
+      // Without the account's age, don't keep the recording sign-in started.
+      if auth.jwt == jwt { await analytics.stopSessionRecording() }
       guard !Task.isCancelled, !NetworkErrorClassifier.isNetworkError(error) else { return }
       var tags = NetworkErrorClassifier.errorTags(for: error)
       tags["endpoint"] = "getAccountCreatedAt"

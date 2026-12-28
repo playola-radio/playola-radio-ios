@@ -5,6 +5,7 @@
 //  Created by Brian D Keane on 8/28/26.
 //
 
+import PostHog
 import SwiftUI
 
 struct ArtistStationPageView: View {
@@ -85,9 +86,11 @@ struct ArtistStationPageView: View {
             )
           VStack(alignment: .leading, spacing: 2) {
             Text(model.nowPlayingTitle)
+              .postHogMask(model.nowPlayingTitleMayNameAListener)
               .font(.custom(FontNames.Inter_600_SemiBold, size: 14))
               .foregroundColor(.white)
             Text(model.nowPlayingSubtitle)
+              .postHogMask(model.nowPlayingSubtitleMayNameAListener)
               .font(.custom(FontNames.Inter_400_Regular, size: 12))
               .foregroundColor(.playolaGray)
           }

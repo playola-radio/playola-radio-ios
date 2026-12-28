@@ -13,6 +13,7 @@
 //  docs/superpowers/specs/2026-08-05-ipad-radio-stations-design.md.
 //
 
+import PostHog
 import SwiftUI
 
 struct StationListPadView: View {
@@ -65,6 +66,7 @@ struct StationListPadView: View {
         .foregroundColor(.playolaGray)
 
       TextField(model.searchBarPlaceholder, text: $model.searchText)
+        .postHogMask()
         .font(.custom(FontNames.Inter_400_Regular, size: 16))
         .foregroundColor(.white)
         .autocorrectionDisabled()

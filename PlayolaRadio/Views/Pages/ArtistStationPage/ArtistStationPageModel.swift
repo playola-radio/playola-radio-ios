@@ -62,6 +62,10 @@ class ArtistStationPageModel: ViewModel {
     return "\(artist) · up next: \(upNext.audioBlock.title)"
   }
 
+  var nowPlayingTitleMayNameAListener: Bool { nowPlayingSpin?.titleMayNameAListener ?? false }
+
+  var nowPlayingSubtitleMayNameAListener: Bool { upNextSpin?.titleMayNameAListener ?? false }
+
   var nowPlayingProgress: Double {
     guard let spin = nowPlayingSpin, let currentDate else { return 0 }
     return spin.progress(at: currentDate)

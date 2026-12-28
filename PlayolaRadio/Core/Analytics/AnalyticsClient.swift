@@ -98,6 +98,33 @@ private enum MixpanelHolder {
   }
 }
 
+// MARK: - PostHog Session Recording
+
+/// PostHog ignores a start request made before it has loaded the project's replay settings, which
+/// happens on first launch and right after `reset`. A wanted recording is started again once they load.
+@MainActor
+private enum SessionRecordingRequest {
+  static var isWanted = false
+  static var flagsSubscription: PostHogFeatureFlagsSubscription?
+
+  static func start() {
+    isWanted = true
+    if flagsSubscription == nil {
+      flagsSubscription = PostHogSDK.shared.onFeatureFlags { _ in
+        MainActor.assumeIsolated {
+          if isWanted { PostHogSDK.shared.startSessionRecording() }
+        }
+      }
+    }
+    PostHogSDK.shared.startSessionRecording()
+  }
+
+  static func stop() {
+    isWanted = false
+    PostHogSDK.shared.stopSessionRecording()
+  }
+}
+
 // MARK: - PostHog Logs
 
 /// Writes a PostHog log line for the failures worth searching. Error text stays out: it can
@@ -159,7 +186,7 @@ extension AnalyticsClient: DependencyKey {
       reset: {
         await MainActor.run {
           MixpanelHolder.shared().reset()
-          PostHogSDK.shared.stopSessionRecording()
+          SessionRecordingRequest.stop()
           PostHogSDK.shared.reset()
         }
       },
@@ -172,10 +199,10 @@ extension AnalyticsClient: DependencyKey {
         }
       },
       startSessionRecording: {
-        await MainActor.run { PostHogSDK.shared.startSessionRecording() }
+        await MainActor.run { SessionRecordingRequest.start() }
       },
       stopSessionRecording: {
-        await MainActor.run { PostHogSDK.shared.stopSessionRecording() }
+        await MainActor.run { SessionRecordingRequest.stop() }
       },
       startListeningSession: { station in
         await MainActor.run {

@@ -20,4 +20,10 @@ extension Spin {
     guard duration > 0 else { return 0 }
     return min(max(elapsed / duration, 0), 1)
   }
+
+  /// Listener questions and voicetracks can carry a listener's name in their title, so session
+  /// replays mask it. Songs and commercials never do.
+  var titleMayNameAListener: Bool {
+    audioBlock.type != "song" && audioBlock.type != "commercial"
+  }
 }

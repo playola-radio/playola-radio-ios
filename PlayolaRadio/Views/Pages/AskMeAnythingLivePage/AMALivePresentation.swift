@@ -116,6 +116,7 @@ extension AskMeAnythingLivePageModel {
   }
   var waitingFooterLabel: String { "Show starts automatically" }
   var nowPlayingTitle: String { broadcast.nowPlaying?.audioBlock.title ?? "Your station" }
+  var nowPlayingTitleMayNameAListener: Bool { broadcast.nowPlaying?.titleMayNameAListener ?? false }
   var nowPlayingArtist: String { broadcast.nowPlaying?.audioBlock.artist ?? "" }
   var nowPlayingArtworkURL: URL? { broadcast.nowPlaying?.audioBlock.imageUrl }
   var nowPlayingProgress: Double { broadcast.nowPlaying?.progress(at: displayDate) ?? 0 }

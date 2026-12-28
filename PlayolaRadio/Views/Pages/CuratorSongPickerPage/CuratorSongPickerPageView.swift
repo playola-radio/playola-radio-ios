@@ -4,6 +4,7 @@
 //
 
 import PlayolaPlayer
+import PostHog
 import SDWebImageSwiftUI
 import SwiftUI
 
@@ -161,6 +162,7 @@ struct CuratorSongPickerPageView: View {
         .foregroundColor(.playolaGray)
 
       TextField(model.searchFieldPlaceholder, text: $model.searchText)
+        .postHogMask()
         .font(.custom(FontNames.Inter_400_Regular, size: 16))
         .foregroundColor(.white)
         .autocorrectionDisabled()

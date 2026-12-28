@@ -21,7 +21,6 @@ import Testing
 struct SignInPageTests {
   @Test
   func viewAppearedStartsSessionRecording() async {
-    @Shared(.auth) var auth = Auth()
     let recordingStarts = LockIsolated(0)
     let model = withDependencies {
       $0.analytics.startSessionRecording = { recordingStarts.withValue { $0 += 1 } }
