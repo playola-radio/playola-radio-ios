@@ -78,7 +78,7 @@ struct TapePageView: View {
     } label: {
       HStack(spacing: 12) {
         ZStack {
-          Image(systemName: "arrow.down.to.line")
+          Image(systemName: "square.and.arrow.down")
             .font(.system(size: 17, weight: .medium))
             .opacity(model.saveIconOpacity)
           ProgressView()
