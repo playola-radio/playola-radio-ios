@@ -295,11 +295,11 @@ screen frames `pMUES`, `qYJni` and `r9hDo`.
 
 | Frame | Node ID | Status | Notes |
 |---|---|---|---|
-| Tape Share · Playing | `tFnen` | Proposed | Smaller video; "Share link" primary, "Save video" outlined |
-| Tape Share · Saving Video | `jbPre` | Proposed | Save button dimmed with spinner; Share link stays enabled |
-| Tape Share · Saved | `x1sbCM` | Proposed | "Saved to Photos" toast |
-| Tape Share · Link Share Sheet | `QH2lX` | Proposed | System share sheet with the link only |
-| Tape Share · Photos Denied | `wfdND` | Proposed | Alert with Open Settings |
+| Tape Share · Playing | `tFnen` | Implementing | Smaller video; "Share link" primary, "Save video" outlined |
+| Tape Share · Saving Video | `jbPre` | Implementing | Save button dimmed with spinner; Share link stays enabled |
+| Tape Share · Saved | `x1sbCM` | Implementing | "Saved to Photos" toast |
+| Tape Share · Link Share Sheet | `QH2lX` | Implementing | System share sheet with the link only |
+| Tape Share · Photos Denied | `wfdND` | Implementing | Alert with Open Settings |
 
 ### Supporting components (artist/DJ)
 

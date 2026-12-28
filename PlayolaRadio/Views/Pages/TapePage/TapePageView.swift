@@ -27,10 +27,10 @@ struct TapePageView: View {
       .padding(.top, 20)
       .padding(.bottom, 24)
 
-      VStack(spacing: 18) {
+      VStack(spacing: 14) {
         VideoPlayer(player: model.player)
           .aspectRatio(9.0 / 16.0, contentMode: .fit)
-          .frame(maxWidth: 276)
+          .frame(maxWidth: 232)
           .clipShape(RoundedRectangle(cornerRadius: 18))
           .shadow(color: Color(hex: "#EF6962").opacity(0.33), radius: 20)
 
@@ -39,7 +39,9 @@ struct TapePageView: View {
           .foregroundColor(Color(hex: "#A5A5A5"))
           .multilineTextAlignment(.center)
 
-        shareButton
+        shareLinkButton
+
+        saveVideoButton
       }
       .padding(.horizontal, 20)
       .padding(.bottom, 20)
@@ -52,32 +54,51 @@ struct TapePageView: View {
     .playolaAlert($model.presentedAlert)
   }
 
-  private var shareButton: some View {
+  private var shareLinkButton: some View {
     Button {
-      Task { await model.shareButtonTapped() }
+      Task { await model.shareLinkButtonTapped() }
     } label: {
       HStack(spacing: 12) {
-        ZStack {
-          Image(systemName: "square.and.arrow.up")
-            .font(.system(size: 17, weight: .medium))
-            .opacity(model.shareIconOpacity)
-          ProgressView()
-            .tint(.white)
-            .opacity(model.spinnerOpacity)
-        }
-        Text(model.shareButtonTitle)
+        Image(systemName: "link")
+          .font(.system(size: 17, weight: .medium))
+        Text(model.shareLinkButtonTitle)
           .font(.custom(FontNames.Inter_600_SemiBold, size: 17))
       }
       .foregroundColor(.white)
       .frame(maxWidth: .infinity)
-      .frame(height: 56)
-      .background(
-        Color(hex: "#EF6962").opacity(model.shareButtonOpacity),
-        in: RoundedRectangle(cornerRadius: 12)
+      .frame(height: 52)
+      .background(Color(hex: "#EF6962"), in: RoundedRectangle(cornerRadius: 12))
+      .contentShape(Rectangle())
+    }
+  }
+
+  private var saveVideoButton: some View {
+    Button {
+      Task { await model.saveVideoButtonTapped() }
+    } label: {
+      HStack(spacing: 12) {
+        ZStack {
+          Image(systemName: "arrow.down.to.line")
+            .font(.system(size: 17, weight: .medium))
+            .opacity(model.saveIconOpacity)
+          ProgressView()
+            .tint(.white)
+            .opacity(model.saveSpinnerOpacity)
+        }
+        Text(model.saveVideoButtonTitle)
+          .font(.custom(FontNames.Inter_600_SemiBold, size: 17))
+      }
+      .foregroundColor(.white)
+      .frame(maxWidth: .infinity)
+      .frame(height: 52)
+      .overlay(
+        RoundedRectangle(cornerRadius: 12)
+          .strokeBorder(Color(hex: "#EF6962"), lineWidth: 1.5)
       )
       .contentShape(Rectangle())
     }
-    .disabled(model.isShareButtonDisabled)
+    .opacity(model.saveButtonOpacity)
+    .disabled(model.isSaveButtonDisabled)
   }
 }
 
