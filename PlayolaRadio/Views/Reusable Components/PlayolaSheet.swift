@@ -11,14 +11,33 @@ import Foundation
 struct ShareSheetModel: Hashable, Equatable {
   let items: [String]
   var fileURLs: [URL] = []
+  var links: [URL] = []
+  /// Called once the share sheet closes. Left out of equality because closures can't be compared.
+  var onCompleted:
+    (@MainActor @Sendable (_ activityType: String?, _ completed: Bool) async -> Void)?
+
+  init(
+    items: [String],
+    fileURLs: [URL] = [],
+    links: [URL] = [],
+    onCompleted: (
+      @MainActor @Sendable (_ activityType: String?, _ completed: Bool) async -> Void
+    )? = nil
+  ) {
+    self.items = items
+    self.fileURLs = fileURLs
+    self.links = links
+    self.onCompleted = onCompleted
+  }
 
   static func == (lhs: ShareSheetModel, rhs: ShareSheetModel) -> Bool {
-    lhs.items == rhs.items && lhs.fileURLs == rhs.fileURLs
+    lhs.items == rhs.items && lhs.fileURLs == rhs.fileURLs && lhs.links == rhs.links
   }
 
   func hash(into hasher: inout Hasher) {
     hasher.combine(items)
     hasher.combine(fileURLs)
+    hasher.combine(links)
   }
 }
 
