@@ -94,7 +94,7 @@ final class TapePageModel: ViewModel {
       await toast.show(PlayolaToast(message: "Saved to Photos", buttonTitle: "OK"))
     } catch {
       guard !NetworkErrorClassifier.isCancellation(error) else { return }
-      if isVisible { presentedAlert = .tapeSaveFailed }
+      if isVisible { await showSaveFailed() }
       await errorReporting.reportUnlessExpected(error, tags: ["endpoint": "tapeVideoSave"])
     }
   }
@@ -113,6 +113,15 @@ final class TapePageModel: ViewModel {
   // MARK: - Private Helpers
   private var displayText: TapeDisplayText {
     tape.displayText(stations: stationLists.flatMap(\.allPlayolaStations))
+  }
+
+  /// An alert can't show while a sheet covers this page, so a toast stands in for it.
+  private func showSaveFailed() async {
+    guard mainContainerNavigationCoordinator.presentedSheet == nil else {
+      await toast.show(PlayolaToast(message: "Couldn't save this tape", buttonTitle: "OK"))
+      return
+    }
+    presentedAlert = .tapeSaveFailed
   }
 
   private func markSeenIfNeeded() async {

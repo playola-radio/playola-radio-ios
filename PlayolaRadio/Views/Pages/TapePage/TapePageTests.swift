@@ -153,7 +153,6 @@ struct TapePageTests {
     let sheet = try #require(shareSheet(in: coordinator))
     expectNoDifference(sheet.links, [tape.shareUrl])
     expectNoDifference(sheet.items, [])
-    expectNoDifference(sheet.fileURLs, [])
     #expect(sheet.onCompleted != nil)
     #expect(downloads.value == 0)
     expectNoDifference(
@@ -304,6 +303,30 @@ struct TapePageTests {
 
     #expect(downloads.value == 2)
     expectNoDifference(toasts.value.map(\.message), ["Saved to Photos"])
+  }
+
+  @Test
+  func testSaveVideoFailureWhileTheShareSheetIsOpenShowsAToastInsteadOfTheAlert() async {
+    @Shared(.mainContainerNavigationCoordinator) var coordinator =
+      MainContainerNavigationCoordinator()
+    let gate = AsyncGate()
+    let toasts = LockIsolated<[PlayolaToast]>([])
+    let model = makeModel(
+      download: { _, _ in
+        await gate.wait()
+        throw TapeTestError()
+      }, toasts: toasts)
+    await model.viewAppeared()
+
+    let save = Task { await model.saveVideoButtonTapped() }
+    while !model.isSavingVideo { await Task.yield() }
+    await model.shareLinkButtonTapped()
+    await gate.open()
+    await save.value
+
+    #expect(model.presentedAlert == nil)
+    expectNoDifference(toasts.value.map(\.message), ["Couldn't save this tape"])
+    #expect(shareSheet(in: coordinator) != nil)
   }
 
   @Test

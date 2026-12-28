@@ -68,7 +68,6 @@ struct TapePageView: View {
       .frame(maxWidth: .infinity)
       .frame(height: 52)
       .background(Color(hex: "#EF6962"), in: RoundedRectangle(cornerRadius: 12))
-      .contentShape(Rectangle())
     }
   }
 
