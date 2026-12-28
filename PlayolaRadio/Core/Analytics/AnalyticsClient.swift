@@ -31,8 +31,11 @@ struct AnalyticsClient: Sendable {
   var setUserProperties:
     @Sendable (_ properties: [String: any MixpanelType & Sendable]) async -> Void
 
-  /// Start recording a PostHog session replay; it keeps recording until `reset`
+  /// Start recording a PostHog session replay; it keeps recording until stopped or `reset`
   var startSessionRecording: @Sendable () async -> Void
+
+  /// Stop recording the PostHog session replay
+  var stopSessionRecording: @Sendable () async -> Void
 
   // MARK: Session Management
 
@@ -169,11 +172,10 @@ extension AnalyticsClient: DependencyKey {
         }
       },
       startSessionRecording: {
-        await MainActor.run {
-          @Shared(.auth) var auth: Auth
-          guard auth.isLoggedIn else { return }
-          PostHogSDK.shared.startSessionRecording()
-        }
+        await MainActor.run { PostHogSDK.shared.startSessionRecording() }
+      },
+      stopSessionRecording: {
+        await MainActor.run { PostHogSDK.shared.stopSessionRecording() }
       },
       startListeningSession: { station in
         await MainActor.run {
@@ -266,6 +268,7 @@ extension AnalyticsClient {
     reset: {},
     setUserProperties: { _ in },
     startSessionRecording: {},
+    stopSessionRecording: {},
     startListeningSession: { _ in },
     endListeningSession: { _, _ in },
     pauseListeningSession: {},

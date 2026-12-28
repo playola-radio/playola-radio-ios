@@ -1789,6 +1789,25 @@ extension MainContainerTests {
   }
 
   @Test
+  func startSessionReplayIfNewAccountStopsTheSignInRecordingForAccountsAWeekOld() async {
+    @Shared(.auth) var auth = Auth(jwt: "test-jwt")
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let recordingStops = LockIsolated(0)
+
+    let mainContainerModel = withDependencies {
+      $0.date.now = now
+      $0.api.getAccountCreatedAt = { _ in now.addingTimeInterval(-7 * 24 * 60 * 60) }
+      $0.analytics.stopSessionRecording = { recordingStops.withValue { $0 += 1 } }
+    } operation: {
+      MainContainerModel()
+    }
+
+    await mainContainerModel.startSessionReplayIfNewAccount()
+
+    expectNoDifference(recordingStops.value, 1)
+  }
+
+  @Test
   func startSessionReplayIfNewAccountSkipsSignedOutUsers() async {
     @Shared(.auth) var auth = Auth()
     let recordingStarts = LockIsolated(0)

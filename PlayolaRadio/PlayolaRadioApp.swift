@@ -124,9 +124,14 @@ class AppDelegate: NSObject, UIApplicationDelegate, @preconcurrency UNUserNotifi
     // Logs carry only the lines written with `PostHogSDK.shared.logger`.
     config.logs.serviceName = "playola-radio-ios"
     config.logs.environment = Config.shared.environment.rawValue
-    // Replay stays off until MainContainerModel starts it for an account in its first week.
+    // Replay stays off until the sign-in page starts it, or MainContainerModel starts it for an
+    // account in its first week.
     // Network telemetry is off because request URLs can carry search text.
     config.sessionReplayConfig.captureNetworkTelemetry = false
+    // Masking every text and image hides the whole SwiftUI screen. Views that show personal
+    // data mask themselves with `.postHogMask()` instead; secure fields stay masked regardless.
+    config.sessionReplayConfig.maskAllTextInputs = false
+    config.sessionReplayConfig.maskAllImages = false
     PostHogSDK.shared.setup(config)
     // Staging and production share one PostHog project; `environment` keeps them apart in
     // reports. `$geoip_disable` stops PostHog guessing a location from the IP address.

@@ -26,6 +26,7 @@ struct SignInPage: View {
       }
     }
     .playolaAlert($model.presentedAlert)
+    .task { await model.viewAppeared() }
   }
 
   // MARK: - Compact (iPhone) layout — unchanged

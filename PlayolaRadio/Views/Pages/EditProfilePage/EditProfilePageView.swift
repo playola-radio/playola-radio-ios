@@ -5,6 +5,7 @@
 //  Created by Brian D Keane on 7/31/25.
 //
 
+import PostHog
 import SwiftUI
 
 struct EditProfilePageView: View {
@@ -22,6 +23,7 @@ struct EditProfilePageView: View {
             .foregroundColor(.white)
 
           TextField("", text: $model.firstName)
+            .postHogMask()
             .textFieldStyle(PlainTextFieldStyle())
             .padding(.horizontal, 16)
             .padding(.vertical, 16)
@@ -38,6 +40,7 @@ struct EditProfilePageView: View {
             .foregroundColor(.white)
 
           TextField("", text: $model.lastName)
+            .postHogMask()
             .textFieldStyle(PlainTextFieldStyle())
             .padding(.horizontal, 16)
             .padding(.vertical, 16)
@@ -54,6 +57,7 @@ struct EditProfilePageView: View {
             .foregroundColor(.white)
 
           TextField("", text: $model.email)
+            .postHogMask()
             .textFieldStyle(PlainTextFieldStyle())
             .padding(.horizontal, 16)
             .padding(.vertical, 16)

@@ -266,13 +266,18 @@ class MainContainerModel: ViewModel {
     }
   }
 
-  /// Session replay records only an account's first week, to learn how new listeners get started.
+  /// Session replay records sign-in and an account's first week, to learn how new listeners get
+  /// started. An older account stops the recording that sign-in started.
   func startSessionReplayIfNewAccount() async {
     guard let jwt = auth.jwt else { return }
     do {
       let createdAt = try await api.getAccountCreatedAt(jwt)
       let sessionReplayWindow: TimeInterval = 7 * 24 * 60 * 60
-      guard auth.jwt == jwt, now.timeIntervalSince(createdAt) < sessionReplayWindow else { return }
+      guard auth.jwt == jwt else { return }
+      guard now.timeIntervalSince(createdAt) < sessionReplayWindow else {
+        await analytics.stopSessionRecording()
+        return
+      }
       await analytics.startSessionRecording()
     } catch {
       guard !Task.isCancelled, !NetworkErrorClassifier.isNetworkError(error) else { return }

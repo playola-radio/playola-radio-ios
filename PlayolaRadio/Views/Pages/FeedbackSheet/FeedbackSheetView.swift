@@ -3,6 +3,7 @@
 //  PlayolaRadio
 //
 
+import PostHog
 import SwiftUI
 
 struct FeedbackSheetView: View {
@@ -31,6 +32,7 @@ struct FeedbackSheetView: View {
             }
 
             TextEditor(text: $model.message)
+              .postHogMask()
               .font(.custom(FontNames.Inter_400_Regular, size: 16))
               .foregroundColor(.white)
               .scrollContentBackground(.hidden)
