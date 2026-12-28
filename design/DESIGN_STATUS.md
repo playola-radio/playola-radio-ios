@@ -286,6 +286,21 @@ handoff (`../playola/docs/on-air-tapes/design/`) proposed.
 | Tapes · Tape Screen · Preparing Share | `qYJni` | Implementing | Fallback while the MP4 downloads |
 | Tapes · Tape Screen · Share Sheet | `r9hDo` | Implementing | System share sheet: video file + `shareUrl` |
 
+### Proposal · Tape Share Link + Save Video (zone `EBNrA`, title `kDgNC`)
+
+Replaces the tape screen's single "Share this tape" (video file + link together) with "Share link"
+(link only) and "Save video" (MP4 to Photos). Zone sits below the Tapes in Library zone (x≈-60,
+y≈31340). Design folder: `factory/ready/006-tape-share-link-save-video/`. Supersedes the 005 tape
+screen frames `pMUES`, `qYJni` and `r9hDo`.
+
+| Frame | Node ID | Status | Notes |
+|---|---|---|---|
+| Tape Share · Playing | `tFnen` | Proposed | Smaller video; "Share link" primary, "Save video" outlined |
+| Tape Share · Saving Video | `jbPre` | Proposed | Save button dimmed with spinner; Share link stays enabled |
+| Tape Share · Saved | `x1sbCM` | Proposed | "Saved to Photos" toast |
+| Tape Share · Link Share Sheet | `QH2lX` | Proposed | System share sheet with the link only |
+| Tape Share · Photos Denied | `wfdND` | Proposed | Alert with Open Settings |
+
 ### Supporting components (artist/DJ)
 
 | Component | Node ID | Status |
