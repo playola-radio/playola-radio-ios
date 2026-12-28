@@ -1,3 +1,4 @@
+import PostHog
 import SDWebImageSwiftUI
 import SwiftUI
 
@@ -58,6 +59,8 @@ private struct TapeRow: View {
       }
       .frame(width: 46, height: 82)
       .clipShape(RoundedRectangle(cornerRadius: 7))
+      // The poster shows the listener's name and question.
+      .postHogMask()
       .overlay {
         Image(systemName: "play")
           .font(.system(size: 11, weight: .semibold))

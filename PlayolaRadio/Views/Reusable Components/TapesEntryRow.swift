@@ -1,3 +1,4 @@
+import PostHog
 import SDWebImageSwiftUI
 import SwiftUI
 
@@ -19,6 +20,8 @@ struct TapesEntryRow: View {
           }
           .frame(width: 36, height: 62)
           .clipShape(RoundedRectangle(cornerRadius: 6))
+          // The poster shows the listener's name and question.
+          .postHogMask()
 
           VStack(alignment: .leading, spacing: 5) {
             Text(title)
