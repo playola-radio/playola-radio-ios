@@ -440,13 +440,14 @@ struct MainContainerTests {
   }
 
   @Test
-  func testShareSheetModelsWithDifferentFilesAreNotEqual() {
-    let first = ShareSheetModel(items: ["x"], fileURLs: [URL(filePath: "/tmp/tape-1.mp4")])
-    let second = ShareSheetModel(items: ["x"], fileURLs: [URL(filePath: "/tmp/tape-2.mp4")])
+  func testShareSheetModelsWithDifferentLinksAreNotEqual() throws {
+    let firstLink = try #require(URL(string: "https://playola.fm/t/one"))
+    let secondLink = try #require(URL(string: "https://playola.fm/t/two"))
+    let first = ShareSheetModel(items: [], links: [firstLink])
 
-    #expect(first != second)
-    #expect(first != ShareSheetModel(items: ["x"]))
-    #expect(first == ShareSheetModel(items: ["x"], fileURLs: [URL(filePath: "/tmp/tape-1.mp4")]))
+    #expect(first != ShareSheetModel(items: [], links: [secondLink]))
+    #expect(first != ShareSheetModel(items: []))
+    #expect(first == ShareSheetModel(items: [], links: [firstLink], onCompleted: { _, _ in }))
   }
 
   // MARK: - Sheet Dismissal Tests

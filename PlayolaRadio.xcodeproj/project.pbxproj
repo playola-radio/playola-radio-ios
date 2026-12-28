@@ -824,7 +824,9 @@
 		7A9E50050000000000000003 /* Tape.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E50050000000000000001 /* Tape.swift */; };
 		7A9E50050000000000000005 /* TapeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E50050000000000000004 /* TapeTests.swift */; };
 		7A9E50050000000000000008 /* TapeVideoDownloader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E50050000000000000007 /* TapeVideoDownloader.swift */; };
+		7A9E50060000000000000002 /* PhotoLibraryClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E50060000000000000001 /* PhotoLibraryClient.swift */; };
 		7A9E50050000000000000009 /* TapeVideoDownloader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E50050000000000000007 /* TapeVideoDownloader.swift */; };
+		7A9E50060000000000000003 /* PhotoLibraryClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E50060000000000000001 /* PhotoLibraryClient.swift */; };
 		7A9E5005000000000000000C /* TapePageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E5005000000000000000B /* TapePageModel.swift */; };
 		7A9E5005000000000000000D /* TapePageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E5005000000000000000B /* TapePageModel.swift */; };
 		7A9E5005000000000000000F /* TapePageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9E5005000000000000000E /* TapePageView.swift */; };
@@ -1336,6 +1338,7 @@
 		7A9E50050000000000000001 /* Tape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tape.swift; sourceTree = "<group>"; };
 		7A9E50050000000000000004 /* TapeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TapeTests.swift; sourceTree = "<group>"; };
 		7A9E50050000000000000007 /* TapeVideoDownloader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TapeVideoDownloader.swift; sourceTree = "<group>"; };
+		7A9E50060000000000000001 /* PhotoLibraryClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoLibraryClient.swift; sourceTree = "<group>"; };
 		7A9E5005000000000000000B /* TapePageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TapePageModel.swift; sourceTree = "<group>"; };
 		7A9E5005000000000000000E /* TapePageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TapePageView.swift; sourceTree = "<group>"; };
 		7A9E50050000000000000011 /* TapePageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TapePageTests.swift; sourceTree = "<group>"; };
@@ -2799,6 +2802,7 @@
 			isa = PBXGroup;
 			children = (
 				7A9E50050000000000000007 /* TapeVideoDownloader.swift */,
+				7A9E50060000000000000001 /* PhotoLibraryClient.swift */,
 			);
 			path = Tapes;
 			sourceTree = "<group>";
@@ -3022,6 +3026,7 @@
 				7A9E5005000000000000000F /* TapePageView.swift in Sources */,
 				7A9E5005000000000000000C /* TapePageModel.swift in Sources */,
 				7A9E50050000000000000008 /* TapeVideoDownloader.swift in Sources */,
+				7A9E50060000000000000002 /* PhotoLibraryClient.swift in Sources */,
 				7A9E50050000000000000002 /* Tape.swift in Sources */,
 				163474D49834DE9E7715FF1E /* RecordingAnalyzer.swift in Sources */,
 				AB6002000000000000001B11 /* CuratorSeriesListPageModel.swift in Sources */,
@@ -3338,6 +3343,7 @@
 				7A9E50050000000000000010 /* TapePageView.swift in Sources */,
 				7A9E5005000000000000000D /* TapePageModel.swift in Sources */,
 				7A9E50050000000000000009 /* TapeVideoDownloader.swift in Sources */,
+				7A9E50060000000000000003 /* PhotoLibraryClient.swift in Sources */,
 				7A9E50050000000000000003 /* Tape.swift in Sources */,
 				59B12D57E1778D6101AFFCE0 /* RecordingAnalyzer.swift in Sources */,
 				AB6002000000000000001B12 /* CuratorSeriesListPageModel.swift in Sources */,

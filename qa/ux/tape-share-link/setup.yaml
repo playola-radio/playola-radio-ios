@@ -1,0 +1,10 @@
+appId: fm.playola.playolaradio.staging
+---
+# Needs a completed tape on the staging account. Opens Your Library.
+- extendedWaitUntil:
+    visible: "Your Library"
+    timeout: 60000
+- tapOn: "Your Library"
+- extendedWaitUntil:
+    visible: "Your Tapes.*"
+    timeout: 30000

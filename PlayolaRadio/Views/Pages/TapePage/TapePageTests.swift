@@ -24,7 +24,6 @@ struct TapePageTests {
       $0.stationPlayer = RecordingStationPlayer(events: events)
       $0.audioSessionCoordinator = AudioSessionCoordinator(
         session: RecordingAudioSession(events: events))
-      $0.tapeVideoDownloader.download = { [downloadedFile] _, _ in downloadedFile }
     } operation: {
       TapePageModel(tape: .mockWith(), player: RecordingPlayer(events: events))
     }
@@ -35,24 +34,49 @@ struct TapePageTests {
   }
 
   @Test
-  func testViewAppearedTwiceDownloadsAndMarksSeenOnce() async {
+  func testViewAppearedDoesNotDownloadTheVideo() async {
     @Shared(.auth) var auth = Auth(jwt: "jwt")
-    let downloads = LockIsolated<[String]>([])
+    let events = LockIsolated<[String]>([])
+    let model = withDependencies {
+      $0.stationPlayer = RecordingStationPlayer(events: events)
+      $0.api.markTapeSeen = { _, _ in events.withValue { $0.append("seen") } }
+      $0.tapeVideoDownloader.download = { [downloadedFile] _, _ in
+        Issue.record("Opening the screen must not download the video")
+        return downloadedFile
+      }
+    } operation: {
+      TapePageModel(tape: .mockWith(), player: RecordingPlayer(events: events))
+    }
+
+    await model.viewAppeared()
+
+    expectNoDifference(events.value, ["stop", "play", "seen"])
+  }
+
+  @Test
+  func testViewAppearedTwiceMarksSeenOnce() async {
+    @Shared(.auth) var auth = Auth(jwt: "jwt")
     let seen = LockIsolated<[String]>([])
     let model = makeModel(
-      markTapeSeen: { _, tapeId in seen.withValue { $0.append(tapeId) } },
-      download: { [downloadedFile] _, tapeId in
-        downloads.withValue { $0.append(tapeId) }
-        return downloadedFile
-      })
+      markTapeSeen: { _, tapeId in seen.withValue { $0.append(tapeId) } })
 
     await model.viewAppeared()
     model.viewDisappeared()
     await model.viewAppeared()
-    await model.shareButtonTapped()
 
-    expectNoDifference(downloads.value, ["tape-1"])
     expectNoDifference(seen.value, ["tape-1"])
+  }
+
+  @Test
+  func testViewAppearedTracksTapeViewed() async {
+    let tape = Tape.mockWith()
+    let tracked = LockIsolated<[AnalyticsEvent]>([])
+    let model = makeModel(tape: tape, tracked: tracked)
+
+    await model.viewAppeared()
+
+    expectNoDifference(
+      tracked.value, [.tapeViewed(tapeId: tape.id, stationId: tape.stationId)])
   }
 
   @Test
@@ -108,29 +132,110 @@ struct TapePageTests {
     #expect(model.metaText.hasPrefix("Reckless Radio · "))
   }
 
-  // MARK: - Sharing
+  // MARK: - Sharing the link
 
   @Test
-  func testShareButtonTappedPresentsTheVideoFileAndLink() async {
+  func testShareLinkButtonTappedPresentsOnlyTheLink() async throws {
     @Shared(.mainContainerNavigationCoordinator) var coordinator =
       MainContainerNavigationCoordinator()
     let tape = Tape.mockWith()
-    let model = makeModel(tape: tape)
+    let downloads = LockIsolated(0)
+    let tracked = LockIsolated<[AnalyticsEvent]>([])
+    let model = makeModel(
+      tape: tape,
+      download: { [downloadedFile] _, _ in
+        downloads.withValue { $0 += 1 }
+        return downloadedFile
+      }, tracked: tracked)
 
-    await model.viewAppeared()
-    await model.shareButtonTapped()
+    await model.shareLinkButtonTapped()
 
+    let sheet = try #require(shareSheet(in: coordinator))
+    expectNoDifference(sheet.links, [tape.shareUrl])
+    expectNoDifference(sheet.items, [])
+    #expect(sheet.onCompleted != nil)
+    #expect(downloads.value == 0)
     expectNoDifference(
-      coordinator.presentedSheet,
-      .share(
-        ShareSheetModel(items: [tape.shareUrl.absoluteString], fileURLs: [downloadedFile])))
-    #expect(!model.isPreparingShare)
+      tracked.value, [.tapeLinkShareTapped(tapeId: tape.id, stationId: tape.stationId)])
   }
 
   @Test
-  func testShareButtonShowsPreparingAndIgnoresTapsWhileDownloading() async {
+  func testShareLinkButtonTappedIgnoresTapsWhileTheShareSheetIsPresented() async {
     @Shared(.mainContainerNavigationCoordinator) var coordinator =
       MainContainerNavigationCoordinator()
+    let tape = Tape.mockWith()
+    let tracked = LockIsolated<[AnalyticsEvent]>([])
+    let model = makeModel(tape: tape, tracked: tracked)
+
+    await model.shareLinkButtonTapped()
+    await model.shareLinkButtonTapped()
+
+    expectNoDifference(
+      tracked.value, [.tapeLinkShareTapped(tapeId: tape.id, stationId: tape.stationId)])
+  }
+
+  @Test
+  func testCompletedShareTracksTapeLinkSharedWithItsDestination() async throws {
+    @Shared(.mainContainerNavigationCoordinator) var coordinator =
+      MainContainerNavigationCoordinator()
+    let tape = Tape.mockWith()
+    let tracked = LockIsolated<[AnalyticsEvent]>([])
+    let model = makeModel(tape: tape, tracked: tracked)
+    await model.shareLinkButtonTapped()
+    let onCompleted = try #require(shareSheet(in: coordinator)?.onCompleted)
+
+    await onCompleted("com.apple.UIKit.activity.Message", true)
+
+    expectNoDifference(
+      tracked.value,
+      [
+        .tapeLinkShareTapped(tapeId: tape.id, stationId: tape.stationId),
+        .tapeLinkShared(
+          tapeId: tape.id, stationId: tape.stationId,
+          destination: "com.apple.UIKit.activity.Message"),
+      ])
+  }
+
+  @Test
+  func testCancelledShareTracksNoTapeLinkShared() async throws {
+    @Shared(.mainContainerNavigationCoordinator) var coordinator =
+      MainContainerNavigationCoordinator()
+    let tape = Tape.mockWith()
+    let tracked = LockIsolated<[AnalyticsEvent]>([])
+    let model = makeModel(tape: tape, tracked: tracked)
+    await model.shareLinkButtonTapped()
+    let onCompleted = try #require(shareSheet(in: coordinator)?.onCompleted)
+
+    await onCompleted(nil, false)
+
+    expectNoDifference(
+      tracked.value, [.tapeLinkShareTapped(tapeId: tape.id, stationId: tape.stationId)])
+  }
+
+  // MARK: - Saving the video
+
+  @Test
+  func testSaveVideoDownloadsSavesAndShowsTheSavedToast() async {
+    let tape = Tape.mockWith()
+    let saved = LockIsolated<[URL]>([])
+    let toasts = LockIsolated<[PlayolaToast]>([])
+    let tracked = LockIsolated<[AnalyticsEvent]>([])
+    let model = makeModel(
+      tape: tape, saveVideo: { url in saved.withValue { $0.append(url) } },
+      toasts: toasts, tracked: tracked)
+
+    await model.saveVideoButtonTapped()
+
+    expectNoDifference(saved.value, [downloadedFile])
+    expectNoDifference(toasts.value.map(\.message), ["Saved to Photos"])
+    expectNoDifference(toasts.value.map(\.buttonTitle), ["OK"])
+    expectNoDifference(
+      tracked.value, [.tapeVideoSaved(tapeId: tape.id, stationId: tape.stationId)])
+    #expect(model.presentedAlert == nil)
+  }
+
+  @Test
+  func testSaveVideoShowsSavingStateAndIgnoresTapsWhileSaving() async {
     let gate = AsyncGate()
     let downloads = LockIsolated(0)
     let model = makeModel(download: { [downloadedFile] _, _ in
@@ -138,36 +243,59 @@ struct TapePageTests {
       await gate.wait()
       return downloadedFile
     })
-    await model.viewAppeared()
-    #expect(model.shareButtonTitle == "Share this tape")
+    #expect(model.saveVideoButtonTitle == "Save video")
+    #expect(model.saveIconOpacity == 1)
+    #expect(model.saveSpinnerOpacity == 0)
+    #expect(model.saveButtonOpacity == 1)
+    #expect(!model.isSaveButtonDisabled)
 
-    let share = Task { await model.shareButtonTapped() }
-    await waitUntilPreparing(model)
+    let save = Task { await model.saveVideoButtonTapped() }
+    while downloads.value == 0 { await Task.yield() }
 
-    #expect(model.isPreparingShare)
-    #expect(model.isShareButtonDisabled)
-    #expect(model.shareButtonTitle == "Preparing video…")
-    #expect(model.spinnerOpacity == 1)
-    #expect(model.shareIconOpacity == 0)
-    #expect(model.shareButtonOpacity == 0.6)
+    #expect(model.saveVideoButtonTitle == "Saving video…")
+    #expect(model.saveIconOpacity == 0)
+    #expect(model.saveSpinnerOpacity == 1)
+    #expect(model.saveButtonOpacity == 0.6)
+    #expect(model.isSaveButtonDisabled)
 
-    await model.shareButtonTapped()
-    #expect(coordinator.presentedSheet == nil)
+    await model.saveVideoButtonTapped()
+    #expect(downloads.value == 1)
 
     await gate.open()
-    await share.value
+    await save.value
 
     #expect(downloads.value == 1)
-    #expect(model.shareButtonTitle == "Share this tape")
-    #expect(coordinator.presentedSheet != nil)
+    #expect(model.saveVideoButtonTitle == "Save video")
+    #expect(!model.isSaveButtonDisabled)
   }
 
   @Test
-  func testDownloadFailureShowsAnAlertAndTheNextTapRetries() async {
-    @Shared(.mainContainerNavigationCoordinator) var coordinator =
-      MainContainerNavigationCoordinator()
+  func testSaveVideoWithPhotosAccessDeniedShowsTheSettingsAlertAndDoesNotDownload() async {
+    let downloads = LockIsolated(0)
+    let model = makeModel(
+      photosAccess: .denied,
+      download: { [downloadedFile] _, _ in
+        downloads.withValue { $0 += 1 }
+        return downloadedFile
+      })
+
+    await model.viewAppeared()
+    await model.saveVideoButtonTapped()
+
+    #expect(model.presentedAlert == .photosAccessDenied)
+    #expect(model.presentedAlert?.primaryButtonText == "Cancel")
+    #expect(model.presentedAlert?.secondaryButtonText == "Open Settings")
+    #expect(model.presentedAlert?.dismissButton == nil)
+    #expect(model.presentedAlert?.secondaryAction != nil)
+    #expect(downloads.value == 0)
+    #expect(!model.isSavingVideo)
+  }
+
+  @Test
+  func testSaveVideoDownloadFailureShowsTheAlertAndTheNextTapRetries() async {
     let downloads = LockIsolated(0)
     let reports = LockIsolated<[String?]>([])
+    let toasts = LockIsolated<[PlayolaToast]>([])
     let model = makeModel(
       download: { [downloadedFile] _, _ in
         let attempt = downloads.withValue {
@@ -176,96 +304,131 @@ struct TapePageTests {
         }
         guard attempt > 1 else { throw TapeTestError() }
         return downloadedFile
-      }, reports: reports)
+      }, reports: reports, toasts: toasts)
 
     await model.viewAppeared()
-    await model.shareButtonTapped()
+    await model.saveVideoButtonTapped()
 
-    #expect(model.presentedAlert == .tapeDownloadFailed)
-    #expect(!model.isPreparingShare)
-    #expect(coordinator.presentedSheet == nil)
-    expectNoDifference(reports.value, ["tapeVideoDownload"])
+    #expect(model.presentedAlert == .tapeSaveFailed)
+    #expect(!model.isSavingVideo)
+    expectNoDifference(reports.value, ["tapeVideoSave"])
+    expectNoDifference(toasts.value, [])
 
-    await model.shareButtonTapped()
+    await model.saveVideoButtonTapped()
 
     #expect(downloads.value == 2)
-    #expect(coordinator.presentedSheet != nil)
+    expectNoDifference(toasts.value.map(\.message), ["Saved to Photos"])
   }
 
   @Test
-  func testNetworkDownloadFailureShowsTheAlertWithoutReporting() async {
+  func testSaveVideoFailureWhileTheShareSheetIsOpenShowsAToastInsteadOfTheAlert() async {
+    @Shared(.mainContainerNavigationCoordinator) var coordinator =
+      MainContainerNavigationCoordinator()
+    let gate = AsyncGate()
+    let toasts = LockIsolated<[PlayolaToast]>([])
+    let model = makeModel(
+      download: { _, _ in
+        await gate.wait()
+        throw TapeTestError()
+      }, toasts: toasts)
+    await model.viewAppeared()
+
+    let save = Task { await model.saveVideoButtonTapped() }
+    while !model.isSavingVideo { await Task.yield() }
+    await model.shareLinkButtonTapped()
+    await gate.open()
+    await save.value
+
+    #expect(model.presentedAlert == nil)
+    expectNoDifference(toasts.value.map(\.message), ["Couldn't save this tape"])
+    #expect(shareSheet(in: coordinator) != nil)
+  }
+
+  @Test
+  func testSaveVideoSaveFailureShowsTheAlertAndIsReported() async {
+    let reports = LockIsolated<[String?]>([])
+    let toasts = LockIsolated<[PlayolaToast]>([])
+    let model = makeModel(
+      saveVideo: { _ in throw CocoaError(.fileReadCorruptFile) },
+      reports: reports, toasts: toasts)
+
+    await model.viewAppeared()
+    await model.saveVideoButtonTapped()
+
+    #expect(model.presentedAlert == .tapeSaveFailed)
+    expectNoDifference(reports.value, ["tapeVideoSave"])
+    expectNoDifference(toasts.value, [])
+  }
+
+  @Test
+  func testSaveVideoNetworkFailureShowsTheAlertWithoutReporting() async {
     let reports = LockIsolated<[String?]>([])
     let model = makeModel(
       download: { _, _ in throw URLError(.networkConnectionLost) }, reports: reports)
 
     await model.viewAppeared()
-    await model.shareButtonTapped()
+    await model.saveVideoButtonTapped()
 
-    #expect(model.presentedAlert == .tapeDownloadFailed)
+    #expect(model.presentedAlert == .tapeSaveFailed)
     expectNoDifference(reports.value, [])
   }
 
   @Test
-  func testCancelledDownloadShowsNoAlertAndIsNotReported() async {
+  func testSaveVideoCancelledShowsNoAlertAndIsNotReported() async {
     let reports = LockIsolated<[String?]>([])
     let model = makeModel(download: { _, _ in throw CancellationError() }, reports: reports)
 
     await model.viewAppeared()
-    await model.shareButtonTapped()
+    await model.saveVideoButtonTapped()
 
     #expect(model.presentedAlert == nil)
-    #expect(!model.isPreparingShare)
+    #expect(!model.isSavingVideo)
     expectNoDifference(reports.value, [])
-  }
-
-  @Test(arguments: [true, false])
-  func testLeavingWhilePreparingPresentsNothing(downloadSucceeds: Bool) async {
-    @Shared(.mainContainerNavigationCoordinator) var coordinator =
-      MainContainerNavigationCoordinator()
-    let gate = AsyncGate()
-    let model = makeModel(download: { [downloadedFile] _, _ in
-      await gate.wait()
-      guard downloadSucceeds else { throw TapeTestError() }
-      return downloadedFile
-    })
-    await model.viewAppeared()
-
-    let share = Task { await model.shareButtonTapped() }
-    await waitUntilPreparing(model)
-    model.viewDisappeared()
-    await gate.open()
-    await share.value
-
-    #expect(coordinator.presentedSheet == nil)
-    #expect(model.presentedAlert == nil)
-    #expect(!model.isPreparingShare)
   }
 
   // MARK: - Leaving
 
-  @Test(arguments: [true, false])
-  func testLeavingWhilePreparingCancelsTheDownloadOnlyWhenPopped(isPopped: Bool) async {
-    @Shared(.activeTab) var activeTab: MainContainerModel.ActiveTab = .yourLibrary
-    @Shared(.mainContainerNavigationCoordinator) var coordinator =
-      MainContainerNavigationCoordinator()
+  @Test
+  func testLeavingWhileSavingShowsNoAlert() async {
     let gate = AsyncGate()
-    let isCancelled = LockIsolated(false)
-    let model = makeModel(download: { [downloadedFile] _, _ in
+    let model = makeModel(download: { _, _ in
       await gate.wait()
-      isCancelled.setValue(Task.isCancelled)
-      return downloadedFile
+      throw TapeTestError()
     })
-    coordinator.push(.tapePage(model))
     await model.viewAppeared()
 
-    let share = Task { await model.shareButtonTapped() }
-    await waitUntilPreparing(model)
-    if isPopped { model.backButtonTapped() }
+    let save = Task { await model.saveVideoButtonTapped() }
+    while !model.isSavingVideo { await Task.yield() }
     model.viewDisappeared()
     await gate.open()
-    await share.value
+    await save.value
 
-    #expect(isCancelled.value == isPopped)
+    #expect(model.presentedAlert == nil)
+    #expect(!model.isSavingVideo)
+  }
+
+  @Test
+  func testLeavingWhileSavingStillSavesAndShowsTheToast() async {
+    let gate = AsyncGate()
+    let saved = LockIsolated<[URL]>([])
+    let toasts = LockIsolated<[PlayolaToast]>([])
+    let model = makeModel(
+      download: { [downloadedFile] _, _ in
+        await gate.wait()
+        return downloadedFile
+      },
+      saveVideo: { url in saved.withValue { $0.append(url) } },
+      toasts: toasts)
+    await model.viewAppeared()
+
+    let save = Task { await model.saveVideoButtonTapped() }
+    while !model.isSavingVideo { await Task.yield() }
+    model.viewDisappeared()
+    await gate.open()
+    await save.value
+
+    expectNoDifference(saved.value, [downloadedFile])
+    expectNoDifference(toasts.value.map(\.message), ["Saved to Photos"])
   }
 
   @Test
@@ -283,11 +446,20 @@ struct TapePageTests {
 
   // MARK: - Helpers
 
+  private func shareSheet(in coordinator: MainContainerNavigationCoordinator) -> ShareSheetModel? {
+    guard case .share(let sheet) = coordinator.presentedSheet else { return nil }
+    return sheet
+  }
+
   private func makeModel(
     tape: Tape = .mockWith(),
     markTapeSeen: @escaping @Sendable (String, String) async throws -> Void = { _, _ in },
+    photosAccess: PhotoLibraryAccess = .granted,
     download: (@Sendable (URL, String) async throws -> URL)? = nil,
-    reports: LockIsolated<[String?]> = LockIsolated([])
+    saveVideo: @escaping @Sendable (URL) async throws -> Void = { _ in },
+    reports: LockIsolated<[String?]> = LockIsolated([]),
+    toasts: LockIsolated<[PlayolaToast]> = LockIsolated([]),
+    tracked: LockIsolated<[AnalyticsEvent]> = LockIsolated([])
   ) -> TapePageModel {
     withDependencies {
       $0.stationPlayer = StationPlayerMock.mockStoppedPlayer()
@@ -297,13 +469,13 @@ struct TapePageTests {
       }
       $0.tapeVideoDownloader.download =
         download ?? { [downloadedFile] _, _ in downloadedFile }
+      $0.photoLibrary.requestAddAccess = { photosAccess }
+      $0.photoLibrary.saveVideo = saveVideo
+      $0.toast.show = { toast in toasts.withValue { $0.append(toast) } }
+      $0.analytics.track = { event in tracked.withValue { $0.append(event) } }
     } operation: {
       TapePageModel(tape: tape, player: RecordingPlayer(events: LockIsolated([])))
     }
-  }
-
-  private func waitUntilPreparing(_ model: TapePageModel) async {
-    while !model.isPreparingShare { await Task.yield() }
   }
 }
 

@@ -93,6 +93,27 @@ struct AnalyticsClientTests {
     #expect(event.properties["error"] as? String == "boom")
   }
 
+  // MARK: - On-Air Tape events
+
+  @Test
+  func testTapeEventNamesAndProperties() {
+    let message = "com.apple.UIKit.activity.Message"
+    let events: [AnalyticsEvent] = [
+      .tapeViewed(tapeId: "tape-1", stationId: "station-1"),
+      .tapeLinkShareTapped(tapeId: "tape-1", stationId: "station-1"),
+      .tapeLinkShared(tapeId: "tape-1", stationId: "station-1", destination: message),
+      .tapeVideoSaved(tapeId: "tape-1", stationId: "station-1"),
+    ]
+    let ids = ["tape_id": "tape-1", "station_id": "station-1"]
+
+    expectNoDifference(
+      events.map(\.name),
+      ["Tape Viewed", "Tape Link Share Tapped", "Tape Link Shared", "Tape Video Saved"])
+    expectNoDifference(
+      events.map { $0.properties.compactMapValues { $0 as? String } },
+      [ids, ids, ids.merging(["destination": message]) { $1 }, ids])
+  }
+
   // MARK: - PostHog person properties
 
   @Test

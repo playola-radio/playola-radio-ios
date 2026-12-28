@@ -10,11 +10,14 @@ import SwiftUI
 final class TapePageModel: ViewModel {
 
   // MARK: - Dependencies
+  @ObservationIgnored @Dependency(\.analytics) private var analytics
   @ObservationIgnored @Dependency(\.api) private var api
   @ObservationIgnored @Dependency(\.audioSessionCoordinator) private var audioSessionCoordinator
   @ObservationIgnored @Dependency(\.errorReporting) private var errorReporting
+  @ObservationIgnored @Dependency(\.photoLibrary) private var photoLibrary
   @ObservationIgnored @Dependency(\.stationPlayer) private var stationPlayer
   @ObservationIgnored @Dependency(\.tapeVideoDownloader) private var tapeVideoDownloader
+  @ObservationIgnored @Dependency(\.toast) private var toast
 
   // MARK: - Shared State
   @ObservationIgnored @Shared(.auth) private var auth
@@ -29,60 +32,71 @@ final class TapePageModel: ViewModel {
     super.init()
   }
 
-  deinit {
-    downloadTask?.cancel()
-  }
-
   // MARK: - Properties
   let tape: Tape
   @ObservationIgnored let player: AVPlayer
-  private(set) var isPreparingShare = false
+  private(set) var isSavingVideo = false
   var presentedAlert: PlayolaAlert?
-  @ObservationIgnored private var downloadTask: Task<URL, Error>?
   @ObservationIgnored private var isVisible = false
   @ObservationIgnored private var hasMarkedSeen = false
 
   // MARK: - User Actions
   func viewAppeared() async {
     isVisible = true
+    await analytics.track(.tapeViewed(tapeId: tape.id, stationId: tape.stationId))
     stationPlayer.stop()
     try? await audioSessionCoordinator.configureForPlayback()
     guard isVisible, !Task.isCancelled else { return }
     player.play()
-    startDownloadIfNeeded()
     await markSeenIfNeeded()
   }
 
   func viewDisappeared() {
     player.pause()
     isVisible = false
-    // A share tap waiting on the download keeps this model alive, so `deinit` can't stop it.
-    if !mainContainerNavigationCoordinator.yourLibraryPath.contains(.tapePage(self)) {
-      downloadTask?.cancel()
-    }
   }
 
   func backButtonTapped() {
     mainContainerNavigationCoordinator.pop()
   }
 
-  func shareButtonTapped() async {
-    guard !isPreparingShare else { return }
-    startDownloadIfNeeded()
-    guard let downloadTask else { return }
+  func shareLinkButtonTapped() async {
+    guard mainContainerNavigationCoordinator.presentedSheet == nil else { return }
+    mainContainerNavigationCoordinator.presentedSheet = .share(
+      ShareSheetModel(
+        items: [],
+        links: [tape.shareUrl],
+        onCompleted: { [weak self] activityType, completed in
+          await self?.shareSheetCompleted(activityType: activityType, completed: completed)
+        }))
+    await analytics.track(.tapeLinkShareTapped(tapeId: tape.id, stationId: tape.stationId))
+  }
 
-    isPreparingShare = true
-    defer { isPreparingShare = false }
+  func shareSheetCompleted(activityType: String?, completed: Bool) async {
+    guard completed else { return }
+    await analytics.track(
+      .tapeLinkShared(
+        tapeId: tape.id, stationId: tape.stationId, destination: activityType ?? "unknown"))
+  }
+
+  func saveVideoButtonTapped() async {
+    guard !isSavingVideo, let videoUrl = tape.videoUrl else { return }
+    isSavingVideo = true
+    defer { isSavingVideo = false }
+
+    guard await photoLibrary.requestAddAccess() == .granted else {
+      if isVisible { presentedAlert = .photosAccessDenied }
+      return
+    }
     do {
-      let fileURL = try await downloadTask.value
-      guard isVisible else { return }
-      mainContainerNavigationCoordinator.presentedSheet = .share(
-        ShareSheetModel(items: [tape.shareUrl.absoluteString], fileURLs: [fileURL]))
+      let fileURL = try await tapeVideoDownloader.download(videoUrl, tape.id)
+      try await photoLibrary.saveVideo(fileURL)
+      await analytics.track(.tapeVideoSaved(tapeId: tape.id, stationId: tape.stationId))
+      await toast.show(PlayolaToast(message: "Saved to Photos", buttonTitle: "OK"))
     } catch {
-      self.downloadTask = nil
-      guard isVisible, !NetworkErrorClassifier.isCancellation(error) else { return }
-      presentedAlert = .tapeDownloadFailed
-      await errorReporting.reportUnlessExpected(error, tags: ["endpoint": "tapeVideoDownload"])
+      guard !NetworkErrorClassifier.isCancellation(error) else { return }
+      if isVisible { await showSaveFailed() }
+      await errorReporting.reportUnlessExpected(error, tags: ["endpoint": "tapeVideoSave"])
     }
   }
 
@@ -90,22 +104,25 @@ final class TapePageModel: ViewModel {
   var navigationTitle: String { displayText.title }
   var metaText: String { displayText.subtitle }
   var backButtonLabel: String { "Back to Your Tapes" }
-  var shareButtonTitle: String { isPreparingShare ? "Preparing video…" : "Share this tape" }
-  var shareIconOpacity: Double { isPreparingShare ? 0 : 1 }
-  var spinnerOpacity: Double { isPreparingShare ? 1 : 0 }
-  var shareButtonOpacity: Double { isPreparingShare ? 0.6 : 1 }
-  var isShareButtonDisabled: Bool { isPreparingShare }
+  var shareLinkButtonTitle: String { "Share link" }
+  var saveVideoButtonTitle: String { isSavingVideo ? "Saving video…" : "Save video" }
+  var saveIconOpacity: Double { isSavingVideo ? 0 : 1 }
+  var saveSpinnerOpacity: Double { isSavingVideo ? 1 : 0 }
+  var saveButtonOpacity: Double { isSavingVideo ? 0.6 : 1 }
+  var isSaveButtonDisabled: Bool { isSavingVideo }
 
   // MARK: - Private Helpers
   private var displayText: TapeDisplayText {
     tape.displayText(stations: stationLists.flatMap(\.allPlayolaStations))
   }
 
-  private func startDownloadIfNeeded() {
-    guard downloadTask == nil, let videoUrl = tape.videoUrl else { return }
-    let downloader = tapeVideoDownloader
-    let tapeId = tape.id
-    downloadTask = Task { try await downloader.download(videoUrl, tapeId) }
+  /// An alert can't show while a sheet covers this page, so a toast stands in for it.
+  private func showSaveFailed() async {
+    guard mainContainerNavigationCoordinator.presentedSheet == nil else {
+      await toast.show(PlayolaToast(message: "Couldn't save this tape", buttonTitle: "OK"))
+      return
+    }
+    presentedAlert = .tapeSaveFailed
   }
 
   private func markSeenIfNeeded() async {
@@ -120,10 +137,23 @@ final class TapePageModel: ViewModel {
 }
 
 extension PlayolaAlert {
-  static var tapeDownloadFailed: PlayolaAlert {
+  static var tapeSaveFailed: PlayolaAlert {
     PlayolaAlert(
-      title: "Couldn't prepare this tape",
+      title: "Couldn't save this tape",
       message: "Check your connection and try again.",
       dismissButton: .cancel(Text("OK")))
+  }
+
+  static var photosAccessDenied: PlayolaAlert {
+    PlayolaAlert(
+      title: "Allow access to Photos",
+      message: "To save tapes, let Playola add to your photos in Settings.",
+      primaryButtonText: "Cancel",
+      primaryAction: {},
+      secondaryButtonText: "Open Settings",
+      secondaryAction: {
+        guard let settingsUrl = URL(string: UIApplication.openSettingsURLString) else { return }
+        await UIApplication.shared.open(settingsUrl)
+      })
   }
 }

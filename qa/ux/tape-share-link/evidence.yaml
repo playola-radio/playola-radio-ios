@@ -1,0 +1,6 @@
+version: 1
+id: tape-share-link
+classification: functional
+before:
+  policy: not-applicable
+  reason: The two buttons replace the unreleased Share this tape button
