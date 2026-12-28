@@ -432,6 +432,7 @@ struct NotifyListenersSheet: View {
             }
 
             TextEditor(text: $model.notifyMessage)
+              .postHogMask()
               .font(.custom(FontNames.Inter_400_Regular, size: 16))
               .foregroundColor(.white)
               .scrollContentBackground(.hidden)

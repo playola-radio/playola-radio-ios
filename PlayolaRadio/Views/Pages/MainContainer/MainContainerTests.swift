@@ -1858,6 +1858,34 @@ extension MainContainerTests {
   }
 
   @Test
+  func startSessionReplayIfNewAccountStopsRecordingWhenTokenRefreshesForSameUser() async {
+    @Shared(.auth) var auth = Auth(jwtToken: createTestJWT(id: "user-42", firstName: "Before"))
+    let sharedAuth = $auth
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let recordingStarts = LockIsolated(0)
+    let recordingStops = LockIsolated(0)
+
+    let mainContainerModel = withDependencies {
+      $0.date.now = now
+      $0.api.getAccountCreatedAt = { _ in
+        sharedAuth.withLock {
+          $0 = Auth(jwtToken: createTestJWT(id: "user-42", firstName: "After"))
+        }
+        return now.addingTimeInterval(-7 * 24 * 60 * 60)
+      }
+      $0.analytics.startSessionRecording = { recordingStarts.withValue { $0 += 1 } }
+      $0.analytics.stopSessionRecording = { recordingStops.withValue { $0 += 1 } }
+    } operation: {
+      MainContainerModel()
+    }
+
+    await mainContainerModel.startSessionReplayIfNewAccount()
+
+    expectNoDifference(recordingStarts.value, 0)
+    expectNoDifference(recordingStops.value, 1)
+  }
+
+  @Test
   func fetchBroadcasterStatusSetsIsBroadcasterUserProperty() async {
     @Shared(.auth) var auth = Auth(jwt: "test-jwt")
     let isBroadcasterValues = LockIsolated<[Bool?]>([])

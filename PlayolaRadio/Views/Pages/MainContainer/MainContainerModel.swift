@@ -270,10 +270,11 @@ class MainContainerModel: ViewModel {
   /// started. An older account stops the recording that sign-in started.
   func startSessionReplayIfNewAccount() async {
     guard let jwt = auth.jwt else { return }
+    let identity = auth.identity
     do {
       let createdAt = try await api.getAccountCreatedAt(jwt)
       let sessionReplayWindow: TimeInterval = 7 * 24 * 60 * 60
-      guard auth.jwt == jwt else { return }
+      guard auth.identity.isSameAccount(as: identity) else { return }
       guard now.timeIntervalSince(createdAt) < sessionReplayWindow else {
         await analytics.stopSessionRecording()
         return
@@ -281,7 +282,7 @@ class MainContainerModel: ViewModel {
       await analytics.startSessionRecording()
     } catch {
       // Without the account's age, don't keep the recording sign-in started.
-      if auth.jwt == jwt { await analytics.stopSessionRecording() }
+      if auth.identity.isSameAccount(as: identity) { await analytics.stopSessionRecording() }
       guard !Task.isCancelled, !NetworkErrorClassifier.isNetworkError(error) else { return }
       var tags = NetworkErrorClassifier.errorTags(for: error)
       tags["endpoint"] = "getAccountCreatedAt"
