@@ -104,6 +104,12 @@ enum AnalyticsEvent: Equatable {
   case supportMessageSent(source: String)
   case stationNotificationsSubscribed(stationId: String, source: String)
   case stationNotificationsUnsubscribed(stationId: String, source: String)
+
+  // MARK: On-Air Tapes
+  case tapeViewed(tapeId: String, stationId: String)
+  case tapeLinkShareTapped(tapeId: String, stationId: String)
+  case tapeLinkShared(tapeId: String, stationId: String, destination: String)
+  case tapeVideoSaved(tapeId: String, stationId: String)
 }
 
 // MARK: - Event Properties
@@ -167,6 +173,10 @@ extension AnalyticsEvent {
     case .supportMessageSent: return "Support Message Sent"
     case .stationNotificationsSubscribed: return "Station Notifications Subscribed"
     case .stationNotificationsUnsubscribed: return "Station Notifications Unsubscribed"
+    case .tapeViewed: return "Tape Viewed"
+    case .tapeLinkShareTapped: return "Tape Link Share Tapped"
+    case .tapeLinkShared: return "Tape Link Shared"
+    case .tapeVideoSaved: return "Tape Video Saved"
     }
   }
 
@@ -414,6 +424,14 @@ extension AnalyticsEvent {
     case .stationNotificationsSubscribed(let stationId, let source),
       .stationNotificationsUnsubscribed(let stationId, let source):
       return ["station_id": stationId, "source": source]
+
+    case .tapeViewed(let tapeId, let stationId),
+      .tapeLinkShareTapped(let tapeId, let stationId),
+      .tapeVideoSaved(let tapeId, let stationId):
+      return ["tape_id": tapeId, "station_id": stationId]
+
+    case .tapeLinkShared(let tapeId, let stationId, let destination):
+      return ["tape_id": tapeId, "station_id": stationId, "destination": destination]
     }
   }
 }
