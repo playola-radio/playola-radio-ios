@@ -160,6 +160,21 @@ struct TapePageTests {
   }
 
   @Test
+  func testShareLinkButtonTappedIgnoresTapsWhileTheShareSheetIsPresented() async {
+    @Shared(.mainContainerNavigationCoordinator) var coordinator =
+      MainContainerNavigationCoordinator()
+    let tape = Tape.mockWith()
+    let tracked = LockIsolated<[AnalyticsEvent]>([])
+    let model = makeModel(tape: tape, tracked: tracked)
+
+    await model.shareLinkButtonTapped()
+    await model.shareLinkButtonTapped()
+
+    expectNoDifference(
+      tracked.value, [.tapeLinkShareTapped(tapeId: tape.id, stationId: tape.stationId)])
+  }
+
+  @Test
   func testCompletedShareTracksTapeLinkSharedWithItsDestination() async throws {
     @Shared(.mainContainerNavigationCoordinator) var coordinator =
       MainContainerNavigationCoordinator()

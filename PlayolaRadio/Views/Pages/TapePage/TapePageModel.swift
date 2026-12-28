@@ -61,7 +61,7 @@ final class TapePageModel: ViewModel {
   }
 
   func shareLinkButtonTapped() async {
-    await analytics.track(.tapeLinkShareTapped(tapeId: tape.id, stationId: tape.stationId))
+    guard mainContainerNavigationCoordinator.presentedSheet == nil else { return }
     mainContainerNavigationCoordinator.presentedSheet = .share(
       ShareSheetModel(
         items: [],
@@ -69,6 +69,7 @@ final class TapePageModel: ViewModel {
         onCompleted: { [weak self] activityType, completed in
           await self?.shareSheetCompleted(activityType: activityType, completed: completed)
         }))
+    await analytics.track(.tapeLinkShareTapped(tapeId: tape.id, stationId: tape.stationId))
   }
 
   func shareSheetCompleted(activityType: String?, completed: Bool) async {
