@@ -290,7 +290,7 @@ handoff (`../playola/docs/on-air-tapes/design/`) proposed.
 
 Replaces the tape screen's single "Share this tape" (video file + link together) with "Share link"
 (link only) and "Save video" (MP4 to Photos). Zone sits below the Tapes in Library zone (x≈-60,
-y≈31340). Design folder: `factory/ready/006-tape-share-link-save-video/`. Supersedes the 005 tape
+y≈31340). Design folder: `factory/done/006-tape-share-link-save-video/`. Supersedes the 005 tape
 screen frames `pMUES`, `qYJni` and `r9hDo`.
 
 | Frame | Node ID | Status | Notes |
