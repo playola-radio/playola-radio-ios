@@ -236,23 +236,60 @@ struct TapePageTests {
 
   @Test
   func testSaveVideoRemovesTheDownloadedFileAfterSaving() async {
-    let removed = LockIsolated<[URL]>([])
-    let model = makeModel(removed: removed)
+    let events = LockIsolated<[String]>([])
+    let model = makeModel(
+      saveVideo: { url in events.withValue { $0.append("save:\(url.path)") } },
+      remove: { url in events.withValue { $0.append("remove:\(url.path)") } })
 
     await model.saveVideoButtonTapped()
 
-    expectNoDifference(removed.value, [downloadedFile])
+    expectNoDifference(
+      events.value, ["save:\(downloadedFile.path)", "remove:\(downloadedFile.path)"])
   }
 
   @Test
   func testSaveVideoRemovesTheDownloadedFileWhenSavingFails() async {
-    let removed = LockIsolated<[URL]>([])
+    let events = LockIsolated<[String]>([])
     let model = makeModel(
-      saveVideo: { _ in throw CocoaError(.fileReadCorruptFile) }, removed: removed)
+      saveVideo: { url in
+        events.withValue { $0.append("save:\(url.path)") }
+        throw CocoaError(.fileReadCorruptFile)
+      },
+      remove: { url in events.withValue { $0.append("remove:\(url.path)") } })
 
     await model.saveVideoButtonTapped()
 
-    expectNoDifference(removed.value, [downloadedFile])
+    expectNoDifference(
+      events.value, ["save:\(downloadedFile.path)", "remove:\(downloadedFile.path)"])
+  }
+
+  @Test
+  func testSaveVideoReportsCleanupFailureWithoutFailingTheSave() async {
+    let reports = LockIsolated<[String?]>([])
+    let toasts = LockIsolated<[PlayolaToast]>([])
+    let model = makeModel(
+      remove: { _ in throw CocoaError(.fileWriteNoPermission) },
+      reports: reports,
+      toasts: toasts)
+
+    await model.viewAppeared()
+    await model.saveVideoButtonTapped()
+
+    expectNoDifference(reports.value, ["tapeVideoCleanup"])
+    expectNoDifference(toasts.value.map(\.message), ["Saved to Photos"])
+    #expect(model.presentedAlert == nil)
+  }
+
+  @Test
+  func testSaveVideoIgnoresMissingFileDuringCleanup() async {
+    let reports = LockIsolated<[String?]>([])
+    let model = makeModel(
+      remove: { _ in throw CocoaError(.fileNoSuchFile) },
+      reports: reports)
+
+    await model.saveVideoButtonTapped()
+
+    expectNoDifference(reports.value, [])
   }
 
   @Test
@@ -478,7 +515,7 @@ struct TapePageTests {
     photosAccess: PhotoLibraryAccess = .granted,
     download: (@Sendable (URL, String) async throws -> URL)? = nil,
     saveVideo: @escaping @Sendable (URL) async throws -> Void = { _ in },
-    removed: LockIsolated<[URL]> = LockIsolated([]),
+    remove: @escaping @Sendable (URL) throws -> Void = { _ in },
     reports: LockIsolated<[String?]> = LockIsolated([]),
     toasts: LockIsolated<[PlayolaToast]> = LockIsolated([]),
     tracked: LockIsolated<[AnalyticsEvent]> = LockIsolated([])
@@ -491,7 +528,7 @@ struct TapePageTests {
       }
       $0.tapeVideoDownloader.download =
         download ?? { [downloadedFile] _, _ in downloadedFile }
-      $0.tapeVideoDownloader.remove = { url in removed.withValue { $0.append(url) } }
+      $0.tapeVideoDownloader.remove = remove
       $0.photoLibrary.requestAddAccess = { photosAccess }
       $0.photoLibrary.saveVideo = saveVideo
       $0.toast.show = { toast in toasts.withValue { $0.append(toast) } }

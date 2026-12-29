@@ -4,9 +4,9 @@ import Foundation
 
 @DependencyClient
 struct TapeVideoDownloader: Sendable {
-  /// Downloads a tape's MP4 to a temporary `<tapeId>.mp4` file and returns that file's URL.
+  /// Downloads a tape's MP4 to a unique temporary file and returns that file's URL.
   var download: @Sendable (_ videoUrl: URL, _ tapeId: String) async throws -> URL
-  var remove: @Sendable (_ fileURL: URL) -> Void
+  var remove: @Sendable (_ fileURL: URL) throws -> Void
 }
 
 extension TapeVideoDownloader: TestDependencyKey {
@@ -29,18 +29,13 @@ extension TapeVideoDownloader: DependencyKey {
           (200..<300).contains(httpResponse.statusCode)
         else { throw URLError(.badServerResponse) }
 
-        let fileManager = FileManager.default
-        let destination = fileManager.temporaryDirectory
-          .appendingPathComponent("\(tapeId).mp4")
-        if fileManager.fileExists(atPath: destination.path) {
-          _ = try fileManager.replaceItemAt(destination, withItemAt: downloadedFile)
-        } else {
-          try fileManager.moveItem(at: downloadedFile, to: destination)
-        }
+        let destination = FileManager.default.temporaryDirectory
+          .appendingPathComponent("\(tapeId)-\(UUID().uuidString).mp4")
+        try FileManager.default.moveItem(at: downloadedFile, to: destination)
         return destination
       },
       remove: { fileURL in
-        try? FileManager.default.removeItem(at: fileURL)
+        try FileManager.default.removeItem(at: fileURL)
       }
     )
   }
