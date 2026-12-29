@@ -88,12 +88,18 @@ final class TapePageModel: ViewModel {
       if isVisible { presentedAlert = .photosAccessDenied }
       return
     }
+    var downloadedFileURL: URL?
     do {
       let fileURL = try await tapeVideoDownloader.download(videoUrl, tape.id)
+      downloadedFileURL = fileURL
       try await photoLibrary.saveVideo(fileURL)
+      await removeDownloadedVideo(fileURL)
       await analytics.track(.tapeVideoSaved(tapeId: tape.id, stationId: tape.stationId))
       await toast.show(PlayolaToast(message: "Saved to Photos", buttonTitle: "OK"))
     } catch {
+      if let downloadedFileURL {
+        await removeDownloadedVideo(downloadedFileURL)
+      }
       guard !NetworkErrorClassifier.isCancellation(error) else { return }
       if isVisible { await showSaveFailed() }
       await errorReporting.reportUnlessExpected(error, tags: ["endpoint": "tapeVideoSave"])
@@ -123,6 +129,16 @@ final class TapePageModel: ViewModel {
       return
     }
     presentedAlert = .tapeSaveFailed
+  }
+
+  private func removeDownloadedVideo(_ fileURL: URL) async {
+    do {
+      try tapeVideoDownloader.remove(fileURL)
+    } catch let error as CocoaError where error.code == .fileNoSuchFile {
+      return
+    } catch {
+      await errorReporting.reportUnlessExpected(error, tags: ["endpoint": "tapeVideoCleanup"])
+    }
   }
 
   private func markSeenIfNeeded() async {
