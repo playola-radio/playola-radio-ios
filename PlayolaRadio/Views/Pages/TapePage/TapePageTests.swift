@@ -235,6 +235,27 @@ struct TapePageTests {
   }
 
   @Test
+  func testSaveVideoRemovesTheDownloadedFileAfterSaving() async {
+    let removed = LockIsolated<[URL]>([])
+    let model = makeModel(removed: removed)
+
+    await model.saveVideoButtonTapped()
+
+    expectNoDifference(removed.value, [downloadedFile])
+  }
+
+  @Test
+  func testSaveVideoRemovesTheDownloadedFileWhenSavingFails() async {
+    let removed = LockIsolated<[URL]>([])
+    let model = makeModel(
+      saveVideo: { _ in throw CocoaError(.fileReadCorruptFile) }, removed: removed)
+
+    await model.saveVideoButtonTapped()
+
+    expectNoDifference(removed.value, [downloadedFile])
+  }
+
+  @Test
   func testSaveVideoShowsSavingStateAndIgnoresTapsWhileSaving() async {
     let gate = AsyncGate()
     let downloads = LockIsolated(0)
@@ -457,6 +478,7 @@ struct TapePageTests {
     photosAccess: PhotoLibraryAccess = .granted,
     download: (@Sendable (URL, String) async throws -> URL)? = nil,
     saveVideo: @escaping @Sendable (URL) async throws -> Void = { _ in },
+    removed: LockIsolated<[URL]> = LockIsolated([]),
     reports: LockIsolated<[String?]> = LockIsolated([]),
     toasts: LockIsolated<[PlayolaToast]> = LockIsolated([]),
     tracked: LockIsolated<[AnalyticsEvent]> = LockIsolated([])
@@ -469,6 +491,7 @@ struct TapePageTests {
       }
       $0.tapeVideoDownloader.download =
         download ?? { [downloadedFile] _, _ in downloadedFile }
+      $0.tapeVideoDownloader.remove = { url in removed.withValue { $0.append(url) } }
       $0.photoLibrary.requestAddAccess = { photosAccess }
       $0.photoLibrary.saveVideo = saveVideo
       $0.toast.show = { toast in toasts.withValue { $0.append(toast) } }

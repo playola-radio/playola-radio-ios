@@ -90,6 +90,7 @@ final class TapePageModel: ViewModel {
     }
     do {
       let fileURL = try await tapeVideoDownloader.download(videoUrl, tape.id)
+      defer { tapeVideoDownloader.remove(fileURL) }
       try await photoLibrary.saveVideo(fileURL)
       await analytics.track(.tapeVideoSaved(tapeId: tape.id, stationId: tape.stationId))
       await toast.show(PlayolaToast(message: "Saved to Photos", buttonTitle: "OK"))
