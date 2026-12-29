@@ -6,6 +6,7 @@
 //
 
 import IdentifiedCollections
+import PostHog
 import SwiftUI
 
 struct StationListPage: View {
@@ -130,6 +131,7 @@ struct StationListPage: View {
         .foregroundColor(.playolaGray)
 
       TextField(model.searchBarPlaceholder, text: $model.searchText)
+        .postHogMask()
         .font(.custom(FontNames.Inter_400_Regular, size: 16))
         .foregroundColor(.white)
         .autocorrectionDisabled()

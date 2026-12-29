@@ -37,6 +37,7 @@ struct AMALiveContentView: View {
       Text(model.waitingTitle)
         .font(.custom(FontNames.Inter_600_SemiBold, size: 18))
       Text(model.waitingSubtitle)
+        .postHogMask(model.nowPlayingTitleMayNameAListener)
         .font(.custom(FontNames.Inter_400_Regular, size: 12))
         .foregroundStyle(Color.playolaTextSecondary)
     }
@@ -55,6 +56,7 @@ struct AMALiveContentView: View {
           iconOpacity: 0, radius: 0)
         VStack(alignment: .leading, spacing: 2) {
           Text(model.nowPlayingTitle)
+            .postHogMask(model.nowPlayingTitleMayNameAListener)
             .font(.custom(FontNames.Inter_600_SemiBold, size: 14))
             .lineLimit(1)
           Text(model.nowPlayingArtist)

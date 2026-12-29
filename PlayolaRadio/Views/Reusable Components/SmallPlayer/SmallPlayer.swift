@@ -8,6 +8,7 @@
 import Dependencies
 import Foundation
 import PlayolaPlayer
+import PostHog
 import SDWebImageSwiftUI
 import Sharing
 import SwiftUI
@@ -53,6 +54,10 @@ struct SmallPlayer: View {
   // Computed properties from nowPlaying data
   var mainTitle: String {
     nowPlaying?.currentStation?.name ?? ""
+  }
+
+  var secondaryTitleMayNameAListener: Bool {
+    nowPlaying?.playolaSpinPlaying?.titleMayNameAListener ?? false
   }
 
   var secondaryTitle: String {
@@ -143,6 +148,7 @@ struct SmallPlayer: View {
             .foregroundStyle(titleStyle)
             .lineLimit(isGlassAccessory ? 1 : nil)
           Text(secondaryTitle)
+            .postHogMask(secondaryTitleMayNameAListener)
             .font(.custom(FontNames.Inter_400_Regular, size: isGlassAccessory ? 11 : 14))
             .foregroundStyle(subtitleStyle)
             .lineLimit(isGlassAccessory ? 2 : nil)

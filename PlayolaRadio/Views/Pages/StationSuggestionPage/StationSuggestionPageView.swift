@@ -3,6 +3,7 @@
 //  PlayolaRadio
 //
 
+import PostHog
 import SwiftUI
 
 struct StationSuggestionPageView: View {
@@ -65,6 +66,7 @@ struct StationSuggestionPageView: View {
           .font(.system(size: 16))
 
         TextField(model.searchPlaceholder, text: $model.searchText)
+          .postHogMask()
           .font(.custom(FontNames.Inter_400_Regular, size: 16))
           .foregroundColor(.textPrimary)
           .focused($isSearchFocused)

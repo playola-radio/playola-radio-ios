@@ -229,8 +229,9 @@ class AuthService: @unchecked Sendable {
     if auth.isLoggedIn {
       await analytics.track(.signedOut)
     }
-    $auth.withLock { $0 = Auth() }
+    // Before clearing auth, so the sign-in page's new recording can't be stopped by this reset.
     await analytics.reset()
+    $auth.withLock { $0 = Auth() }
     $lastPlayedStation.withLock { $0 = nil }
     $registeredDeviceId.withLock { $0 = nil }
     $userLikes.withLock { $0 = [:] }

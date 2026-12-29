@@ -33,7 +33,7 @@ struct AuthServiceTests {
   }
 
   @Test
-  func signOutClearsAuthBeforeResettingAnalytics() async {
+  func signOutResetsAnalyticsBeforeClearingAuth() async {
     @Shared(.auth) var auth = Auth(jwt: "test-jwt")
     let authLoggedInAtReset = LockIsolated<Bool?>(nil)
     let player = StationPlayer(
@@ -52,7 +52,7 @@ struct AuthServiceTests {
       await AuthService.shared.signOut()
     }
 
-    expectNoDifference(authLoggedInAtReset.value, false)
+    expectNoDifference(authLoggedInAtReset.value, true)
   }
 
   @Test

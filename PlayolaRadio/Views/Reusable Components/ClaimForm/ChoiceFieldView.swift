@@ -3,6 +3,7 @@
 //  PlayolaRadio
 //
 
+import PostHog
 import SwiftUI
 
 struct ChoiceFieldView: View {
@@ -29,6 +30,8 @@ struct ChoiceFieldView: View {
         pickerRow
       }
     }
+    // The chosen answer is the winner's own information.
+    .postHogMask()
   }
 
   private func chip(_ option: String) -> some View {

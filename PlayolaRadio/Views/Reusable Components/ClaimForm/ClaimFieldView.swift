@@ -3,6 +3,7 @@
 //  PlayolaRadio
 //
 
+import PostHog
 import SwiftUI
 
 struct ClaimFieldLabel: View {
@@ -35,6 +36,7 @@ struct ClaimTextInput: View {
     .textContentType(contentType)
     .keyboardType(keyboardType)
     .textInputAutocapitalization(capitalization)
+    .postHogMask()
     .padding(.vertical, multiLine ? 14 : 0)
     .padding(.horizontal, 16)
     .frame(minHeight: 48)
