@@ -6,6 +6,12 @@ Don't edit this file in a pull request; add a file to changelog.d/ (see changelo
 
 <!-- Don't add notes here. Each pull request adds a file to changelog.d/ (see changelog.d/README.md); scripts/release.sh collects them into a version section. -->
 
+## [7.11.0] - 2026-12-28
+
+### Changes
+
+- When an artist answers your question on air, watch the video in Your Library → Your Tapes, share its link, or save it to Photos to post anywhere.
+
 ## [7.10.0] - 2026-12-23
 
 ### Changes

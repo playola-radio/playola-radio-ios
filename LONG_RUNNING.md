@@ -19,7 +19,7 @@ not ✅ done until its soak clears.
 > Entries marked `⟨owner: …⟩` are placeholders the task owner should fill in —
 > I scaffolded them from open PRs/branches but don't know the internal plan.
 
-_Last updated: 2026-12-27 (design 006 share a tape's link or save its video)_
+_Last updated: 2026-12-28 (7.11.0 release; Tapes ships hidden)_
 
 ---
 
@@ -40,7 +40,7 @@ we need to tackle?" (or run the `whats-due` skill) to see what's due.
 | Recorded shows (curator scheduling) | 🔵 in progress | B1 (playola #1141) and B2 (#1142) merged on playola `develop`; S1–S5 merged into `feature/recorded-shows`; S6 Series list and the S7 Series page (with Edit Series) in 002 PR 1; S7 Add a show in 002 PR 2; `feature/recorded-shows` merged into `develop`; B1 + B2 live in production (server v4.42.0, 2026-11-17); **shipping in 7.9.0** | none; **release gate cleared** (B1 + B2 on server `main` since v4.42.0) | — | `design/features/recorded-shows/` · see section below |
 | Song intro uploads (trim + upload to Playola) | 🔵 in progress | PR 1 (#545) and PR 2 (#546) merged to `develop`. Reachable from the "Intros" button on Station → Music song rows (004). Server `songIntroCounts` + per-song intros list are still not shipped (badges read "1", the intros sheet shows its load error) | none (standard release) | 2026-12-31 | `factory/done/003-song-intro-uploads/` · `factory/done/004-song-intros-from-music/` · see section below |
 | Apple Ads install attribution | 🔵 in progress | iOS sends the AdServices token after Apple/Google sign-in and on launch (once per user, retried each launch until the server accepts it); merged to `develop` (#548); privacy manifest lists Advertising Data (#549) | none (standard release); **release gate (don't cut an App Store release with this until all clear):** `POST /v1/users/me/apple-ads-attribution` is live in **production** (server `main`, 2026-12-23) ✅; the app accepts its empty 202 reply once #557 merges (before that, it reads as a failure, retried and error-reported every launch); App Store Connect privacy answers updated to add Usage Data → Advertising Data (linked, not tracking, Analytics) | 2026-12-31 | `PlayolaRadio/Core/AppleAdsAttribution/` |
-| On-Air Tapes in Your Library | 🔵 in progress | iOS screens merged (005, #563). Share split into link + Save video, with tape analytics (006). | none (standard release); **release gate (don't cut an App Store release with this until both clear):** production has at least one `completed` tape; production `GET /v1/tapes` returns `shareUrl` | 2027-01-15 | `factory/done/005-tapes-in-library/` · `factory/done/006-tape-share-link-save-video/` · playola `f8e7ebe2` · see section below |
+| On-Air Tapes in Your Library | 🔵 in progress | **Shipping in 7.11.0, hidden** (005 #563, 006 #566). The row shows only for a user with a `completed` tape; production has none yet (all 18 failed on the server's missing `lambda:InvokeFunction` permission), so nobody sees it until server rendering is fixed | none (standard release); release gate overridden for 7.11.0 (Brian, 2026-12-28) because the row stays hidden. Still open: production has at least one `completed` tape. Cleared: production `GET /v1/tapes` returns `shareUrl` (playola `f8e7ebe2` on `main`) | 2027-01-15 | `factory/done/005-tapes-in-library/` · `factory/done/006-tape-share-link-save-video/` · playola `f8e7ebe2` · see section below |
 | Listener song history | ✅ done | Shipping in 7.8.0; design PR #472 and iOS implementation PR #473 merged to develop | none (standard release) | — | PR #472 · PR #473 · `design/features/listen-history/` |
 | Siri "Play on Playola" (App Intents media schema) | 🟢 planning | Approach B decided (2026-06-14); not started | n/a | 2026-10-01 | — |
 | View/Model pattern cleanup | 🔵 in progress (opportunistic) | ongoing, fix-on-touch | none | — | `TODO_VIEW_MODEL_VIOLATIONS.md` |
@@ -250,11 +250,12 @@ and share it, from Your Library → Your Tapes.
 analytics (006). The row stays hidden for anyone without a completed tape, so merging is safe before
 the server side is live.
 
-**Release gate:** don't cut an App Store release with this until both are true:
+**Release gate:** overridden for 7.11.0 (Brian, 2026-12-28). The app ships with the row hidden:
 
-- Production has at least one `completed` tape. Until then, no listener can see the feature.
-- Production `GET /v1/tapes` returns `shareUrl`. The app requires it: without it the list fails to
-  load and the row stays hidden, even for a listener with completed tapes.
+- Open: production has at least one `completed` tape. All 18 production tapes failed (last on
+  2026-11-05) because the server's IAM user lacks `lambda:InvokeFunction` on the tape renderer.
+  Until a tape completes, no listener can see the feature.
+- Cleared: production `GET /v1/tapes` returns `shareUrl` (playola `f8e7ebe2` is on `main`).
 
 **Next check:** 2027-01-15.
 
