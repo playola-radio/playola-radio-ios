@@ -31,8 +31,11 @@ struct AnalyticsClient: Sendable {
   var setUserProperties:
     @Sendable (_ properties: [String: any MixpanelType & Sendable]) async -> Void
 
-  /// Start recording a PostHog session replay; it keeps recording until `reset`
+  /// Start recording a PostHog session replay; it keeps recording until stopped or `reset`
   var startSessionRecording: @Sendable () async -> Void
+
+  /// Stop recording the PostHog session replay
+  var stopSessionRecording: @Sendable () async -> Void
 
   // MARK: Session Management
 
@@ -92,6 +95,33 @@ private enum MixpanelHolder {
     created.useIPAddressForGeoLocation = false
     instance = created
     return created
+  }
+}
+
+// MARK: - PostHog Session Recording
+
+/// PostHog ignores a start request made before it has loaded the project's replay settings, which
+/// happens on first launch and right after `reset`. A wanted recording is started again once they load.
+@MainActor
+private enum SessionRecordingRequest {
+  static var isWanted = false
+  static var flagsSubscription: PostHogFeatureFlagsSubscription?
+
+  static func start() {
+    isWanted = true
+    if flagsSubscription == nil {
+      flagsSubscription = PostHogSDK.shared.onFeatureFlags { _ in
+        MainActor.assumeIsolated {
+          if isWanted { PostHogSDK.shared.startSessionRecording() }
+        }
+      }
+    }
+    PostHogSDK.shared.startSessionRecording()
+  }
+
+  static func stop() {
+    isWanted = false
+    PostHogSDK.shared.stopSessionRecording()
   }
 }
 
@@ -156,7 +186,7 @@ extension AnalyticsClient: DependencyKey {
       reset: {
         await MainActor.run {
           MixpanelHolder.shared().reset()
-          PostHogSDK.shared.stopSessionRecording()
+          SessionRecordingRequest.stop()
           PostHogSDK.shared.reset()
         }
       },
@@ -169,11 +199,10 @@ extension AnalyticsClient: DependencyKey {
         }
       },
       startSessionRecording: {
-        await MainActor.run {
-          @Shared(.auth) var auth: Auth
-          guard auth.isLoggedIn else { return }
-          PostHogSDK.shared.startSessionRecording()
-        }
+        await MainActor.run { SessionRecordingRequest.start() }
+      },
+      stopSessionRecording: {
+        await MainActor.run { SessionRecordingRequest.stop() }
       },
       startListeningSession: { station in
         await MainActor.run {
@@ -266,6 +295,7 @@ extension AnalyticsClient {
     reset: {},
     setUserProperties: { _ in },
     startSessionRecording: {},
+    stopSessionRecording: {},
     startListeningSession: { _ in },
     endListeningSession: { _, _ in },
     pauseListeningSession: {},

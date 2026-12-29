@@ -20,6 +20,20 @@ import Testing
 @MainActor
 struct SignInPageTests {
   @Test
+  func viewAppearedStartsSessionRecording() async {
+    let recordingStarts = LockIsolated(0)
+    let model = withDependencies {
+      $0.analytics.startSessionRecording = { recordingStarts.withValue { $0 += 1 } }
+    } operation: {
+      SignInPageModel()
+    }
+
+    await model.viewAppeared()
+
+    expectNoDifference(recordingStarts.value, 1)
+  }
+
+  @Test
   func testSignInWithAppleCorrectlyAddsScopeToTheAppleSignInRequest() async {
     let request = ASAuthorizationAppleIDRequest(coder: NSCoder())!
     let model = SignInPageModel()

@@ -49,6 +49,11 @@ class SignInPageModel: ViewModel {
 
   // MARK: - User Actions
 
+  /// Sign-in is always recorded, to learn where new listeners drop off.
+  func viewAppeared() async {
+    await analytics.startSessionRecording()
+  }
+
   func signInWithAppleButtonTapped(request: ASAuthorizationAppleIDRequest) {
     request.requestedScopes = [.email, .fullName]
     Task { await analytics.track(.signInStarted(method: .apple)) }

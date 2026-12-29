@@ -85,6 +85,7 @@ struct ChatView: View {
 
       HStack(spacing: 12) {
         TextField(model.messageFieldPlaceholder, text: $model.newMessage, axis: .vertical)
+          .postHogMask()
           .font(.custom(FontNames.Inter_400_Regular, size: 16))
           .foregroundColor(.white)
           .padding(.horizontal, 16)

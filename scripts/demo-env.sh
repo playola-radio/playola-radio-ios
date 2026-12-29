@@ -11,7 +11,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PLAYOLA_SERVER_DIR="${PLAYOLA_SERVER_DIR:-$HOME/playola/playola}"
+export PLAYOLA_SERVER_DIR="${PLAYOLA_SERVER_DIR:-$HOME/playola/playola}"
 # The server repo owns the demo backend's ports; read its API port so the two never drift apart.
 DEMO_API_PORT="$(sed -n 's/^SERVER_PORT=//p' "$PLAYOLA_SERVER_DIR/docker/demo/compose.env" 2>/dev/null || true)"
 DEMO_API_URL="http://localhost:${DEMO_API_PORT:-10070}"
@@ -159,6 +159,8 @@ up() {
   ensure_backend
   local token udid
   token="$(dev_login_token)"
+  # Also checks that the server's tape routes answer, so a demo never starts without them.
+  "$ROOT/scripts/demo-tape.sh" || fail "could not add the demo tape"
   ensure_secrets
   udid="$(ensure_simulator)"
   echo "Building PlayolaRadio-Local against $DEMO_API_URL"

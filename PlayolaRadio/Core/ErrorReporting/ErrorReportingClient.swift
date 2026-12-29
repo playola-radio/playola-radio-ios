@@ -50,6 +50,17 @@ extension DependencyValues {
   }
 }
 
+extension ErrorReportingClient {
+  /// Reports `error` with its domain and code tags, except cancellations and connectivity blips.
+  func reportUnlessExpected(_ error: Error, tags: [String: String]) async {
+    guard
+      !Task.isCancelled, !NetworkErrorClassifier.isCancellation(error),
+      !NetworkErrorClassifier.isNetworkError(error)
+    else { return }
+    await reportError(error, NetworkErrorClassifier.errorTags(for: error).merging(tags) { $1 })
+  }
+}
+
 // MARK: - Live Implementation
 
 extension ErrorReportingClient: DependencyKey {
@@ -133,6 +144,10 @@ enum NetworkErrorClassifier {
 
   static func isNetworkError(_ error: Error) -> Bool {
     nsURLErrorCodes(in: error).contains { networkErrorCodes.contains($0) }
+  }
+
+  static func isCancellation(_ error: Error) -> Bool {
+    error is CancellationError || (error as? URLError)?.code == .cancelled
   }
 
   static func isSecureConnectionFailed(_ error: Error) -> Bool {

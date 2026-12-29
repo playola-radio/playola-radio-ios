@@ -66,6 +66,14 @@ struct YourLibraryPageView: View {
           .buttonStyle(.plain)
           .padding(.horizontal, 20)
 
+          TapesEntryRow(
+            isVisible: model.isTapesEntryVisible,
+            title: model.tapesEntryTitle,
+            subtitle: model.tapesEntrySubtitle,
+            posterUrl: model.tapesEntryPosterUrl,
+            onTap: model.yourTapesTapped
+          )
+
           LikedSongsSection(
             title: model.likedSongsSectionTitle,
             songs: model.likedSongs,

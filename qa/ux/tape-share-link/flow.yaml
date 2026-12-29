@@ -1,0 +1,22 @@
+appId: fm.playola.playolaradio.staging
+---
+# Your Library → Your Tapes → the first tape: "Share link" and "Save video" replace "Share this
+# tape", and "Share link" opens the share sheet at once with only the link. "Save video" is not
+# tapped, because it brings up the system Photos prompt.
+- tapOn: "Your Tapes.*"
+- extendedWaitUntil:
+    visible: ".* · .* · .*"
+    timeout: 30000
+- tapOn:
+    text: ".* · .* · .*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Share link"
+    timeout: 30000
+- assertVisible: "Save video"
+- assertNotVisible: "Share this tape"
+- tapOn: "Share link"
+- extendedWaitUntil:
+    visible: "Copy"
+    timeout: 30000
+- assertNotVisible: "Save Video"

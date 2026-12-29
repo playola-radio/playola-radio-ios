@@ -6,16 +6,22 @@
 //
 
 import CasePaths
+import Foundation
 
 struct ShareSheetModel: Hashable, Equatable {
   let items: [String]
+  var links: [URL] = []
+  /// Called once the share sheet closes. Left out of equality because closures can't be compared.
+  var onCompleted:
+    (@MainActor @Sendable (_ activityType: String?, _ completed: Bool) async -> Void)?
 
   static func == (lhs: ShareSheetModel, rhs: ShareSheetModel) -> Bool {
-    lhs.items == rhs.items
+    lhs.items == rhs.items && lhs.links == rhs.links
   }
 
   func hash(into hasher: inout Hasher) {
     hasher.combine(items)
+    hasher.combine(links)
   }
 }
 

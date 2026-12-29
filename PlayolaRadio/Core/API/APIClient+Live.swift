@@ -1437,6 +1437,12 @@ extension APIClient: DependencyKey {
       },
       getStationSchedulingSettings: { jwtToken, stationId in
         try await authenticatedGet(path: "/v1/stations/\(stationId)", token: jwtToken)
+      },
+      getTapes: { jwtToken in
+        try await authenticatedGet(path: "/v1/tapes", token: jwtToken)
+      },
+      markTapeSeen: { jwtToken, tapeId in
+        try await authenticatedPostVoid(path: "/v1/tapes/\(tapeId)/seen", token: jwtToken)
       }
     )
   }()

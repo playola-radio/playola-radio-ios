@@ -7,6 +7,7 @@
 
 import Dependencies
 import PlayolaPlayer
+import PostHog
 import SDWebImageSwiftUI
 import SwiftUI
 
@@ -278,6 +279,7 @@ struct NowPlayingContentView: View {
       // Title & Artist
       VStack(alignment: .leading, spacing: 2) {
         Text(spin.audioBlock.title)
+          .postHogMask(spin.titleMayNameAListener)
           .font(.custom(FontNames.Inter_600_SemiBold, size: 14))
           .foregroundColor(.white)
           .lineLimit(1)
@@ -354,6 +356,7 @@ struct ScheduleRowView: View {
         // Title & Artist
         VStack(alignment: .leading, spacing: 2) {
           Text(spin.audioBlock.title)
+            .postHogMask(spin.titleMayNameAListener)
             .font(.custom(FontNames.Inter_600_SemiBold, size: 14))
             .foregroundColor(.white)
             .lineLimit(1)
@@ -429,6 +432,7 @@ struct NotifyListenersSheet: View {
             }
 
             TextEditor(text: $model.notifyMessage)
+              .postHogMask()
               .font(.custom(FontNames.Inter_400_Regular, size: 16))
               .foregroundColor(.white)
               .scrollContentBackground(.hidden)

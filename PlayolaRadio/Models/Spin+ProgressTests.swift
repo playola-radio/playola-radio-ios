@@ -5,6 +5,7 @@
 //  Created by Brian D Keane on 8/30/26.
 //
 
+import CustomDump
 import Foundation
 import PlayolaPlayer
 import Testing
@@ -49,5 +50,15 @@ struct SpinProgressTests {
   @Test func progressIsZeroForZeroDuration() {
     let spin = spin(endOfMessageMS: 0)
     #expect(spin.progress(at: airtime.addingTimeInterval(60)) == 0)
+  }
+
+  @Test func titleMayNameAListenerIsFalseForSongsAndCommercials() {
+    let types = ["song", "commercial"]
+    let results = types.map { Spin.mockWith(audioBlock: .mockWith(type: $0)).titleMayNameAListener }
+    expectNoDifference(results, [false, false])
+  }
+
+  @Test func titleMayNameAListenerIsTrueForVoiceTracks() {
+    #expect(Spin.mockWith(audioBlock: .mockWith(type: "voiceTrack")).titleMayNameAListener)
   }
 }

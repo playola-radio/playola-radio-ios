@@ -271,6 +271,36 @@ Layout C2 chosen 2026-12-17; the other explorations are kept on the canvas as Dr
 | D · Circle + Hint | `SDfnN` | Dropped | Hint line added density to every row |
 | C+D · Intro Button + Hint | `hVxSf` | Dropped | Hint redundant once the pill is labelled |
 
+### Proposal · Tapes in Library (zone `Vhgoo`, title `yMpB9`, note `BggZm`)
+
+Listeners watch and share their On-Air Tapes (videos of an artist answering their question) from
+Your Library. Zone sits below Recorded Shows (x≈-60, y≈30100). Design folder:
+`factory/ready/005-tapes-in-library/`. Placed on Your Library instead of the Profile tab the 2026
+handoff (`../playola/docs/on-air-tapes/design/`) proposed.
+
+| Frame | Node ID | Status | Notes |
+|---|---|---|---|
+| Tapes · Library Entry | `IEpWd` | Implementing | "Your Tapes" row below Listening History; hidden with no completed tapes |
+| Tapes · List | `oLx2K` | Implementing | Flat, newest first; artist as title; no row share button |
+| Tapes · Tape Screen · Playing | `pMUES` | Implementing | Inline video, "Share this tape" |
+| Tapes · Tape Screen · Preparing Share | `qYJni` | Implementing | Fallback while the MP4 downloads |
+| Tapes · Tape Screen · Share Sheet | `r9hDo` | Implementing | System share sheet: video file + `shareUrl` |
+
+### Proposal · Tape Share Link + Save Video (zone `EBNrA`, title `kDgNC`)
+
+Replaces the tape screen's single "Share this tape" (video file + link together) with "Share link"
+(link only) and "Save video" (MP4 to Photos). Zone sits below the Tapes in Library zone (x≈-60,
+y≈31340). Design folder: `factory/done/006-tape-share-link-save-video/`. Supersedes the 005 tape
+screen frames `pMUES`, `qYJni` and `r9hDo`.
+
+| Frame | Node ID | Status | Notes |
+|---|---|---|---|
+| Tape Share · Playing | `tFnen` | Implementing | Smaller video; "Share link" primary, "Save video" outlined |
+| Tape Share · Saving Video | `jbPre` | Implementing | Save button dimmed with spinner; Share link stays enabled |
+| Tape Share · Saved | `x1sbCM` | Implementing | "Saved to Photos" toast |
+| Tape Share · Link Share Sheet | `QH2lX` | Implementing | System share sheet with the link only |
+| Tape Share · Photos Denied | `wfdND` | Implementing | Alert with Open Settings |
+
 ### Supporting components (artist/DJ)
 
 | Component | Node ID | Status |

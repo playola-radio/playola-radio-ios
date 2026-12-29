@@ -111,6 +111,8 @@ final class MainContainerNavigationCoordinator {
     case amaAnswerQuestionPage(AMAAnswerQuestionPageModel)
     case recordWithMultiStepPromptPage(RecordWithMultiStepPromptModel)
     case showBuilderPage(ShowBuilderPageModel)
+    case tapePage(TapePageModel)
+    case yourTapesPage(YourTapesPageModel)
 
     var isQuestionAnswerHost: Bool {
       switch self {
@@ -176,6 +178,10 @@ final class MainContainerNavigationCoordinator {
         RecordWithMultiStepPromptView(model: model)
       case .showBuilderPage(let model):
         ShowBuilderPageView(model: model)
+      case .tapePage(let model):
+        TapePageView(model: model)
+      case .yourTapesPage(let model):
+        YourTapesPageView(model: model)
       }
     }
   }
@@ -208,6 +214,18 @@ final class MainContainerNavigationCoordinator {
     artistStationPath = strip(artistStationPath)
     artistDashboardPath = strip(artistDashboardPath)
     settingsPath = strip(settingsPath)
+  }
+
+  /// Drops the signed-out account's tape pages, and any open share sheet, so the next account to
+  /// sign in can't watch or share them.
+  func removeTapeRoutes() {
+    yourLibraryPath.removeAll { path in
+      switch path {
+      case .yourTapesPage, .tapePage: return true
+      default: return false
+      }
+    }
+    if case .share = presentedSheet { presentedSheet = nil }
   }
 
   func pop() {

@@ -1,6 +1,6 @@
 ORIGINAL_REPO := $(HOME)/playola/playola-radio-ios
 
-.PHONY: lint format format-check changelog-check test-scripts create-release create-new-build release-production release-staging setup-conductor demo-env demo-env-down
+.PHONY: lint format format-check changelog-check test-scripts create-release create-new-build release-production release-staging setup-conductor demo-env demo-tape demo-env-down
 
 # Run SwiftLint (strict mode to match CI).
 # Warns when the local swiftlint drifts from the pinned version in .swiftlint-version,
@@ -56,6 +56,11 @@ release-staging:
 # signed in against the local demo backend. Safe to re-run.
 demo-env:
 	./scripts/demo-env.sh up
+
+# Give the demo user one completed on-air tape (stand-in for the tape renderer). `demo-env` runs
+# it too; run it again after the demo backend restarts.
+demo-tape:
+	./scripts/demo-tape.sh
 
 # Delete the demo simulator. The shared demo backend is left running (see factory/DEMO.md).
 demo-env-down:
