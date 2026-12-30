@@ -14,28 +14,34 @@ struct AskQuestionPageView: View {
       Color.black
         .edgesIgnoringSafeArea(.all)
 
-      VStack(spacing: 24) {
-        instructionsHeader
+      GeometryReader { geometry in
+        ScrollView {
+          VStack(spacing: 24) {
+            instructionsHeader
 
-        waveformSection
-          .frame(height: 120)
-          .padding(.horizontal, 20)
+            waveformSection
+              .frame(height: 120)
+              .padding(.horizontal, 20)
 
-        Spacer()
+            Spacer()
 
-        recordingStatusSection
+            recordingStatusSection
 
-        mainButton
+            mainButton
 
-        buttonLabel
+            buttonLabel
 
-        Spacer()
+            Spacer()
 
-        if model.recordingPhase == .review {
-          reviewControls
+            if model.recordingPhase == .review {
+              reviewControls
+            }
+          }
+          .padding()
+          .frame(minHeight: geometry.size.height)
         }
+        .scrollBounceBehavior(.basedOnSize)
       }
-      .padding()
     }
     .navigationTitle(model.navigationTitle)
     .navigationBarTitleDisplayMode(.inline)
@@ -211,8 +217,10 @@ struct AskQuestionPageView: View {
         }
         .font(.custom(FontNames.Inter_600_SemiBold, size: 15))
         .foregroundColor(.white)
+        .multilineTextAlignment(.center)
+        .padding(.vertical, 8)
         .frame(maxWidth: .infinity)
-        .frame(height: 48)
+        .frame(minHeight: 48)
         .background(model.isUploading ? Color.gray : Color.playolaRed)
         .cornerRadius(24)
       }
