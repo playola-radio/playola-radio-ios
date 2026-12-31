@@ -5,8 +5,23 @@
 //  Created by Brian D Keane on 8/14/25.
 //
 
+import Alamofire
 import Foundation
 import Mixpanel
+
+// MARK: - API Failure
+
+/// Why a request failed, as sent on the "API Error" event. Holds no response body or URL.
+struct APIFailure: Equatable {
+  enum Kind: String {
+    case http, timeout, offline, cancelled, decoding, other
+  }
+
+  /// Free text: sent to Mixpanel only, because it can carry PII.
+  let message: String
+  let statusCode: Int?
+  let kind: Kind
+}
 
 // MARK: - Analytics Event
 
@@ -91,7 +106,7 @@ enum AnalyticsEvent: Equatable {
   case prizeTileTapped(source: String)
 
   // MARK: Errors
-  case apiError(endpoint: String, error: String)
+  case apiError(endpoint: String, method: HTTPMethod, failure: APIFailure)
 
   // MARK: App Rating
   case ratingPromptEnjoying
@@ -391,10 +406,13 @@ extension AnalyticsEvent {
     case .claimSheetSubmitFailed(let source, let reason):
       return ["source": source, "reason": reason]
 
-    case .apiError(let endpoint, let error):
+    case .apiError(let endpoint, let method, let failure):
       return [
         "endpoint": endpoint,
-        "error": error,
+        "error": failure.message,
+        "method": method.rawValue,
+        "status_code": failure.statusCode.map { $0 as any MixpanelType } ?? NSNull(),
+        "error_kind": failure.kind.rawValue,
       ]
 
     case .presetAdded(let station), .presetRemoved(let station):

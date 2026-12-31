@@ -178,10 +178,12 @@ struct MainContainerTests {
 
     let events = capturedEvents.value
     #expect(events.count == 1)
-    if case .apiError(let endpoint, let error) = events.first {
+    if case .apiError(let endpoint, let method, let failure) = events.first {
       #expect(endpoint == "getStations")
+      #expect(method == .get)
       #expect(
-        error.contains("TestError"), "Expected error to contain 'TestError', got: \(error)")
+        failure.message.contains("TestError"),
+        "Expected error to contain 'TestError', got: \(failure.message)")
     } else {
       Issue.record("Expected apiError event, got: \(String(describing: events.first))")
     }
@@ -705,7 +707,7 @@ struct MainContainerTests {
     let events = capturedEvents.value
     #expect(
       events.contains { event in
-        if case .apiError(let endpoint, _) = event {
+        if case .apiError(let endpoint, _, _) = event {
           return endpoint == "getStations"
         }
         return false
@@ -776,7 +778,7 @@ struct MainContainerTests {
     let events = capturedEvents.value
     #expect(
       events.contains { event in
-        if case .apiError(let endpoint, _) = event {
+        if case .apiError(let endpoint, _, _) = event {
           return endpoint == "getAirings"
         }
         return false

@@ -3,6 +3,7 @@
 //  PlayolaRadio
 //
 
+import Alamofire
 import CustomDump
 import Dependencies
 import Foundation
@@ -133,5 +134,91 @@ struct AnalyticsClientTests {
 
     expectNoDifference(
       AnalyticsClient.postHogPersonProperties(for: user, identifiedAs: "user-2"), [:])
+  }
+
+  // MARK: - API Error event
+
+  @Test
+  func testAPIFailureForUnacceptableStatusIsHTTPWithStatusCode() {
+    let error = AFError.responseValidationFailed(reason: .unacceptableStatusCode(code: 502))
+    let failure = NetworkErrorClassifier.apiFailure(for: error)
+    expectNoDifference([failure.kind], [.http])
+    expectNoDifference(failure.statusCode, 502)
+  }
+
+  @Test
+  func testAPIFailureForTimedOutRequestIsTimeout() {
+    let error = AFError.sessionTaskFailed(error: URLError(.timedOut))
+    expectNoDifference(
+      NetworkErrorClassifier.apiFailure(for: error),
+      APIFailure(message: error.localizedDescription, statusCode: nil, kind: .timeout))
+  }
+
+  @Test
+  func testAPIFailureForNoConnectionOrLostConnectionIsOffline() {
+    let errors = [
+      AFError.sessionTaskFailed(error: URLError(.notConnectedToInternet)),
+      AFError.sessionTaskFailed(error: URLError(.networkConnectionLost)),
+    ]
+    expectNoDifference(
+      errors.map { NetworkErrorClassifier.apiFailure(for: $0).kind }, [.offline, .offline])
+  }
+
+  @Test
+  func testAPIFailureForCancelledRequestIsCancelled() {
+    let errors: [Error] = [
+      AFError.explicitlyCancelled,
+      AFError.sessionTaskFailed(error: URLError(.cancelled)),
+      CancellationError(),
+    ]
+    expectNoDifference(
+      errors.map { NetworkErrorClassifier.apiFailure(for: $0).kind },
+      [.cancelled, .cancelled, .cancelled])
+  }
+
+  @Test
+  func testAPIFailureForUnparseableBodyIsDecoding() {
+    let decodingError = DecodingError.dataCorrupted(
+      .init(codingPath: [], debugDescription: "bad json"))
+    let error = AFError.responseSerializationFailed(reason: .decodingFailed(error: decodingError))
+    expectNoDifference([NetworkErrorClassifier.apiFailure(for: error).kind], [.decoding])
+  }
+
+  @Test
+  func testAPIFailureForAnyOtherErrorIsOther() {
+    let errors: [Error] = [
+      AFError.sessionTaskFailed(error: URLError(.secureConnectionFailed)),
+      APIError.dataNotValid,
+    ]
+    expectNoDifference(
+      errors.map { NetworkErrorClassifier.apiFailure(for: $0).kind }, [.other, .other])
+  }
+
+  @Test
+  func testAPIErrorPostHogPropertiesKeepEndpointAndLeaveEnvironmentToSuperProperty() {
+    let event = AnalyticsEvent.apiError(
+      endpoint: "getStations",
+      method: .get,
+      failure: APIFailure(message: "server said no", statusCode: 502, kind: .http))
+
+    let properties = AnalyticsClient.postHogEventProperties(for: event)
+
+    #expect(event.name == "API Error")
+    #expect(properties["endpoint"] as? String == "getStations")
+    #expect(properties["environment"] == nil)
+    #expect(properties["error"] == nil)
+    #expect(properties["method"] as? String == "GET")
+    #expect(properties["status_code"] as? Int == 502)
+    #expect(properties["error_kind"] as? String == "http")
+  }
+
+  @Test
+  func testAPIErrorPostHogPropertiesSendNullStatusCodeWithoutAResponse() {
+    let event = AnalyticsEvent.apiError(
+      endpoint: "getAirings",
+      method: .get,
+      failure: APIFailure(message: "timed out", statusCode: nil, kind: .timeout))
+
+    #expect(AnalyticsClient.postHogEventProperties(for: event)["status_code"] is NSNull)
   }
 }

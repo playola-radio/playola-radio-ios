@@ -659,7 +659,7 @@ struct PresetsModelTests {
     await model.starTapped(for: item)
 
     let tracked = captured.value.contains {
-      if case .apiError(let endpoint, _) = $0, endpoint == "POST /v1/presets" {
+      if case .apiError(let endpoint, _, _) = $0, endpoint == "POST /v1/presets" {
         return true
       }
       return false

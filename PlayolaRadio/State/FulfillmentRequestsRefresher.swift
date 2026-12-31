@@ -38,7 +38,9 @@ func refreshFulfillmentRequests() async -> Bool {
     return true
   } catch {
     await analytics.track(
-      .apiError(endpoint: "getMyFulfillmentRequests", error: error.localizedDescription))
+      .apiError(
+        endpoint: "getMyFulfillmentRequests", method: .get,
+        failure: NetworkErrorClassifier.apiFailure(for: error)))
     return false
   }
 }

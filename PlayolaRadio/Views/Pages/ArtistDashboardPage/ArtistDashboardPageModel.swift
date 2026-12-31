@@ -309,7 +309,9 @@ class ArtistDashboardPageModel: ViewModel {
       programmingHealth = nil
       await handleLoadFailure(error, endpoint: "getProgrammingHealth", generation: generation)
       await analytics.track(
-        .apiError(endpoint: "getProgrammingHealth", error: error.localizedDescription))
+        .apiError(
+          endpoint: "getProgrammingHealth", method: .get,
+          failure: NetworkErrorClassifier.apiFailure(for: error)))
     }
   }
 
@@ -410,7 +412,9 @@ class ArtistDashboardPageModel: ViewModel {
       await handleLoadFailure(
         error, endpoint: "getActiveListeningSessions", generation: generation)
       await analytics.track(
-        .apiError(endpoint: "getActiveListeningSessions", error: error.localizedDescription))
+        .apiError(
+          endpoint: "getActiveListeningSessions", method: .get,
+          failure: NetworkErrorClassifier.apiFailure(for: error)))
       return nil
     }
   }
@@ -443,7 +447,9 @@ class ArtistDashboardPageModel: ViewModel {
       listenerBuckets = []
       await handleLoadFailure(error, endpoint: "getListenerCounts", generation: generation)
       await analytics.track(
-        .apiError(endpoint: "getListenerCounts", error: error.localizedDescription))
+        .apiError(
+          endpoint: "getListenerCounts", method: .get,
+          failure: NetworkErrorClassifier.apiFailure(for: error)))
     }
   }
 

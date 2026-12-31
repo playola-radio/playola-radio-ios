@@ -162,7 +162,9 @@ class StationSetupPageModel: ViewModel {
       progress = nil
       presentedAlert = .stationSetupError(error.localizedDescription)
       await analytics.track(
-        .apiError(endpoint: "getStationSetupProgress", error: error.localizedDescription))
+        .apiError(
+          endpoint: "getStationSetupProgress", method: .get,
+          failure: NetworkErrorClassifier.apiFailure(for: error)))
     }
   }
 
@@ -177,7 +179,9 @@ class StationSetupPageModel: ViewModel {
       categoryResponse = nil
       presentedAlert = .stationSetupError(error.localizedDescription)
       await analytics.track(
-        .apiError(endpoint: "getDraftStationCategoryProgress", error: error.localizedDescription))
+        .apiError(
+          endpoint: "getDraftStationCategoryProgress", method: .get,
+          failure: NetworkErrorClassifier.apiFailure(for: error)))
     }
   }
 

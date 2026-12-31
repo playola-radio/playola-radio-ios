@@ -161,9 +161,8 @@ class MainContainerModel: ViewModel {
         presentedAlert = .errorLoadingStations
         await analytics.track(
           .apiError(
-            endpoint: "getStations",
-            error: error.localizedDescription
-          ))
+            endpoint: "getStations", method: .get,
+            failure: NetworkErrorClassifier.apiFailure(for: error)))
       }
     }
 
@@ -217,9 +216,8 @@ class MainContainerModel: ViewModel {
     } catch {
       await analytics.track(
         .apiError(
-          endpoint: "getStations",
-          error: error.localizedDescription
-        ))
+          endpoint: "getStations", method: .get,
+          failure: NetworkErrorClassifier.apiFailure(for: error)))
     }
 
     await loadAirings()
@@ -260,9 +258,8 @@ class MainContainerModel: ViewModel {
     } catch {
       await analytics.track(
         .apiError(
-          endpoint: "getAirings",
-          error: error.localizedDescription
-        ))
+          endpoint: "getAirings", method: .get,
+          failure: NetworkErrorClassifier.apiFailure(for: error)))
     }
   }
 
@@ -329,9 +326,8 @@ class MainContainerModel: ViewModel {
       // loadAirings and fetchUnreadSupportCount.
       await analytics.track(
         .apiError(
-          endpoint: "getRewardsProfile",
-          error: err.localizedDescription
-        ))
+          endpoint: "getRewardsProfile", method: .get,
+          failure: NetworkErrorClassifier.apiFailure(for: err)))
     }
   }
 
