@@ -165,6 +165,37 @@ enum NetworkErrorClassifier {
     ]
   }
 
+  /// Classifies a failed request for the "API Error" event.
+  static func apiFailure(for error: Error) -> APIFailure {
+    let statusCode = error.asAFError?.responseCode
+    return APIFailure(
+      message: error.localizedDescription, statusCode: statusCode,
+      kind: apiFailureKind(for: error, statusCode: statusCode))
+  }
+
+  private static func apiFailureKind(for error: Error, statusCode: Int?) -> APIFailure.Kind {
+    let codes = nsURLErrorCodes(in: error)
+    if error.asAFError?.isExplicitlyCancelledError == true || error is CancellationError
+      || codes.contains(NSURLErrorCancelled)
+    {
+      return .cancelled
+    }
+    if statusCode != nil { return .http }
+    if codes.contains(NSURLErrorTimedOut) { return .timeout }
+    if codes.contains(
+      where: [NSURLErrorNotConnectedToInternet, NSURLErrorNetworkConnectionLost].contains)
+    {
+      return .offline
+    }
+    if case .responseSerializationFailed(reason: .decodingFailed) = error.asAFError {
+      return .decoding
+    }
+    if error is DecodingError {
+      return .decoding
+    }
+    return .other
+  }
+
   private static func nsURLErrorCodes(in error: Error) -> [Int] {
     walkErrors(error).compactMap { $0.domain == NSURLErrorDomain ? $0.code : nil }
   }

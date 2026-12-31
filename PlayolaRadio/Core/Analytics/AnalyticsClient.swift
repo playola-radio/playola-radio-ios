@@ -143,6 +143,16 @@ private func writePostHogLog(for event: AnalyticsEvent) {
   }
 }
 
+extension AnalyticsClient {
+  /// PostHog attributes events itself, and `error` is free text that can carry PII.
+  static func postHogEventProperties(for event: AnalyticsEvent) -> [String: Any] {
+    var properties: [String: Any] = event.properties.mapValues { $0 as Any }
+    properties["user_id"] = nil
+    properties["error"] = nil
+    return properties
+  }
+}
+
 // MARK: - Live Implementation
 
 extension AnalyticsClient: DependencyKey {
@@ -163,11 +173,7 @@ extension AnalyticsClient: DependencyKey {
             properties: properties
           )
 
-          // PostHog attributes events itself, and `error` is free text that can carry PII.
-          var postHogProperties: [String: Any] = event.properties.mapValues { $0 as Any }
-          postHogProperties["user_id"] = nil
-          postHogProperties["error"] = nil
-          PostHogSDK.shared.capture(event.name, properties: postHogProperties)
+          PostHogSDK.shared.capture(event.name, properties: postHogEventProperties(for: event))
           writePostHogLog(for: event)
         }
       },

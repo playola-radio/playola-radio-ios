@@ -420,6 +420,7 @@ extension APIClient: DependencyKey {
       getStations: {
         let url = "\(Config.shared.baseUrl.absoluteString)/v1/station-lists"
         let response = try await apiSession.request(url)
+          .validate(statusCode: 200..<300)
           .serializingDecodable([StationList].self, decoder: JSONDecoderWithIsoFull())
           .value
         return IdentifiedArray(uniqueElements: response)
