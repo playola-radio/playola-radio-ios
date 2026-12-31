@@ -3,6 +3,7 @@
 //  PlayolaRadio
 //
 
+import Alamofire
 import Combine
 import Dependencies
 import IdentifiedCollections
@@ -169,7 +170,8 @@ final class PresetsModel: ViewModel {
       }
       await reportPresetError(
         error,
-        endpoint: "PUT /v1/presets/\(presetId)",
+        method: .put,
+        path: "/v1/presets/\(presetId)",
         extraTags: ["preset_id": presetId])
       presentedAlert = .errorMovingPreset
     }
@@ -256,12 +258,16 @@ final class PresetsModel: ViewModel {
 
   private func reportPresetError(
     _ error: Error,
-    endpoint: String,
+    method: HTTPMethod,
+    path: String,
     extraTags: [String: String] = [:]
   ) async {
+    let endpoint = "\(method.rawValue) \(path)"
     print("\(endpoint) failed: \(error)")
     await analytics.track(
-      .apiError(endpoint: endpoint, error: error.localizedDescription))
+      .apiError(
+        endpoint: endpoint, method: method,
+        error: error))
     if !NetworkErrorClassifier.isNetworkError(error) {
       var tags = extraTags
       tags["endpoint"] = endpoint
@@ -296,7 +302,8 @@ final class PresetsModel: ViewModel {
       $pendingPresetStationIds.withLock { _ = $0.remove(stationId) }
       await reportPresetError(
         error,
-        endpoint: "POST /v1/presets",
+        method: .post,
+        path: "/v1/presets",
         extraTags: [
           "station_id": stationId,
           "station_type": isPlayola ? "playola" : "url",
@@ -342,7 +349,8 @@ final class PresetsModel: ViewModel {
       }
       await reportPresetError(
         error,
-        endpoint: "DELETE /v1/presets/\(presetId)",
+        method: .delete,
+        path: "/v1/presets/\(presetId)",
         extraTags: ["preset_id": presetId])
       presentedAlert = .errorRemovingPreset
     }
@@ -390,7 +398,7 @@ final class PresetsModel: ViewModel {
       hasLoadedPresets = true
     } catch {
       presetsLoadFailed = true
-      await reportPresetError(error, endpoint: "GET /v1/presets")
+      await reportPresetError(error, method: .get, path: "/v1/presets")
     }
   }
 }

@@ -69,7 +69,9 @@ class ArtistDashboardTabRootModel: ViewModel {
       guard let station else {
         route = .failed
         await analytics.track(
-          .apiError(endpoint: "fetchStation", error: "station not found"))
+          .apiError(
+            endpoint: "fetchStation", method: .get,
+            failure: APIFailure(message: "station not found", statusCode: nil, kind: .other)))
         return
       }
       if station.active == false {
@@ -89,7 +91,9 @@ class ArtistDashboardTabRootModel: ViewModel {
       guard generation == loadGeneration, !Task.isCancelled else { return }
       await toast.show(PlayolaToast(message: "The dashboard couldn't load.", buttonTitle: "OK"))
       await analytics.track(
-        .apiError(endpoint: "fetchStation", error: error.localizedDescription))
+        .apiError(
+          endpoint: "fetchStation", method: .get,
+          error: error))
     }
   }
 
