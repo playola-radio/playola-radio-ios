@@ -180,8 +180,12 @@ struct AnalyticsClientTests {
   func testAPIFailureForUnparseableBodyIsDecoding() {
     let decodingError = DecodingError.dataCorrupted(
       .init(codingPath: [], debugDescription: "bad json"))
-    let error = AFError.responseSerializationFailed(reason: .decodingFailed(error: decodingError))
-    expectNoDifference(NetworkErrorClassifier.apiFailure(for: error).kind, .decoding)
+    let errors: [Error] = [
+      AFError.responseSerializationFailed(reason: .decodingFailed(error: decodingError)),
+      decodingError,
+    ]
+    expectNoDifference(
+      errors.map { NetworkErrorClassifier.apiFailure(for: $0).kind }, [.decoding, .decoding])
   }
 
   @Test
