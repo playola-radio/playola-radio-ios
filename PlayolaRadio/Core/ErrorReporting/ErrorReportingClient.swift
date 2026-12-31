@@ -187,7 +187,10 @@ enum NetworkErrorClassifier {
     {
       return .offline
     }
-    if error.asAFError?.isResponseSerializationError == true || error is DecodingError {
+    if case .responseSerializationFailed(reason: .decodingFailed) = error.asAFError {
+      return .decoding
+    }
+    if error is DecodingError {
       return .decoding
     }
     return .other

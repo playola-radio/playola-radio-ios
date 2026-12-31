@@ -192,10 +192,11 @@ struct AnalyticsClientTests {
   func testAPIFailureForAnyOtherErrorIsOther() {
     let errors: [Error] = [
       AFError.sessionTaskFailed(error: URLError(.secureConnectionFailed)),
+      AFError.responseSerializationFailed(reason: .inputDataNilOrZeroLength),
       APIError.dataNotValid,
     ]
     expectNoDifference(
-      errors.map { NetworkErrorClassifier.apiFailure(for: $0).kind }, [.other, .other])
+      errors.map { NetworkErrorClassifier.apiFailure(for: $0).kind }, [.other, .other, .other])
   }
 
   @Test
