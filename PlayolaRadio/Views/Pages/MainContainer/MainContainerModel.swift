@@ -162,7 +162,7 @@ class MainContainerModel: ViewModel {
         await analytics.track(
           .apiError(
             endpoint: "getStations", method: .get,
-            failure: NetworkErrorClassifier.apiFailure(for: error)))
+            error: error))
       }
     }
 
@@ -217,7 +217,7 @@ class MainContainerModel: ViewModel {
       await analytics.track(
         .apiError(
           endpoint: "getStations", method: .get,
-          failure: NetworkErrorClassifier.apiFailure(for: error)))
+          error: error))
     }
 
     await loadAirings()
@@ -259,7 +259,7 @@ class MainContainerModel: ViewModel {
       await analytics.track(
         .apiError(
           endpoint: "getAirings", method: .get,
-          failure: NetworkErrorClassifier.apiFailure(for: error)))
+          error: error))
     }
   }
 
@@ -327,7 +327,7 @@ class MainContainerModel: ViewModel {
       await analytics.track(
         .apiError(
           endpoint: "getRewardsProfile", method: .get,
-          failure: NetworkErrorClassifier.apiFailure(for: err)))
+          error: err))
     }
   }
 

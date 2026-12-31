@@ -11,7 +11,7 @@ import Mixpanel
 
 // MARK: - API Failure
 
-/// Why a request failed, as sent on the "API Error" event. Holds no response body or URL.
+/// Why a request failed, as sent on the "API Error" event.
 struct APIFailure: Equatable {
   enum Kind: String {
     case http, timeout, offline, cancelled, decoding, other
@@ -407,13 +407,15 @@ extension AnalyticsEvent {
       return ["source": source, "reason": reason]
 
     case .apiError(let endpoint, let method, let failure):
-      return [
+      // A missing status_code reads as null in PostHog; Mixpanel would turn NSNull into "<null>".
+      var props: [String: any MixpanelType] = [
         "endpoint": endpoint,
         "error": failure.message,
         "method": method.rawValue,
-        "status_code": failure.statusCode.map { $0 as any MixpanelType } ?? NSNull(),
         "error_kind": failure.kind.rawValue,
       ]
+      props["status_code"] = failure.statusCode
+      return props
 
     case .presetAdded(let station), .presetRemoved(let station):
       return station.properties
@@ -530,5 +532,12 @@ struct StationInfo: Equatable {
     case .url:
       self.type = "fm"
     }
+  }
+}
+
+extension AnalyticsEvent {
+  static func apiError(endpoint: String, method: HTTPMethod, error: Error) -> Self {
+    .apiError(
+      endpoint: endpoint, method: method, failure: NetworkErrorClassifier.apiFailure(for: error))
   }
 }

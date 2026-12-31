@@ -164,7 +164,7 @@ class StationSetupPageModel: ViewModel {
       await analytics.track(
         .apiError(
           endpoint: "getStationSetupProgress", method: .get,
-          failure: NetworkErrorClassifier.apiFailure(for: error)))
+          error: error))
     }
   }
 
@@ -181,7 +181,7 @@ class StationSetupPageModel: ViewModel {
       await analytics.track(
         .apiError(
           endpoint: "getDraftStationCategoryProgress", method: .get,
-          failure: NetworkErrorClassifier.apiFailure(for: error)))
+          error: error))
     }
   }
 

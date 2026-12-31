@@ -142,7 +142,7 @@ struct AnalyticsClientTests {
   func testAPIFailureForUnacceptableStatusIsHTTPWithStatusCode() {
     let error = AFError.responseValidationFailed(reason: .unacceptableStatusCode(code: 502))
     let failure = NetworkErrorClassifier.apiFailure(for: error)
-    expectNoDifference([failure.kind], [.http])
+    expectNoDifference(failure.kind, .http)
     expectNoDifference(failure.statusCode, 502)
   }
 
@@ -181,7 +181,7 @@ struct AnalyticsClientTests {
     let decodingError = DecodingError.dataCorrupted(
       .init(codingPath: [], debugDescription: "bad json"))
     let error = AFError.responseSerializationFailed(reason: .decodingFailed(error: decodingError))
-    expectNoDifference([NetworkErrorClassifier.apiFailure(for: error).kind], [.decoding])
+    expectNoDifference(NetworkErrorClassifier.apiFailure(for: error).kind, .decoding)
   }
 
   @Test
@@ -213,12 +213,13 @@ struct AnalyticsClientTests {
   }
 
   @Test
-  func testAPIErrorPostHogPropertiesSendNullStatusCodeWithoutAResponse() {
+  func testAPIErrorPropertiesOmitStatusCodeWithoutAResponse() {
     let event = AnalyticsEvent.apiError(
       endpoint: "getAirings",
       method: .get,
       failure: APIFailure(message: "timed out", statusCode: nil, kind: .timeout))
 
-    #expect(AnalyticsClient.postHogEventProperties(for: event)["status_code"] is NSNull)
+    #expect(
+      AnalyticsClient.postHogEventProperties(for: event).keys.contains("status_code") == false)
   }
 }

@@ -311,7 +311,7 @@ class ArtistDashboardPageModel: ViewModel {
       await analytics.track(
         .apiError(
           endpoint: "getProgrammingHealth", method: .get,
-          failure: NetworkErrorClassifier.apiFailure(for: error)))
+          error: error))
     }
   }
 
@@ -414,7 +414,7 @@ class ArtistDashboardPageModel: ViewModel {
       await analytics.track(
         .apiError(
           endpoint: "getActiveListeningSessions", method: .get,
-          failure: NetworkErrorClassifier.apiFailure(for: error)))
+          error: error))
       return nil
     }
   }
@@ -449,7 +449,7 @@ class ArtistDashboardPageModel: ViewModel {
       await analytics.track(
         .apiError(
           endpoint: "getListenerCounts", method: .get,
-          failure: NetworkErrorClassifier.apiFailure(for: error)))
+          error: error))
     }
   }
 

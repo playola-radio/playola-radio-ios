@@ -93,7 +93,7 @@ class ArtistDashboardTabRootModel: ViewModel {
       await analytics.track(
         .apiError(
           endpoint: "fetchStation", method: .get,
-          failure: NetworkErrorClassifier.apiFailure(for: error)))
+          error: error))
     }
   }
 
